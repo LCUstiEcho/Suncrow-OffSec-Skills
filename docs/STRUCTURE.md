@@ -393,7 +393,7 @@ Suncrow-OffSec-Skills/
 
 1. **当前主干结构是对的，不需要改成类目目录**：Anthropic 官方与 superpowers 都采用扁平 `skills/<name>/`；OpenAI、Trail of Bits 的多层目录是插件市场 / 信任分级打包，不是单个 skill 库的分类法，而且 Suncrow 的 `loadSkillsConfined` 只扫 `skills/` 一层，嵌套会直接加载不到。
 2. **规划类目不建空目录**：对照项目也只给真实存在的 skill 建目录；规划名放 §2.1 / §3.2 作为设计清单即可，落地时才创建 `skills/<name>/SKILL.md`，避免校验器报 `SKILL.md is missing` 与发现层噪声。
-3. **Suncrow 规模上限是名称索引，不是目录层数**：`agent/deferred.go` 的 `SkillIndexBlock` 上限 `1200` 字节（`skillIndexMax`）。当前 38 个名字按 `SkillIndexBlock` 的拼接方式（名字 + `, ` 分隔符）共 700 字节，全部可显示，距上限还有 500 字节（按当前名字平均长度约可再容纳 25 个）；增长到约 70–80 个长名字时才可能截断为 `(+N more, all listed in the Skill tool)`（仍可通过 Skill 工具取全量）。
+3. **Suncrow 规模上限是名称索引，不是目录层数**：`agent/deferred.go` 的 `SkillIndexBlock` 上限 `1200` 字节（`skillIndexMax`）。当前 38 个名字按 `SkillIndexBlock` 的拼接方式（名字 + `, ` 分隔符）共 700 字节，全部可显示，距上限还有 500 字节（按当前名字平均长度约可再容纳 25 个）；增长到约 70–80 个长名字时才可能截断为 `(+N more, all listed in the Skill tool)`（仍可通过 Skill 工具取全量）。另一处限制来自 `norma/skill`（`BaaRai/Norma v0.4.14`，已用真实 `skill.LoadDir` 在 Kali 上实测）：`Skill` 工具提示的 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500`；38 个 skill 若对同一 agent 全部可见，只有字母序前 17 个带描述、21 个仅显示名字。Suncrow 默认仅给 `pentest` / `worker` 播种 `api-recon`，其余 skill 按 agent 手动开启，因此实际应按 agent 控制开启数量（见 README「与 Suncrow 的联动」）。
 4. **值得后续补的不是目录，而是分发与质量层**：
    - 分发：若以后需要一键安装到 Claude Code / Codex / Cursor，可像 superpowers / Trail of Bits 那样在仓库根加客户端插件 manifest 作为外层包装，`skills/` 保持扁平不变。
    - 许可随行：Anthropic / OpenAI 在每个 skill 内放 `LICENSE.txt`，方便单个 skill 单独复制；我们为保持 Suncrow 快照与主仓 30/30 字节一致，把 AGPL 全文与 Suncrow NOTICE 放在 `licenses/` + `NOTICE`。单独复制某个内置快照目录时，需同时附带 `licenses/AGPL-3.0.txt` 与 `licenses/Suncrow-NOTICE.txt`；如果以后不再要求快照字节一致，可再考虑在快照内加许可文件。

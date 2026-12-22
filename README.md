@@ -165,13 +165,15 @@
 
 ### 与 Suncrow 的联动
 
-本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致）。目前 Suncrow 默认仍读取主仓自己的 `skills/`，两边**没有自动同步**；按下述方式把本仓的 skill 应用到 Suncrow。
+本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致）。**2026-12-22 已把本仓 27 个自研 skill 合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）**，主仓 11 个内置 skill 未被改动；两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
 
 **Suncrow 如何发现 skill（已对照主仓代码）**
 
 - 加载器只扫描 skill 根目录下一层：含 `SKILL.md` 的子目录会被加载，根目录的顶层 `.md` 文件也会进入候选（`server/pathconfine.go` `loadSkillsConfined`）。所以本仓 `skills/` 下只放 skill 目录，不放 `README.md` 等散文件；入口与内部约定写在根 `README.md` 与 `docs/STRUCTURE.md`。
 - skill 根目录优先级：环境变量 `SUNCROW_SKILL_DIR` > 配置文件 `skill_dir` > `<binary dir>/skills`（`config/config.go` `SkillDir()`）。`config.example.json` 注明相对路径按当前工作目录解析，建议写绝对路径。
 - Docker Compose 默认把主仓 `./skills` 挂到容器 `/app/skills`（`docker-compose.yml`），读取宿主目录、改 skill 不需要重建镜像；`Dockerfile` 把主仓 `skills/` 打进镜像的 `/app/skills/` 作为默认内容。
+- **可见性按 agent 控制**：Suncrow 只加载对该 agent 开启的 skill（`db/config.go` `AgentSkillNames` 读 `agent_skill_visibility`）；`db/db.go` 的 `builtinSkillVisibility` 只默认给 `pentest` / `worker` 播种 `api-recon`，其余 skill（含本仓 27 个自研 skill）**默认不可见**，需要在平台里按 agent 打开后才会进入该 agent 的 skill 列表与 `Skill` 工具。
+- **描述预算**：系统提示里的名称索引（`agent/deferred.go` `SkillIndexBlock`，上限 1200 字节）对 38 个名字只占 700 字节，全部可显示；但 `norma/skill`（`go.mod` 的 `replace` 目标，实测 `BaaRai/Norma v0.4.14`）生成 `Skill` 工具提示时有 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500` 的预算——**同一个 agent 若同时开启全部 38 个 skill，按字母序只有前 17 个带描述，其余 21 个退化为仅名字（仍可调用）**。建议每个 agent 只开启需要的 skill；若确需在一个 agent 里展示全部描述，要在 norma 上游调大预算或精简 `description`。
 
 **方式 A：让 Suncrow 直接指向本仓 `skills/`（联调时推荐，单一来源）**
 

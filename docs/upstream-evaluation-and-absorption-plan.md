@@ -34,14 +34,14 @@
 | `skills/vuln-triage/` | 通用（Suncrow 优先） | finding 证据研判；`references/suncrow-finding-model.md`（Suncrow 数据源）、`references/triage-rubric.md`（通用规则） |
 | `skills/pentest-report/` | 通用（Suncrow 优先） | 交付报告；`references/suncrow-report-pipeline.md`（Suncrow 原生报告/导出）、`references/report-structure.md`（通用版式） |
 | `skills/llm-app-security-review/` | 通用（与 Suncrow 无关） | LLM / Agent 授权评审；`references/test-matrix.md`、`references/severity-report.md` |
-| `scripts/validate_skills.py` + `tests/test_validate_skills.py` + `.github/workflows/validate.yml` | 护栏与 CI | 只查标准项：`name`==目录名、kebab-case、`description` 非空且 ≤1024、相对链接 / 引用文件存在、secret 模式、描述相似度提示、README 索引一致 |
+| `scripts/validate_skills.py` + `tests/test_validate_skills.py` + `.github/workflows/validate.yml` | 护栏与 CI | 只查标准项：`name`==目录名、kebab-case、`description` 非空且 ≤1024、skill 内所有 Markdown 的相对链接与引用文件存在、`references/` 文件被提及（警告）、secret 模式、描述相似度提示、README 索引一致、仓库文档相对链接有效；CI 锁定 `pyyaml==6.0.3` |
 | `templates/SKILL.md`、`AGENTS.md`、`README.md`、`skills/README.md` | 模板与约定 | 原生风格模板、维护约定、按类别分节的目录 |
 | `LICENSE`、`NOTICE`、`docs/UPSTREAM.md` | 许可与上游登记 | Apache-2.0；上游快照、许可、复核日志 |
 
 ### 0.3 验证状态（诚实记录）
 
 - 仓库校验：`python scripts/validate_skills.py` → 4 skills / 0 error / 0 warning；
-  `python -m unittest discover -s tests -p "test_*.py"` → 16 tests OK。
+  `python -m unittest discover -s tests -p "test_*.py"` → 19 tests OK。
 - Suncrow 相关 3 个 skill：字段、端点、脚本行为对照主仓 commit `6a07e5a`（2026-12-22）**静态核对**（源码与单测），
   **尚未在已部署实例或 operator 的 Kali 主机上实跑**；正文「维护信息」如实标注，没有声称已实跑。
 - `llm-app-security-review`：自研方法论，未做实验验证；外部框架只链接官方页面作映射参考。
@@ -262,7 +262,7 @@
 - 只吸收方法论与结构范式：
   1. 「引用即证据」纪律：`[引用]` / `UNABLE TO CITE`/`UNABLE TO ASSESS`、假设 vs 已确认分级、授权边界、失败降级与 checkpoint 验收 → 写进我们的 `templates/SKILL.md`，与 Suncrow evidence chain 天然契合。
   2. `1 个路由 skill + N 个懒加载 references` 的形态 → 未来若做「Suncrow OffSec 知识包」可参考该组织方式（且单文件控制在 ~500 行内）。
-  3. 选题思路：GAARM 5 域 / OWASP LLM、ASI 分类可作为我们 `suncrow-llm-app-security` 的检查清单灵感，用自己的话和 Suncrow 实证重写并注明灵感来源链接。
+  3. 选题思路：GAARM 5 域 / OWASP LLM、ASI 分类可作为我们 `llm-app-security-review` 的检查清单灵感，用自己的话重写并注明灵感来源链接。
 - 若确需复用 C 的正文：先推动作者补 LICENSE 或取得书面授权；获准后也应作为**独立 companion repo / 可选安装包**，放在 Suncrow 内置 hunting skills 侧，不并入本维护仓。
 
 ---
@@ -330,14 +330,14 @@
 - 文件头含来源说明（参考来源 commit、许可、改写关系）；
 - 在真实/靶场数据上走通一次并记录验证日期。
 
-### Phase 3：扩展候选（backlog，未落地）
+### Phase 3：扩展候选（部分已落地，其余 backlog）
 
 | 拟建 skill | 参考来源 | 与 Suncrow 的结合点 | 备注 |
 |:---|:---|:---|:---|
-| `suncrow-llm-app-security` | A：16 大模型安全（10 篇）；B：`ai-security` 子域（如 `detecting-indirect-prompt-injection`、`defending-llms-with-guardrails`、`continuous-llm-red-teaming-with-promptfoo`）；C：`ai-*` 34 篇的 GAARM 5 域 / OWASP LLM·ASI 分类（仅借鉴分类框架） | 审计 Suncrow 的 LLM 接入与 AI 功能：提示注入（扫描目标内容不可信）、工具/Agent 权限边界、输出安全 | 与产品安全直接相关；C 内容许可未明，不复制原文 |
-| `suncrow-asset-intake` | A：01 信息搜集（7 篇）；B：`performing-subdomain-enumeration-with-subfinder`、`conducting-external-reconnaissance-with-osint` | 把外部侦察结果规范化后导入 Suncrow 资产面/扫描任务 | **先查重**：主仓已有 `bbot-recon`、`api-recon`；只写「Suncrow 侧资产流转」部分 |
-| `suncrow-supply-chain-check` | A：25 供应链安全；B：#188 事件与相关 skill | 审核待引入的第三方 skill/脚本/依赖：包名所有权、版本固定、许可与来源 | 内部护栏类 skill |
-| `suncrow-scan-ops`（自研） | 无上游 | 基于主仓 `AGENTS.md`、`scripts/git-sync.ps1`、`deploy-kali.ps1` 编写部署、回滚、扫描节点排障 | 不属于上游吸收，但应优先于更多上游选题 |
+| `llm-app-security-review` | A：16 大模型安全（10 篇）；B：`ai-security` 子域（如 `detecting-indirect-prompt-injection`、`defending-llms-with-guardrails`、`continuous-llm-red-teaming-with-promptfoo`）；C：`ai-*` 34 篇的 GAARM 5 域 / OWASP LLM·ASI 分类（仅借鉴分类框架） | 通用 LLM / Agent 授权评审（不绑定 Suncrow）；Suncrow 中发现的普通 Web/API finding 交回 `vuln-triage` / `pentest-report` | **已落地**（中性名称）；C 内容许可未明，不复制原文 |
+| `recon-asset-intake` | A：01 信息搜集（7 篇）；B：`performing-subdomain-enumeration-with-subfinder`、`conducting-external-reconnaissance-with-osint` | 把外部侦察结果规范化后导入任务 / 资产面（Suncrow 模式写进 references） | backlog；**先查重**：主仓已有 `bbot-recon`、`api-recon`；只写「Suncrow 侧资产流转」部分 |
+| `supply-chain-intake-review` | A：25 供应链安全；B：#188 事件与相关 skill | 审核待引入的第三方 skill/脚本/依赖：包名所有权、版本固定、许可与来源 | backlog；内部护栏类 skill |
+| `suncrow-scan-ops`（自研） | 无上游 | 基于主仓 `AGENTS.md`、`scripts/git-sync.ps1`、`deploy-kali.ps1` 编写部署、回滚、扫描节点排障 | **已落地**（Suncrow 专属，唯一保留 `suncrow-` 前缀） |
 
 明确**不做**的方向：持久化/痕迹清除/钓鱼基础设施/WebShell 等以「攻击实操 payload」为主的条目；防御检测类（SOC、威胁狩猎、取证、零信任、合规治理等）如无具体 Suncrow 场景不引入。
 
@@ -360,7 +360,7 @@
 | 许可与署名不合规 | A 版权署名为 AtomGit；B Apache-2.0 要求 NOTICE 与变更说明 | 派生文本保留上游版权/许可并写明 commit 与修改；仅借鉴思路也列参考链接 |
 | 上游许可缺失 / 权利链不清 | C：README 称 MIT 但无 LICENSE 文件（GitHub `license=null`）；其知识来源 wooyun-legacy 为 `NOASSERTION`、xianzhi-research 无 license | 未取得明确许可前不复制 C 的任何正文；只登记链接与自研改写；可向作者反馈补 LICENSE |
 | 技能路由冲突 / 私有生态耦合 | C 的 description 775 字符、含指向 `mira-*`、`code-audit-skill`、`llm-wiki` 等不存在技能的负向路由 | 只借鉴方法论；若未来引入须重写 description 并删除外部路由，且不与本仓 skill 同时抢触发 |
-| 上下文污染/误触发 | B 818 个描述、`detect-collisions.py` 多组相似对、980 条 lint 豁免 | 白名单选题；固定少量 category；新增 skill 必过描述 lint 与相似度检查 |
+| 上下文污染/误触发 | B 818 个描述、`detect-collisions.py` 多组相似对、980 条 lint 豁免 | 白名单选题；类目词表见 `docs/STRUCTURE.md` §3；新增 skill 必过描述相似度检查与 README 分节登记 |
 | 与主仓内置 skills 重复 | Suncrow 主仓已有 11 个 skills | 选题前先对照主仓 `skills/`；重复的只在主仓维护 |
 | 维护成本失控 | 上游 4,484 个文件、约 9.4 MB（其中 817 份各 11 KB 的 LICENSE 副本合计约 9.35 MB） | 仓库只保留自有且经过验证的 skill；上游只留链接，不 vendoring |
 

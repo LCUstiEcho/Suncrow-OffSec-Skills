@@ -33,7 +33,7 @@ Suncrow-OffSec-Skills/
 ├─ templates/
 │  └─ SKILL.md                              # 新 skill 模板（原生风格 frontmatter）
 ├─ tests/
-│  └─ test_validate_skills.py               # 16 个 unittest（含「仓库自身必须通过」）
+│  └─ test_validate_skills.py               # 19 个 unittest（含「仓库自身必须通过」）
 └─ skills/                                  # 发现根：扁平，一个目录 = 一个 skill
    ├─ README.md                             # skill 内部目录约定
    ├─ suncrow-scan-ops/                     # [类别 ops] Suncrow 专属（唯一带 suncrow- 前缀）
@@ -83,7 +83,7 @@ skills/                                     # 始终扁平：新增只加目录�
 ├─ web-*/                                   # 规划 P1 · web           例：web-authz-review/
 ├─ api-*/                                   # 规划 P1 · api           例：api-authz-review/
 ├─ cloud-*/                                 # 规划 P1 · cloud         例：cloud-iam-review/
-├─ codeaudit-*/                             # 规划 P1 · code-audit    例：codeaudit-dataflow-review/
+├─ code-audit-*/                            # 规划 P1 · code-audit    例：code-audit-dataflow-review/
 ├─ supply-chain-*/                          # 规划 P1 · supply-chain  例：supply-chain-intake-review/
 ├─ network-*/                               # 规划 P2 · network       例：network-service-review/
 ├─ identity-*/                              # 规划 P2 · identity      例：identity-ad-review/
@@ -95,15 +95,15 @@ skills/                                     # 始终扁平：新增只加目录�
 
 **P1 = 优先补（覆盖日常应用/云/供应链评审）；P2 = 补齐 OffSec 全景（移动、内网、身份、二进制、密码学、硬件），按需求排期。**
 
-| 类目 | README 小节 | 覆盖范围 | 候选 skill 名（示例，落地前查重确认） | 优先级 | 与主仓内置 11 个 hunting skills 的关系 |
+| 类目 | README 小节（落地后） | 覆盖范围 | 候选 skill 名（示例，落地前查重确认） | 优先级 | 与主仓内置 11 个 hunting skills 的关系 |
 |:---|:---|:---|:---|:---:|:---|
 | `recon` | 侦察 Recon | 授权范围内的资产发现、攻击面梳理、OSINT | `recon-attack-surface`、`recon-subdomain-mapping` | P1 | 主仓已有 `bbot-recon`、`api-recon`、`scopesentry`：本仓只补通用方法论或 Suncrow 侧资产流转，不重做扫描器封装 |
 | `web` | Web 安全 | Web 应用授权评审：访问控制、认证会话、输入处理、上传、浏览器端逻辑、业务逻辑 | `web-authz-review`、`web-session-review`、`web-upload-review` | P1 | 主仓 `api-security` 偏 API；Web 前端 / 表单 / 会话 / 浏览器端主题可补 |
 | `api` | API 安全 | REST / GraphQL / WebSocket / gRPC 的授权、认证、输入与业务逻辑评审 | `api-authz-review`、`api-auth-review`、`api-graphql-review` | P1 | 主仓已有 `api-recon`、`api-security`：先查重，只补缺的通用方法或证据化评审 |
 | `cloud` | 云与云原生 | 云 IAM、存储暴露、托管服务配置、容器 / K8s 工作负载、IaC | `cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review` | P1 | 主仓没有云类，优先补 |
-| `code-audit` | 代码审计 | 白盒源码审计：数据流、危险 sink、变更评审、依赖代码 | `codeaudit-dataflow-review` | P1 | 主仓已有 `codeaudit`、`third-party-code-review`：先查重，避免重复 |
+| `code-audit` | 代码审计 | 白盒源码审计：数据流、危险 sink、变更评审、依赖代码 | `code-audit-dataflow-review` | P1 | 主仓已有 `codeaudit`、`third-party-code-review`：先查重，避免重复 |
 | `supply-chain` | 供应链安全 | 依赖、包名、插件、模型、数据集来源与准入 | `supply-chain-intake-review`、`supply-chain-dependency-review` | P1 | 主仓 `third-party-code-review` 已有第三方代码引入门禁；本仓侧重包 / 模型 / 数据来源审计 |
-| `network` | 网络与内网 | 网络服务枚举与评审、协议与 VPN、内网分段与横向移动的**方法论与授权评估** | `network-service-review`、`network-internal-review` | P2 | 主仓无直接对应；不做扫描器封装（侦察交给 `bbot-recon`） |
+| `network` | 网络与内网 | 网络服务枚举与评审、协议与 VPN、无线、内网分段与横向移动的**方法论与授权评估** | `network-service-review`、`network-internal-review` | P2 | 主仓无直接对应；不做扫描器封装（侦察交给 `bbot-recon`） |
 | `identity` | 身份与目录服务 | Active Directory / Entra ID / SSO / IdP / MFA / 权限模型评审 | `identity-ad-review`、`identity-sso-review` | P2 | 主仓无直接对应；与 `web` / `api` 的认证主题划界：本类目专注企业身份与目录服务 |
 | `mobile` | 移动与客户端 | Android / iOS / 桌面客户端 / 浏览器扩展 的授权评审（存储、IPC、网络、WebView、签名） | `mobile-android-review`、`mobile-ios-review`、`client-storage-review` | P2 | 主仓 `ghidra`、`rea` 可做 APK / IPA 静态分析；本类目是评审方法论，不做工具封装 |
 | `binary` | 二进制与逆向 | 补丁分析、崩溃 / 样本分诊、漏洞研究与 exploitability 评估 | `binary-patch-analysis`、`binary-crash-triage` | P2 | 主仓已有 `ghidra`、`rea`、`patch-diff`、`edr-bypass-re`：先查重，只补方法论与证据化评估 |
@@ -180,10 +180,12 @@ A（`Hi-FullHouse/CyberSecurity-Skills`）、B（`mukul975/Anthropic-Cybersecuri
 
 - 每个 `skills/<dir>/SKILL.md` 存在；frontmatter 可解析；`name` 存在、等于目录名、kebab-case、≤64 字符；
 - `description` 非空且 ≤1024 字符（其它客户端支持的 frontmatter 字段不限制）；
-- `SKILL.md` 中的相对链接与 `references/...` 提及都指向真实文件；
+- skill 目录内**所有 Markdown**（`SKILL.md` 与 `references/*.md`）的相对链接与 `references/...` 提及都指向真实文件；
+- `references/` 下的每个文件都被至少一个 skill Markdown 提及（只警告，不失败）；
 - 文本文件中无常见密钥模式（AWS key、GitHub token、`sk-`、Slack token、私钥块）；
 - 不同 skill 的 `description` 过于相似时报错 / 警告（路由卫生）；
 - `README.md` 链接了每个 skill，且不链接不存在的 skill。
+- `README.md`、`AGENTS.md`、`skills/README.md`、`docs/*.md` 中的相对链接都指向真实文件。
 
 ## 7. 新增一个 skill（落点清单）
 

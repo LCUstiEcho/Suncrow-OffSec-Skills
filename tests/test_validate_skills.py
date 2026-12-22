@@ -133,6 +133,23 @@ class ValidateSkillsTests(unittest.TestCase):
         result = vs.validate_repo(self.root)
         self.assertEqual(result.errors, [])
 
+    def test_broken_link_inside_reference_doc_detected(self) -> None:
+        skill_dir = make_skill(self.root, body=VALID_BODY + "\nSee [details](references/detail.md).\n")
+        (skill_dir / "references").mkdir()
+        (skill_dir / "references" / "detail.md").write_text("# Detail\n\nSee [missing](missing.md).\n", encoding="utf-8")
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertTrue(any("broken relative link" in e and "references/detail.md" in e for e in result.errors))
+
+    def test_unreferenced_reference_file_warns(self) -> None:
+        skill_dir = make_skill(self.root)
+        (skill_dir / "references").mkdir()
+        (skill_dir / "references" / "orphan.md").write_text("# Orphan\n", encoding="utf-8")
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertEqual(result.errors, [])
+        self.assertTrue(any("not mentioned by any skill markdown" in w for w in result.warnings))
+
     def test_similar_descriptions_flagged(self) -> None:
         make_skill(self.root, "first-skill")
         make_skill(self.root, "second-skill")
@@ -157,6 +174,14 @@ class ValidateSkillsTests(unittest.TestCase):
         self.write_readme(["example-skill"])
         result = vs.validate_repo(self.root)
         self.assertTrue(any("possible secret" in e for e in result.errors))
+
+    def test_broken_link_in_repo_docs_detected(self) -> None:
+        make_skill(self.root)
+        self.write_readme(["example-skill"])
+        (self.root / "docs").mkdir()
+        (self.root / "docs" / "guide.md").write_text("# Guide\n\nSee [missing](../missing.md).\n", encoding="utf-8")
+        result = vs.validate_repo(self.root)
+        self.assertTrue(any(e.startswith("docs/guide.md: broken relative link") for e in result.errors))
 
     def test_repository_itself_is_valid(self) -> None:
         result = vs.validate_repo(REPO_ROOT)

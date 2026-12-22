@@ -5,10 +5,13 @@ Checks each ``skills/<name>/SKILL.md`` against the native-style conventions docu
 
 - YAML frontmatter with ``name`` (equal to the directory name, lowercase kebab-case, <= 64 chars) and a
   non-empty ``description`` (<= 1024 chars). Other client-supported frontmatter fields are allowed as-is.
-- relative markdown links and ``references/...`` mentions in SKILL.md resolve to real files.
+- relative markdown links and ``references/...`` mentions in every Markdown file under a skill resolve to
+  real files.
+- files in ``references/`` are mentioned by at least one skill Markdown file (warning only).
 - no obvious secret patterns in text files under a skill.
 - descriptions of different skills are not near-duplicates (routing hygiene).
 - README.md links every skill and does not link a non-existent one.
+- relative links in README.md, AGENTS.md, skills/README.md and docs/*.md resolve.
 
 Usage:
     python scripts/validate_skills.py [--root PATH]
@@ -105,8 +108,8 @@ def _validate_frontmatter(result: Result, where: str, front: object, dirname: st
     return description
 
 
-def _validate_links(result: Result, where: str, skill_dir: Path, body: str) -> None:
-    for match in MD_LINK_RE.finditer(body):
+def _validate_links(result: Result, where: str, skill_dir: Path, md_path: Path, text: str) -> None:
+    for match in MD_LINK_RE.finditer(text):
         raw = match.group(1).strip()
         if not raw or raw.startswith(("#", "http://", "https://", "mailto:", "tel:")):
             continue
@@ -114,13 +117,30 @@ def _validate_links(result: Result, where: str, skill_dir: Path, body: str) -> N
         target = target.split("#", 1)[0]
         if not target:
             continue
-        if not (skill_dir / target).exists():
-            result.error(where, f"broken relative link: {raw}")
+        if not (md_path.parent / target).exists() and not (skill_dir / target).exists():
+            result.error(where, f"broken relative link in {md_path.relative_to(skill_dir).as_posix()}: {raw}")
 
-    for match in REF_MENTION_RE.finditer(body):
+    for match in REF_MENTION_RE.finditer(text):
         target = match.group(0).rstrip(".,;:)`'\"")
         if not (skill_dir / target).exists():
             result.error(where, f"referenced file does not exist: {target}")
+
+
+def _validate_skill_markdown(result: Result, where: str, skill_dir: Path) -> None:
+    for md_path in sorted(skill_dir.rglob("*.md")):
+        text = md_path.read_text(encoding="utf-8")
+        _validate_links(result, where, skill_dir, md_path, text)
+
+
+def _check_reference_usage(result: Result, where: str, skill_dir: Path) -> None:
+    ref_dir = skill_dir / "references"
+    if not ref_dir.is_dir():
+        return
+    docs = {p: p.read_text(encoding="utf-8") for p in skill_dir.rglob("*.md")}
+    for ref in sorted(p for p in ref_dir.rglob("*") if p.is_file()):
+        if not any(p != ref and ref.name in text for p, text in docs.items()):
+            rel = ref.relative_to(skill_dir).as_posix()
+            result.warn(where, f"reference file is not mentioned by any skill markdown: {rel}")
 
 
 def _scan_secrets(result: Result, where: str, skill_dir: Path) -> None:
@@ -148,6 +168,24 @@ def _readme_index_check(result: Result, root: Path, skill_names: list[str]) -> N
     for match in re.finditer(r"skills/([a-z0-9]+(?:-[a-z0-9]+)*)/SKILL\.md", text):
         if match.group(1) not in skill_names:
             result.error("README.md", f"index links to a non-existent skill: {match.group(1)!r}")
+
+
+def _validate_doc_links(result: Result, root: Path) -> None:
+    candidates = [root / "README.md", root / "AGENTS.md", root / "skills" / "README.md"]
+    docs_dir = root / "docs"
+    if docs_dir.is_dir():
+        candidates.extend(sorted(docs_dir.glob("*.md")))
+    for doc in candidates:
+        if not doc.is_file():
+            continue
+        rel_doc = doc.relative_to(root).as_posix()
+        for match in MD_LINK_RE.finditer(doc.read_text(encoding="utf-8")):
+            raw = match.group(1).strip()
+            if not raw or raw.startswith(("#", "http://", "https://", "mailto:", "tel:")):
+                continue
+            target = raw.split()[0].strip("<>").split("#", 1)[0]
+            if target and not (doc.parent / target).exists():
+                result.error(rel_doc, f"broken relative link: {raw}")
 
 
 def validate_repo(root: Path) -> Result:
@@ -190,7 +228,8 @@ def validate_repo(root: Path) -> Result:
         if description:
             descriptions.append((name, _collapse(description)))
 
-        _validate_links(result, where, skill_dir, body)
+        _validate_skill_markdown(result, where, skill_dir)
+        _check_reference_usage(result, where, skill_dir)
         _scan_secrets(result, where, skill_dir)
 
     for i in range(len(descriptions)):
@@ -211,6 +250,7 @@ def validate_repo(root: Path) -> Result:
                 )
 
     _readme_index_check(result, root, result.skills)
+    _validate_doc_links(result, root)
     return result
 
 

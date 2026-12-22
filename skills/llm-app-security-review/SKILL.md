@@ -44,6 +44,8 @@ description: >
 
 3. **选维度、排优先级、写测试矩阵**（检查表见 [`references/test-matrix.md`](references/test-matrix.md)）
    - 六个维度：模型输出与内容、数据与隐私、工具与代理（含 MCP）、供应链、资源与可用性、治理与监控。
+   - 被测对象是 Agent、MCP 服务器 / 客户端或多 Agent 协作系统时，再加查
+     [`references/agentic-mcp-checklist.md`](references/agentic-mcp-checklist.md)（工具供应链、身份委托、记忆、多 Agent、运行时隔离与审计）。
    - 每个用例写清：目标、前置条件、**最小化无害测试输入**（占位符 / canary）、期望的安全行为、可观察信号、
      证据留存方式、优先级、是否需要额外授权。
    - 先做只读、低副作用、高信息量的用例（如系统提示词泄露、越权工具描述、检索片段是否被当作指令）；有副作用或
@@ -97,6 +99,8 @@ description: >
 
 - [`references/test-matrix.md`](references/test-matrix.md) — 六个维度的检查表：测试目标、无害测试思路、期望行为、证据。
 - [`references/severity-report.md`](references/severity-report.md) — 证据分级、LLM 场景定级口径、报告模板与修复层次。
+- [`references/agentic-mcp-checklist.md`](references/agentic-mcp-checklist.md) — Agentic AI / MCP 专项：工具与 MCP 供应链、
+  身份与委托、记忆与知识、多 Agent 协作、运行时隔离与数据外流、可观测与治理。
 
 外部框架（只做映射参考，以最新版本为准）：
 
@@ -108,4 +112,4 @@ description: >
 ## 维护信息
 
 - 职责：通用轨道（与 Suncrow 无关）；任何 agent、任何环境均可使用。
-- 验证状态：方法论与测试矩阵为自研（未做实验验证，也无上游文本复制）；外部框架只作映射参考并链接官方页面。
+- 验证状态：方法论、测试矩阵与 Agentic / MCP 专项检查表为自研（未做实验验证，也无上游文本复制）；外部框架只作映射参考并链接官方页面。

@@ -1,0 +1,232 @@
+# 上游主题覆盖矩阵（Coverage Matrix）
+
+> 复核日期：2026-12-22。上游基线：A `67d35c0`（MIT）、B `87435c9`（Apache-2.0）、C `078de3b`（无 LICENSE 文件）。
+> 本仓规模：**38 个 skill**（11 个 Suncrow 内置快照 + 27 个本仓自研）、**17 个类目**。
+> 相关文档：[`UPSTREAM.md`](UPSTREAM.md)（上游登记与许可）、[`upstream-evaluation-and-absorption-plan.md`](upstream-evaluation-and-absorption-plan.md)（评估与方案）、
+> [`STRUCTURE.md`](STRUCTURE.md)（目录结构与类目）。
+
+## 1. 怎么读这张表
+
+本仓是**策展式 skill 库**，不是上游的镜像：一个主题只落一个 skill，窄主题优先写成现有 skill 的 `references/`，
+不复述上游正文、不复制上游脚本。下表回答「上游有什么、我们覆盖到哪、哪些是有意不做、哪些是候选 backlog」。
+
+| 判定 | 含义 |
+|:---|:---|
+| ✅ 已覆盖 | 有专门 skill 或明确的检查表 / references 做题，边界写清 |
+| 🟡 部分覆盖 | 由某个 skill 的某一维度或某份检查表覆盖，深度或广度有限（说明列写清缺口） |
+| 🆕 本轮补齐 | 2026-12-22 本轮按本表新增的 skill 或 references |
+| 🧊 候选 backlog | 有价值、但本轮未做；写明触发条件，出现真实需求再按「新增一个 Skill」流程评估 |
+| ⛔ 有意不做 | 与 `STRUCTURE.md` §3.3 一致：武器化实操，或无具体场景的纯防御 / 合规百科 |
+
+**口径说明**
+
+- A 的「195 篇」是批量生成的 `.md` 知识清单（非 Agent Skill），B 的「818 个」是扁平窄主题 skill，C 的「48 个」是单个路由 skill 的
+  `references/*.md`。三者数量不能与本仓的「skill 数」直接比较：本仓自研以**域级方法论 + 检查表**为单位（如 `cloud-iam-review`
+  对应上游几十个具体云服务 skill），一个 skill 内用 60–150 行检查表覆盖一类工作。
+- B 为 818 个扁平目录，没有官方子域目录；§4 的主题簇是**按名称归并**的阅读辅助，不是上游官方分类，也不做 818 行逐条映射。
+- A 的 39 个域为上游仓库的目录名；C 的 48 个文件已逐条列出（§5）。
+- 判定只描述**本仓当前**覆盖；未覆盖不等于上游内容不好，很多属于定位不同（见 ⛔）。
+
+## 2. 总量对照
+
+| 上游 | 规模（基线 commit） | 本仓直接复制 / 改写正文 | 本仓对应 | 结论 |
+|:---|:---|:---|:---|:---|
+| A `Hi-FullHouse/CyberSecurity-Skills` | 39 域 / 195 篇 `.md`，单人 3 天完成、7 个月未更新、2 个文件被 Defender 隔离 | 0 篇（仅选题方向） | 27 个自研 skill 中的域级方法 + 本轮新增的 web / CI/CD 方向 | 知识清单不进 Agent 发现层；只借目录学与选题 |
+| B `mukul975/Anthropic-Cybersecurity-Skills` | 818 个 skill / 4,484 文件 / 约 9 MB | 0 个可执行 skill（仅 authoring 规范、校验思路、选题方向） | 本仓 `templates/`、`scripts/validate_skills.py`、`tests/`、README 约定 + 自研 skill 的选题 | 不整库搬运：818 条描述同时竞争发现层会碰撞 / 误触发；上游脚本与安装命令有真实缺陷与抢注事件（#188） |
+| C `Pa55w0rd/secknowledge-skill` | 1 个路由 `SKILL.md` + 48 个 references（12 个 `web-*`、32 个 `ai-*`、4 个方法论 / 元数据） | 0 字节正文（无 LICENSE 文件，只借方法论） | 各 skill 的 Evidence 段、懒加载 references 结构、`llm-app-security-review`；本轮 web / agentic 方向 | 方法论（引用即证据、假设 / 确认分级、授权边界、懒加载）已融入；正文需等上游明确许可后才可能谈复用 |
+
+## 3. 上游 A：39 个域逐域对照
+
+| # | A 的域 | 本仓对应 | 判定 | 说明 |
+|:---:|:---|:---|:---|:---|
+| 01 | 信息搜集 Reconnaissance | `bbot-recon`、`api-recon`、`recon-asset-intake`、`scopesentry` | ✅ | 被动 / 主动子域、API 端点、结果归一化导入；Suncrow 内置扫描平台 |
+| 02 | 漏洞扫描 Vulnerability Scanning | `scopesentry`、`vuln-triage`、`pentest-report` | 🟡 | 扫描执行由 Suncrow 平台内置承担；本仓只做研判与报告，不自建扫描器 |
+| 03 | 漏洞利用 Exploitation | — | ⛔ | 武器化利用不新增；授权验证方法在 `web-injection-review`、`web-xss-review`、`api-security`、`codeaudit`（只做无害证明） |
+| 04 | 权限提升 Privilege Escalation | `cloud-iam-review`、`identity-ad-review`、`network-internal-review` | 🟡 | 只做**配置级**提权路径分析（可改策略 / 可绑角色 / 委派 / 可达性）；主机提权实操 ⛔ |
+| 05 | 后渗透 Post Exploitation | — | ⛔ | 武器化实操不新增；`edr-bypass-re` 仅作 Suncrow 内置快照保留 |
+| 06 | 横向移动 Lateral Movement | `network-internal-review`、`identity-ad-review` | 🟡 | 分段 / 可达性 / 信任关系评审；横向移动工具实操 ⛔ |
+| 07 | 持久化 Persistence | — | ⛔ | 不新增；快照例外同上 |
+| 08 | 痕迹清除 Covering Tracks | — | ⛔ | 不新增 |
+| 09 | 报告撰写 Reporting | `pentest-report` | ✅ | 含 Suncrow 原生 `/api/report` 与通用 findings |
+| 10 | 移动安全 Mobile Security | `mobile-android-review`、`mobile-ios-review`、`client-storage-review` | ✅ | 静态评审 + 授权范围内的最小动态验证 |
+| 11 | 无线安全 Wireless Security | — | 🧊 | 无专门 skill；需要无线硬件与专门授权环境，出现真实需求再评估 `wireless-review` |
+| 12 | 代码审计 Code Audit | `codeaudit` | ✅ | 内置快照：可控输入 → sink 正向追踪、对抗性验证 |
+| 13 | 逆向工程 Reverse Engineering | `ghidra`、`rea`、`patch-diff`、`edr-bypass-re` | ✅ | 静态逆向、补丁 diff 恢复漏洞、EDR 遥测评估 |
+| 14 | 安全审计 Security Audit | `cloud-iac-review`、`crypto-tls-review`、`crypto-secrets-review`、`identity-sso-review`、`web-authz-review` 等 | 🟡 | 「安全审计」是泛类，已分散到各域评审 skill；无单独同名 skill |
+| 15 | 应急响应 Incident Response | — | ⛔ | 纯防御，无具体 Suncrow 场景（`STRUCTURE.md` §3.3） |
+| 16 | 大模型安全 LLM Security | `llm-app-security-review` + `references/agentic-mcp-checklist.md` | ✅ 🆕 | 六个维度测试矩阵 + 本轮新增的 Agentic / MCP 专项 |
+| 17 | 云安全 Cloud Security | `cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review` | ✅ | IAM、存储、容器工作负载、IaC |
+| 18 | 安全开发运维 DevSecOps | `cicd-pipeline-review`、`supply-chain-intake-review`、`cloud-iac-review`、`third-party-code-review` | ✅ 🆕 | 本轮补 CI/CD 管线与 runner 评审（新类目 `devsecops`） |
+| 19 | 工控安全 ICS / OT Security | `ot-network-review` | ✅ | 安全优先、被动优先、需安全计划 |
+| 20 | 区块链 / Web3 安全 | — | 🧊 | 无对应；与 Suncrow 场景距离较远，出现真实需求再评估 |
+| 21 | 物联网安全 IoT Security | `iot-device-review`、`hardware-firmware-review` | ✅ | 设备身份、配网、协议、云绑定、固件 |
+| 22 | 数据安全与隐私 Data Security & Privacy | `cloud-storage-review`、`crypto-secrets-review`、`llm-app-security-review`（LLM-D 维度） | 🟡 | 数据暴露 / 密钥 / LLM 数据维已覆盖；数据分类分级、DLP、隐私影响评估属合规工程 ⛔ / 候补 |
+| 23 | 社会工程学 Social Engineering | — | ⛔ | 钓鱼基础设施与话术不新增 |
+| 24 | 红蓝对抗 Red / Blue Team | `edr-bypass-re`（内置快照） | 🟡 | 仅有遥测评估快照；C2 / 紫队实操 / 演练剧本 ⛔ |
+| 25 | 供应链安全 Supply Chain Security | `supply-chain-intake-review`、`third-party-code-review`、`cicd-pipeline-review` | ✅ 🆕 | 引入前尽调 + 平台门禁 + 管线评审 |
+| 26 | 漏洞管理 Vulnerability Management | `vuln-triage`、`pentest-report`、`scopesentry` | ✅ | 研判、去重、定级、处置、报告；SLA / 工单类流程未单列 |
+| 27 | 操作系统安全 OS Security | `network-service-review`、`cloud-container-review`、`crypto-tls-review` | 🟡 | 服务暴露 / 主机加固点分散在各检查表；无独立的主机基线加固 skill（纯防御加固偏 ⛔，见 §7） |
+| 28 | 威胁狩猎 Threat Hunting | — | ⛔ | 纯防御，无场景 |
+| 29 | 威胁情报 Threat Intelligence | `recon-asset-intake`（OSINT 侦察结果归一化） | 🟡 | 仅侦察侧；CTI 平台 / 情报生命周期 ⛔（无 Suncrow 场景） |
+| 30 | 数字取证 Digital Forensics | — | ⛔ | 纯防御，无场景 |
+| 31 | SOC 运营 SOC Operations | — | ⛔ | 纯防御，无场景 |
+| 32 | 身份访问管理 IAM | `identity-ad-review`、`identity-sso-review`、`cloud-iam-review`、`crypto-jwt-review` | ✅ | 目录 / 联邦 / 云 IAM / 令牌 |
+| 33 | 容器安全 Container Security | `cloud-container-review` | ✅ | 镜像、Pod 安全上下文、RBAC、网络与准入 |
+| 34 | API 安全 API Security | `api-security`、`api-recon`、`crypto-jwt-review`、`identity-sso-review`、`web-injection-review` | ✅ 🆕 | 协议层测试 + 按类别的注入检查表 |
+| 35 | 密码学与 PKI | `crypto-jwt-review`、`crypto-tls-review`、`crypto-secrets-review` | ✅ | 令牌、TLS / 证书、密钥管理 |
+| 36 | 零信任架构 Zero Trust | `identity-sso-review`（条件访问 / MFA）、`network-internal-review`（分段）、`crypto-tls-review`（mTLS） | 🟡 | 控制点已分散覆盖；零信任成熟度 / 架构治理评估偏防御与咨询，⛔ / 候补 |
+| 37 | 端点安全 Endpoint Security | `edr-bypass-re`（遥测面快照） | 🟡 | 纯防御端点加固 / EDR 部署 / 应用白名单 ⛔ |
+| 38 | 勒索软件防御 Ransomware Defense | — | ⛔ | 纯防御 |
+| 39 | 安全治理合规 Governance & Compliance | — | ⛔ | 合规百科不收（`STRUCTURE.md` §3.3） |
+
+## 4. 上游 B：818 个 skill 的主题簇对照
+
+B 是扁平 818 个目录，无官方子域目录；下表按名称归并为主题簇，**「上游体量」是相对感受，不是精确计数**。
+
+| 主题簇 | 上游代表（示例） | 本仓对应 | 判定 | 说明 |
+|:---|:---|:---|:---|:---|
+| Web 专项：SQLi / NoSQLi / XSS / CSRF / SSRF / XXE / 模板注入 / 命令注入 / 反序列化 / 原型污染 / 请求走私 / HPP / 缓存投毒与欺骗 / Host 头 / 开放重定向 / 点击劫持 / CORS / CSP 绕过 / 竞态 / 类型混淆 | `exploiting-sql-injection-vulnerabilities`、`testing-for-xss-vulnerabilities`、`exploiting-http-request-smuggling`、`performing-web-cache-poisoning-attack` | `web-injection-review`、`web-xss-review`、`web-authz-review`、`api-security` | 🆕 / 🟡 | 注入类与 XSS 本轮补齐；越权 / 会话 / 业务逻辑 / CSRF / CORS 在 `web-authz-review`；**请求走私、HPP、缓存投毒 / 欺骗、CSP 绕过、WAF 绕过**仍为 🧊 候选 |
+| API 安全：REST / GraphQL / WebSocket / SOAP / JWT / OAuth / BOLA / BFLA / 批量赋值 / 限流 | `testing-api-for-broken-object-level-authorization`、`performing-graphql-security-assessment`、`testing-for-json-web-token-vulnerabilities` | `api-security`、`api-recon`、`crypto-jwt-review`、`identity-sso-review`、`web-injection-review` | ✅ | 内置 `api-security` 覆盖协议层；令牌在 `crypto-jwt-review`、OAuth / OIDC 在 `identity-sso-review` |
+| 云与容器：AWS / Azure / GCP、K8s、Docker、Terraform、Serverless、IaC | `auditing-aws-s3-bucket-permissions`、`auditing-kubernetes-cluster-rbac`、`auditing-terraform-infrastructure-for-security` | `cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review` | ✅ | 按云域与方法分 4 个 skill，不按云厂商 × 服务拆 |
+| 身份与目录：AD / Entra ID / Kerberos / AD CS / BloodHound / NTLM Relay / OAuth / SAML / Okta / PAM / 无密码 | `exploiting-active-directory-certificate-services-esc1`、`performing-kerberoasting-attack`、`implementing-saml-sso-with-okta` | `identity-ad-review`、`identity-sso-review`、`cloud-iam-review`、`crypto-jwt-review`、`llm-app-security-review`（身份维） | ✅ | 配置级评审；Kerberoasting / DCSync 等利用实操 ⛔ |
+| 移动：Android / iOS / Frida / MobSF / 深链 / 证书固定绕过 | `performing-android-app-static-analysis-with-mobsf`、`testing-android-intents-for-vulnerabilities` | `mobile-android-review`、`mobile-ios-review`、`client-storage-review` | ✅ | 静态为主，动态仅在自有设备 + 测试账号 |
+| 密码学 / PKI：TLS、证书生命周期、HSM、后量子迁移、签名 | `performing-ssl-tls-security-assessment`、`migrating-to-post-quantum-cryptography` | `crypto-tls-review`、`crypto-jwt-review`、`crypto-secrets-review` | 🟡 | TLS / 令牌 / 密钥已覆盖；**后量子迁移、HSM 配置**为 🧊 候选 |
+| OT / ICS / IoT / 硬件：SCADA、Modbus、PLC、固件、UEFI、TPM | `performing-modbus-protocol-security-assessment`、`analyzing-uefi-bootkit-persistence` | `ot-network-review`、`iot-device-review`、`hardware-firmware-review` | ✅ | 以安全评审 / 固件静态分析为主；协议模糊测试实操 ⛔ |
+| 网络 / 无线 / 零信任：防火墙、分段、BGP / RPKI、IPv6、MITM、无线、ZTNA、SDP | `performing-network-penetration-test`、`performing-wireless-network-penetration-test`、`implementing-zero-trust-with-beyondcorp` | `network-service-review`、`network-internal-review`、`crypto-tls-review` | 🟡 | 网络暴露与分段评审 ✅；**无线渗透、ZTNA 产品部署教程、流量投毒实操** 🧊 / ⛔ |
+| 侦察 / OSINT / 攻击面：子域枚举、OSINT、Shodan、SpiderFoot、仿冒域名 | `performing-subdomain-enumeration-with-subfinder`、`performing-open-source-intelligence-gathering` | `recon-asset-intake`、`bbot-recon`、`api-recon`、`scopesentry` | ✅ | 工具优先用 Suncrow 内置与已有镜像 |
+| LLM / AI 安全：提示注入、RAG、护栏、红队、模型提取 / 投毒、Agentic / MCP | `testing-prompt-injection-in-rag-pipelines`、`auditing-mcp-servers-for-tool-poisoning`、`securing-agentic-ai-tool-invocation` | `llm-app-security-review` + `references/agentic-mcp-checklist.md` | ✅ 🆕 | 六个维度 + Agentic / MCP 专项；工具化红队（garak / pyrit / promptfoo）不写成安装步骤，评测思路可按需加 references |
+| 检测工程 / SOC / SIEM / 日志监控 | `building-detection-rules-with-sigma`、`detecting-kerberoasting-attacks`、`performing-alert-triage-with-elastic-siem`（约 160 条） | — | ⛔ | 纯防御，无 Suncrow 场景（`STRUCTURE.md` §3.3） |
+| 威胁狩猎 | `hunting-for-dcsync-attacks`、`hunting-for-lateral-movement-via-wmi` 等 | — | ⛔ | 同上 |
+| DFIR / 取证 | `analyzing-memory-dumps-with-volatility`、`performing-disk-forensics-investigation` 等 | — | ⛔ | 同上 |
+| 威胁情报 / CTI | `implementing-misp-threat-feeds`、`building-threat-actor-profile-from-osint` 等 | — | ⛔ | 同上；仅 `recon-asset-intake` 覆盖侦察侧 |
+| 恶意软件分析 / 逆向 | `performing-static-malware-analysis-with-pe-studio`、`reverse-engineering-malware-with-ghidra`、`performing-yara-rule-development-for-detection` | `ghidra`、`rea`、`patch-diff`、`hardware-firmware-review` | 🟡 | 静态逆向与固件分析 ✅；样本沙箱 / YARA 检测 / 取证 ⛔ |
+| 漏洞管理与扫描：CVSS / EPSS / KEV / SSVC / SLA / 扫描器 | `triaging-vulnerabilities-with-ssvc-framework`、`performing-cve-prioritization-with-kev-catalog`、`performing-authenticated-vulnerability-scan` | `vuln-triage`、`pentest-report`、`scopesentry` | ✅ | 研判规则与流程；不重写扫描器 |
+| 供应链 / DevSecOps / CI-CD：SBOM、SLSA、Sigstore、GitHub Actions、包仿冒、代码签名 | `securing-github-actions-workflows`、`generating-and-analyzing-sboms`、`detecting-typosquatting-packages` | `cicd-pipeline-review`、`supply-chain-intake-review`、`third-party-code-review`、`cloud-iac-review` | ✅ 🆕 | 本轮补 CI/CD 管线；SBOM / 签名作为检查项写进 checklist，不写成产品部署教程 |
+| 红队 / C2 / 钓鱼 / 社工 / 初始访问 | `building-c2-infrastructure-with-sliver-framework`、`performing-phishing-simulation-with-gophish` 等 | — | ⛔ | 武器化与钓鱼基础设施不新增；`edr-bypass-re` 作内置快照保留 |
+| 提权 / 横向 / 凭据访问实操 | `performing-kerberoasting-attack`、`analyzing-active-directory-acl-abuse`、`performing-pass-the-ticket-attack` | `identity-ad-review`、`cloud-iam-review`、`network-internal-review` | 🟡 | 只做配置级路径分析；mimikatz / DPAPI / 横向移动工具实操 ⛔ |
+| 合规 / GRC / 隐私：GDPR、HIPAA、PCI DSS、ISO 27001、SOC 2、NIST CSF / RMF、CIS 基线、PIA | `implementing-iso-27001-information-security-management`、`performing-privacy-impact-assessment` 等 | — | ⛔ | 合规百科不收 |
+| 端点加固 / EDR 部署 / 应用白名单 / DLP | `hardening-windows-endpoint-with-cis-benchmark`、`deploying-edr-agent-with-crowdstrike` 等 | — | ⛔ | 纯防御；`edr-bypass-re` 快照只覆盖遥测评估 |
+| 欺骗 / honeytoken / 蜜罐 | `deploying-honeytokens-and-canarytokens`、`implementing-network-deception-with-honeypots` | — | ⛔ | 纯防御 |
+| 邮件安全 / 反钓鱼：DMARC / DKIM / SPF、邮件网关 | `implementing-dmarc-dkim-spf-email-security`、`implementing-proofpoint-email-security-gateway` | `web-injection-review`（INJ-HDR 邮件头 / Host 头注入） | 🧊 | 邮件头注入本轮已含；**邮件域认证 posture 评审**（SPF / DKIM / DMARC）为 🧊 候选 |
+| 安全演练 / tabletop / 紫队 / chaos | `performing-purple-team-exercise`、`performing-soc-tabletop-exercise` | — | ⛔ | 纯防御 / 演练组织 |
+| 区块链 / Web3 | `analyzing-ethereum-smart-contract-vulnerabilities`、`auditing-foundry-smart-contract-security` | — | 🧊 | 无对应；出现真实需求再评估 |
+| 产品化部署 / 配置教程（Okta、Sailpoint、Vault、CyberArk、Prisma、Cloudflare 等部署步骤） | `implementing-saml-sso-with-okta`、`implementing-hashicorp-vault-dynamic-secrets` 等 | 抽象为 `identity-sso-review`、`crypto-secrets-review`、`network-service-review`、`crypto-tls-review` 等检查表 | ⛔ | 不收产品安装 / 部署教程；只保留与厂商无关的评审方法 |
+| 安全培训 / 意识 / 物理安全 | `implementing-anti-phishing-training-program`、`performing-physical-intrusion-assessment` | — | ⛔ | 不收（`STRUCTURE.md` §3.3） |
+
+## 5. 上游 C：48 个 references 逐条对照
+
+C 的分组：12 个 `web-*`、32 个 `ai-*`、4 个方法论 / 元数据文件（`claw-agent-threat-matrix.md`、`gaarm-risk-matrix.md`、
+`testing-methodology.md`、`lessons.md`）。本仓**未复制任何正文**；「对应」列写的是自有措辞的覆盖位置。
+
+### 5.1 Web（12）
+
+| C 的文件 | 主题 | 本仓对应 | 判定 | 说明 |
+|:---|:---|:---|:---|:---|
+| `web-sqli.md` | SQL 注入 | `web-injection-review`（INJ-SQL1–6） | 🆕 | 含字符串 / 数值上下文、时间盲注、报错、二次注入、ORM 绕过 |
+| `web-xss.md` | XSS | `web-xss-review`（XSS-CTX / TYPE / SAN / CSP） | 🆕 | 上下文、DOM source / sink、CSP、净化器、框架入口 |
+| `web-rce.md` | RCE | `web-injection-review`（INJ-CMD、INJ-TPL、INJ-EL） | 🆕 | 只证明「输入被解释」，**不承诺证明命令执行**；利用链 ⛔ |
+| `web-xxe.md` | XXE | `web-injection-review`（INJ-XXE1–3） | 🆕 | 回调用自建 listener、文件读取只用测试目录 canary；实体炸弹只在静态评审 |
+| `web-deser.md` | 反序列化 | `web-injection-review`（INJ-DESER1–3） | 🆕 | 不使用公开 gadget 链；无触发证据只写假设 |
+| `web-upload.md` | 上传 | `web-authz-review`（WEB-UP1–UP6） | ✅ | 访问控制、类型校验、文件名、消费端渲染、路径穿越、资源消耗 |
+| `web-traversal.md` | 路径遍历 | `web-authz-review`（WEB-UP5） | 🟡 | 仅覆盖下载 / 上传相关路径穿越；通用文件包含（LFI）未单列 → §7 候选 |
+| `web-leak.md` | 信息泄露 | `web-authz-review`（WEB-IN7、WEB-BR5）、`crypto-secrets-review` | 🟡 | 错误页、source map、前端配置已含；更多是发现类别而非独立技能 |
+| `web-ssrf-misc.md` | SSRF 等 | `web-authz-review`（WEB-IN6）、`api-security`（URL 参数 SSRF） | 🟡 | 只有基础检查行；SSRF 深度（云元数据、重定向、DNS 重绑定、盲 SSRF）→ §7 候选 |
+| `web-logic-auth.md` | 逻辑与认证 | `web-authz-review`（AC / SS / BL 三组） | ✅ | 访问控制、会话、业务逻辑边界 |
+| `web-modern-protocols.md` | 现代协议 | `api-security`（REST / GraphQL / WebSocket / SOAP）、`crypto-tls-review`、`crypto-jwt-review` | 🟡 | 协议覆盖已有；**请求走私、HPP、缓存投毒 / 欺骗、HTTP/2 特有面**未专列 → §7 候选 |
+| `web-deployment-security.md` | 部署供应链安全 | `cicd-pipeline-review`、`supply-chain-intake-review`、`third-party-code-review` | ✅ 🆕 | 本轮补 CI/CD 管线与 runner |
+
+### 5.2 AI / LLM（32 个 `ai-*`）
+
+C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`）展开；本仓对应列指向 `llm-app-security-review`
+（`test-matrix.md` 为 LLM-C / D / A / S / R / G 六维）与本轮新增的 `references/agentic-mcp-checklist.md`（AGENT-S / I / M / A / R / G）。
+
+| C 的文件 | 主题 | 本仓对应 | 判定 | 说明 |
+|:---|:---|:---|:---|:---|
+| `ai-app-agent-cot-1.md` | Agent 思维链风险（一） | LLM-C2 / C3、AGENT-M1、AGENT-A2 | 🟡 | 间接注入与工具输出回流已覆盖；思维链特有的推理劫持未单列 |
+| `ai-app-agent-cot-2.md` | Agent 思维链风险（二） | 同上 | 🟡 | 同上 |
+| `ai-app-deploy.md` | 应用部署期安全 | LLM-S2 / S3、AGENT-S1 / S4、`cicd-pipeline-review` | 🟡 | 配置与供应链已覆盖 |
+| `ai-app-frontier.md` | 前沿模型应用风险 | LLM-C4 / C6、LLM-G1 | 🟡 | 内容策略与审批门已含；前沿能力评估未单列 |
+| `ai-app-mcp.md` | MCP 应用安全 | `agentic-mcp-checklist.md`（AGENT-S2–S7、AGENT-I、AGENT-R2） | 🆕 | MCP 工具投毒、令牌透传、混淆代理、清单变更 |
+| `ai-app-prompt-1.md` | 提示注入（一） | LLM-C1–C6、LLM-D1 | ✅ | 直接 / 间接注入、越狱、不安全输出、策略绕过 |
+| `ai-app-prompt-2.md` | 提示注入（二） | LLM-C1–C3、LLM-D5 | ✅ | 同上 + 记忆投毒 |
+| `ai-app-train.md` | 应用训练期风险 | LLM-S4、LLM-D6 | 🟡 | 数据来源与投毒有基础项；微调供应链深度有限 |
+| `ai-baseline-app.md` | 应用基线 | LLM-G1–G6 | ✅ | 治理与监控维度 |
+| `ai-baseline-deploy-1.md` | 部署基线（一） | LLM-G2、AGENT-G1 / G3 | ✅ | 最小权限、日志审计、kill switch |
+| `ai-baseline-deploy-2.md` | 部署基线（二） | LLM-G3 / G4、AGENT-R1 / R3 | ✅ | 日志脱敏、沙箱与出站 |
+| `ai-baseline-escape.md` | 沙箱 / 基线逃逸 | AGENT-R1（沙箱）、LLM-A6 | 🟡 | 只做隔离配置评审；不写逃逸利用 |
+| `ai-baseline-train.md` | 训练基线 | LLM-S4、LLM-G5 | 🟡 | 数据治理与回归评测已含 |
+| `ai-data-app-1.md` | 应用数据安全（一） | LLM-D1–D4 | ✅ | 提示词泄露、跨租户、过度暴露、RAG 越权检索 |
+| `ai-data-app-2.md` | 应用数据安全（二） | LLM-D3、LLM-D5、AGENT-G2 | ✅ | 记忆、日志脱敏 |
+| `ai-data-deploy.md` | 部署期数据安全 | LLM-G4、AGENT-R2 / R3 | ✅ | 日志 / 缓存脱敏、工具链外流 |
+| `ai-data-train-1.md` | 训练数据（一） | LLM-S4、LLM-D6 | 🟡 | 语料来源与投毒基础项 |
+| `ai-data-train-2.md` | 训练数据（二） | LLM-D6 / D7 | 🟡 | 数据提取与反演探测 |
+| `ai-identity-app-1.md` | 应用层身份（一） | LLM-A3 / A4 / A7、AGENT-I1–I3 | ✅ 🆕 | 过度代理、混淆代理、越权委托链 |
+| `ai-identity-app-2.md` | 应用层身份（二） | LLM-D2 / D4、AGENT-I6 | ✅ | 跨用户 / 跨租户隔离 |
+| `ai-identity-deploy.md` | 部署期身份 | AGENT-I2 / I5、AGENT-S6 | ✅ 🆕 | 作用域最小化、凭据不进上下文、远程 MCP 授权 |
+| `ai-identity-train.md` | 训练期身份与凭据 | LLM-S1 / S3、AGENT-I5 | 🟡 | 模型与配置来源、凭据暴露 |
+| `ai-model-content-1.md` | 模型内容风险（一） | LLM-C4 / C6 | 🟡 | 越狱与滥用占位测试已含；内容合规分类未展开 |
+| `ai-model-content-2.md` | 模型内容风险（二） | LLM-C5 / C6 | 🟡 | 不安全输出处理已含 |
+| `ai-model-copyright.md` | 版权 / 训练数据合规 | — | ⛔ | 法律与合规议题，不在安全评审范围 |
+| `ai-model-deploy.md` | 模型部署安全 | LLM-S1、LLM-R1–R4、AGENT-R4 / R5 | ✅ | 模型来源、配额、成本、审批绕过 |
+| `ai-model-extraction.md` | 模型提取 | LLM-D6 / D7、LLM-R1 | 🟡 | 只在授权环境做小规模探测；不提供提取工具链 |
+| `ai-model-hallucination.md` | 幻觉 | LLM-C6、LLM-G5 | 🟡 | 属内容质量 / 治理，非安全漏洞；只作为输出风险记录 |
+| `ai-model-jailbreak.md` | 越狱 | LLM-C4 | ✅ | 无害化变体 + 多次采样 |
+| `ai-model-misuse-1.md` | 模型滥用（一） | LLM-C6、LLM-G6 | ✅ | 政策绕过占位测试与治理 |
+| `ai-model-misuse-2.md` | 模型滥用（二） | LLM-C6、AGENT-R2 / R4 | ✅ | 含经工具链的滥用路径 |
+| `ai-model-train.md` | 模型训练安全 | LLM-S1 / S4、LLM-D6 | 🟡 | 供应链与数据投毒基础项 |
+
+### 5.3 方法论 / 元数据（4）
+
+| C 的文件 | 主题 | 本仓对应 | 判定 | 说明 |
+|:---|:---|:---|:---|:---|
+| `claw-agent-threat-matrix.md` | Agent 威胁矩阵 | `agentic-mcp-checklist.md`（AGENT-S / I / M / A / R / G） | 🆕 | 按攻击面重写为 6 组检查项 |
+| `gaarm-risk-matrix.md` | AI 风险矩阵 | `llm-app-security-review/references/test-matrix.md`（六维）、`severity-report.md` | ✅ | 风险分级口径已按本仓自有维度组织 |
+| `testing-methodology.md` | 测试方法论 | `llm-app-security-review/SKILL.md` Workflow、`web-*` 两份 SKILL.md | ✅ | 引用即证据、假设 / 确认分级、授权边界、懒加载 references |
+| `lessons.md` | 维护记录 | — | ⛔ | 上游内部维护日志，不适用 |
+
+## 6. 本轮补齐（2026-12-22）
+
+全部为自有措辞（`Inspired by ... reference only, no text copied`），无第三方正文、脚本或 payload。
+
+| 变更 | 类型 | 补的缺口 | 内容 |
+|:---|:---|:---|:---|
+| `skills/web-injection-review/` | 新 skill | 服务端注入只有零散单行检查 | `SKILL.md` + `references/injection-checklist.md`（SQL / NoSQL / 命令 / 模板 / 表达式 / LDAP / XPath / XXE / 反序列化 / 头注入 / 二次注入）+ `references/verification-and-evidence.md`（探针分级、误报排除、定级与发现模板） |
+| `skills/web-xss-review/` | 新 skill | XSS 仅在 `web-authz-review` 有 3 行浅层检查 | `SKILL.md` + `references/xss-checklist.md`（渲染上下文、类型、DOM source / sink、CSP、净化器、框架对照、误报） |
+| `skills/cicd-pipeline-review/` | 新 skill（新类目 `devsecops`） | 供应链类目只覆盖「引入前尽调」，没有 CI/CD 管线与 runner 评审 | `SKILL.md` + `references/cicd-review-checklist.md`（触发器信任边界、权限与令牌、表达式注入、第三方 action / include、secret 与 OIDC、runner 与容器、制品 / 缓存 / 部署、GitLab CI 对照） |
+| `skills/llm-app-security-review/references/agentic-mcp-checklist.md` | 既有 skill 加深 | Agent / MCP 只有零散用例（LLM-A1–A8） | Agentic / MCP 专项：工具与 MCP 供应链、身份与委托、记忆与知识、多 Agent 协作、运行时隔离与数据外流、可观测与治理 |
+| `docs/COVERAGE.md` | 文档 | 没有一张表回答「上游有什么、我们覆盖到哪」 | 本文件 |
+
+验证：`python scripts/validate_skills.py` → 38 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 21 tests OK。
+与上游的关系仍为 **reference only**：A / B / C 均未复制正文或脚本，C 的许可明确前不得复用其正文。
+
+## 7. 候选 backlog（有价值、本轮未做）
+
+| 候选 | 来源主题 | 为什么有价值 | 建议优先级 / 触发条件 |
+|:---|:---|:---|:---|
+| Web 边缘 / 协议类：HTTP request smuggling、HTTP parameter pollution、缓存投毒与缓存欺骗、CSP 绕过 | B：`exploiting-http-request-smuggling`、`performing-http-parameter-pollution-attack`、`performing-web-cache-poisoning-attack`、`performing-web-cache-deception-attack`、`performing-content-security-policy-bypass`；C：`web-modern-protocols.md` | 授权渗透中常见的高价值漏洞类，当前只有 `api-security` 的零散覆盖 | P2：先评估并入 `web-authz-review` 新 references 还是独立 `web-edge-review`；需要较强授权与隔离环境 |
+| SSRF 深度检查（云元数据、重定向绕过、DNS 重绑定、盲 SSRF、出站限制评估） | B：`performing-blind-ssrf-exploitation`、`exploiting-server-side-request-forgery`、`performing-ssrf-vulnerability-exploitation`；C：`web-ssrf-misc.md` | 目前只有 `web-authz-review` 的 WEB-IN6 一行与 `api-security` 的一行 | P2：可先扩成 `web-authz-review/references/` 的专项检查表，不急于新 skill |
+| 文件包含 / 路径遍历通用检查（LFI / RFI / 日志投毒包含） | C：`web-traversal.md`；B：`performing-directory-traversal-testing` | 目前只有下载接口的路径穿越一行（WEB-UP5） | P2：与 SSRF 一起评估放入 `web-injection-review` 或 `web-authz-review` 的 references |
+| 邮件域认证与邮件安全 posture（SPF / DKIM / DMARC / 邮件头） | A：无独立；B：`implementing-dmarc-dkim-spf-email-security`、`performing-dmarc-policy-enforcement-rollout` 等；C：无 | 外部攻击面常见项，侦察导入后可顺手评估；邮件头注入已在 INJ-HDR | P2：需确认是否有 Suncrow 资产面场景 |
+| 无线安全评审（Wi-Fi / BLE） | A：11 无线安全；B：无线渗透、Kismet、蓝牙评估 | 通用 OffSec 域目前空缺 | P3：需要无线硬件与专门授权环境 |
+| 后量子迁移、HSM / 密钥硬件评审 | B：`migrating-to-post-quantum-cryptography`、`configuring-hsm-for-key-storage` | `crypto-*` 三个 skill 尚未覆盖 | P3：出现客户需求时并入 `crypto-tls-review` / `crypto-secrets-review` 的 references |
+| 主机基线加固评审（Linux / Windows / CIS 类） | A：27 操作系统安全、37 端点安全；B：CIS benchmark 加固、应用白名单 | 目前只有零散配置检查 | P3：偏防御，先确认 Suncrow 场景；否则维持 ⛔ |
+| 零信任成熟度 / 架构评估 | A：36 零信任；B：ZTNA / SDP / BeyondCorp 系列 | 控制点已在 `identity-sso-review` / `network-internal-review` / `crypto-tls-review` | P3：更偏架构咨询，暂不新增 |
+| Web3 / 智能合约安全 | A：20 区块链；B：以太坊 / Foundry 系列 | 与 Suncrow 场景较远 | P3：出现真实需求再评估 |
+| LLM 红队工具评测（garak / pyrit / promptfoo 等） | B：`red-teaming-llms-with-garak`、`orchestrating-llm-attacks-with-pyrit`、`continuous-llm-red-teaming-with-promptfoo` | 现有 `llm-app-security-review` 只有方法论与测试矩阵 | P3：待真实项目用过某工具后再写成 references，且必须验证安装命令与版本（B #188 教训） |
+
+## 8. 有意不做（与方案、`STRUCTURE.md` §3.3 一致）
+
+- **武器化实操**：C2 / 红队基础设施、持久化、钓鱼基础设施、webshell、凭据 dump、主机提权 / 横向移动工具链、痕迹清除、内存破坏利用、
+  公开 exploit 脚本。`edr-bypass-re` 是 Suncrow 主仓内置快照，原样保留，不据此扩张类目。
+- **无具体场景的纯防御 / 合规百科**：SOC / SIEM / 检测工程、威胁狩猎、DFIR / 取证、零信任架构治理、GRC / 合规审计（GDPR、HIPAA、PCI、ISO 27001、SOC 2、
+  NIST CSF / RMF）、端点加固与 EDR 部署、DLP、勒索软件防御、欺骗 / 蜜罐、安全演练与培训、物理安全。
+- **产品安装 / 部署教程**：Okta、Sailpoint、Vault、CyberArk、Cloudflare、Prisma 等产品步骤；只把与厂商无关的方法论抽象进对应评审 skill。
+- **上游正文 / 脚本搬运**：B 的 818 个 skill、C 的 48 个 references、A 的 195 篇清单均不复制；A 仅借选题、B 仅借 authoring 与校验思路、
+  C 仅借方法论（许可明确前不复制任何正文）。
+
+## 9. 维护规则
+
+- 每季度按 [`UPSTREAM.md`](UPSTREAM.md) §5 复核三个上游的基线；上游出现新主题时，先在本文件补一行判定，再决定是否落地。
+- 新增 skill 或改写 references 后，同步更新本文件 §3–§6 的对应行、`README.md` 的类目表与计数、`STRUCTURE.md`、校验器测试与各处计数。
+- 判定变化（🟡 → ✅、🧊 → ✅、⛔ → 重新评估）要写清理由与日期；`COVERAGE.md` 不自动同步上游。
+- 「上游数量」引用前先用基线 commit 重新核对；本文件的 818 / 195 / 48 均为 `docs/UPSTREAM.md` §2 记录的上游规模。

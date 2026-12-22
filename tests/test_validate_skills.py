@@ -207,6 +207,7 @@ class ValidateSkillsTests(unittest.TestCase):
                 "api-recon",
                 "api-security",
                 "bbot-recon",
+                "cicd-pipeline-review",
                 "client-storage-review",
                 "cloud-container-review",
                 "cloud-iac-review",
@@ -239,6 +240,8 @@ class ValidateSkillsTests(unittest.TestCase):
                 "third-party-code-review",
                 "vuln-triage",
                 "web-authz-review",
+                "web-injection-review",
+                "web-xss-review",
             ],
         )
 

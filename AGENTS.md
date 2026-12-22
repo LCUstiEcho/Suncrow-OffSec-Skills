@@ -11,8 +11,9 @@ The unified `skills/` root holds two kinds of content:
   `edr-bypass-re`, `ghidra`, `patch-diff`, `playwright-cli`, `rea`, `scopesentry`, `third-party-code-review`),
   copied from the Suncrow main repo `skills/` at commit `0a2b310` (2026-12-22). Keep them byte-identical; do not
   edit them here.
-- 24 self-authored skills across 16 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
-  `web-authz-review`, `cloud-iam-review`, `ot-network-review`). Named by capability: only skills that
+- 27 self-authored skills across 17 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
+  `web-authz-review`, `web-injection-review`, `web-xss-review`, `cicd-pipeline-review`, `cloud-iam-review`,
+  `ot-network-review`). Named by capability: only skills that
   cannot exist without Suncrow carry the `suncrow-` prefix (currently `suncrow-scan-ops`); the rest are
   portable and use Suncrow, when present, as their preferred data source.
 
@@ -22,7 +23,8 @@ and contains only skill directories; categories live in README.
 
 ## Before changing anything
 
-- Read `README.md`, `docs/STRUCTURE.md` and `docs/upstream-evaluation-and-absorption-plan.md`.
+- Read `README.md`, `docs/STRUCTURE.md`, `docs/COVERAGE.md` (upstream theme coverage, backlogs, deliberate
+  exclusions) and `docs/upstream-evaluation-and-absorption-plan.md`.
 - For Suncrow-specific facts, read the current Suncrow main repo (`D:\LC-CodeStudio\Suncrow`), not memory.
 
 ## Change rules

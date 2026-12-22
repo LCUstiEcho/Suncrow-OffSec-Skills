@@ -21,7 +21,8 @@ sink，用无害 canary 与最小差分探针证明「输入被当成了代码 /
 
 - `web-authz-review`：访问控制、会话、CSRF / CORS、上传、业务逻辑边界。它在 `WEB-IN4`（模板占位求值）、
   `WEB-IN6`（SSRF 入口级）、`WEB-UP5`（下载路径穿越）只做浅层检查；本 skill 只深化**服务端注入类**，不重复越权、
-  会话与业务逻辑。SSRF 深度检查用 `web-ssrf-review`；路径穿越仍先由 `web-authz-review` 做入口级检查。
+  会话与业务逻辑。SSRF 深度检查用 `web-ssrf-review`；路径穿越 / 文件包含的深度检查用 `web-file-access-review`
+  （入口级仍由 `web-authz-review` 做）。
 - `web-edge-review`：请求走私、重复参数解释差异、缓存投毒 / 欺骗与代理规范化归它；本 skill 保留 Host / CRLF /
   邮件头注入等「输入进入解释器或头字段」的类别。
 - `web-xss-review`：浏览器端脚本注入（XSS）、CSP、sanitizer。本 skill 只看服务端解释器 / 解析器，不看前端渲染上下文。

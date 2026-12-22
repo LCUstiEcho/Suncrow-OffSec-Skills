@@ -10,9 +10,9 @@
 
 **简体中文** · [English](README_EN.md)
 
-[![skills](https://img.shields.io/badge/skills-40-2ea44f?style=flat-square)](#skill-目录)
+[![skills](https://img.shields.io/badge/skills-42-2ea44f?style=flat-square)](#skill-目录)
 [![categories](https://img.shields.io/badge/categories-17-1f6feb?style=flat-square)](#skill-目录)
-[![original](https://img.shields.io/badge/original-29%20skills-14b8a6?style=flat-square)](#skill-目录)
+[![original](https://img.shields.io/badge/original-31%20skills-14b8a6?style=flat-square)](#skill-目录)
 [![Suncrow built-in](https://img.shields.io/badge/Suncrow%20built--in-11%20snapshots-8b5cf6?style=flat-square)](#与-suncrow-的联动)
 [![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20AGPL--3.0%20snapshots-dc3545?style=flat-square)](NOTICE)
 [![Agent Skills](https://img.shields.io/badge/standard-agentskills.io-f97316?style=flat-square)](https://agentskills.io/specification)
@@ -27,10 +27,10 @@
 
 | Skill 总数 | 类目 | 本仓自研 | Suncrow 内置快照 |
 |:---:|:---:|:---:|:---:|
-| **40** | **17** | **29** | **11** |
+| **42** | **17** | **31** | **11** |
 
 - **Suncrow 内置 skill 快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制到本仓 `skills/<name>/`（快照基线 Suncrow commit `0a2b310`，2026-12-22），保留原文件名、正文与随附脚本 / 参考资料。
-- **本仓自研 skill（29 个）**：面向日常 OffSec 与安全评审工作流编写，Suncrow 只是可选的优先数据源；覆盖研判、报告、Web 授权 / 注入 / XSS / 边缘协议 / SSRF 评审、LLM / Agent 评审、供应链尽调、CI/CD 管线评审、云 / 网络 / 身份 / 移动 / 密码学 / 硬件与 OT 评审、侦察导入等。其中只有 `suncrow-scan-ops` 是 Suncrow 专属。完整清单见下方 [Skill 目录](#skill-目录)。
+- **本仓自研 skill（31 个）**：面向日常 OffSec 与安全评审工作流编写，Suncrow 只是可选的优先数据源；覆盖研判、报告、Web 授权 / 注入 / XSS / 边缘协议 / SSRF / 文件访问评审、邮件域认证姿态评审、LLM / Agent 评审、供应链尽调、CI/CD 管线评审、云 / 网络 / 身份 / 移动 / 密码学 / 硬件与 OT 评审、侦察导入等。其中只有 `suncrow-scan-ops` 是 Suncrow 专属。完整清单见下方 [Skill 目录](#skill-目录)。
 
 命名以能力为准：只有离开 Suncrow 就不成立的 skill 才带 `suncrow-` 前缀（目前只有 `suncrow-scan-ops`）；其余自研 skill 通用，检测到 Suncrow 时优先使用它的接口与字段，否则使用通用输入（导出的 JSON / CSV / 文本）。内置快照保留主仓原名，不因本仓命名规则重命名。
 
@@ -38,11 +38,11 @@
 
 ## 亮点
 
-- **双轨内容，按需取用**：11 个 Suncrow 内置快照保持字节一致；29 个自研 skill 通用可移植，Suncrow 只作优先数据源。
+- **双轨内容，按需取用**：11 个 Suncrow 内置快照保持字节一致；31 个自研 skill 通用可移植，Suncrow 只作优先数据源。
 - **扁平、原生、可扩展**：`skills/<name>/SKILL.md` 与 Suncrow 及 agentskills.io 客户端发现方式一致；`skills/` 下没有类目目录、没有占位目录，类目只在 README 分节维护。
 - **证据优先，授权边界清晰**：每个自研 skill 都带 `Evidence and Uncertainty`、验证清单与按需加载的 `references/`；结论区分「已确认（证据: …）」与「假设（待验证）」，只做授权测试与无害 canary 证明。
 - **来源与许可可追溯**：第三方上游 A / B / C 只作参考源，不复制正文、脚本或 payload；Suncrow 内置快照是唯一原样复制的内容，许可与署名见 [`NOTICE`](NOTICE)；覆盖判定见 [`docs/COVERAGE.md`](docs/COVERAGE.md)。
-- **已与 Suncrow 联动**：此前 27 个自研 skill 已合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）；本轮新增的 2 个先在本仓验证，再按 [与 Suncrow 的联动](#与-suncrow-的联动) 合入。
+- **已与 Suncrow 联动**：此前 27 个自研 skill 已合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）；后续新增的 4 个（`web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`）先在本仓验证，再按 [与 Suncrow 的联动](#与-suncrow-的联动) 合入。
 
 ## Skill 目录
 
@@ -62,6 +62,7 @@
 |:---|:---|:---|
 | [`api-recon`](skills/api-recon/SKILL.md) | 授权范围内从前端与静态资源收集 API 端点、路由、参数与 UI 触发点；只做 API / 参数面侦察，不做漏洞利用；附脚本模板与词表 | Suncrow 内置 |
 | [`bbot-recon`](skills/bbot-recon/SKILL.md) | 按项目策略门禁运行 bbot（被动 / 主动模块）：子域枚举、接管面、归档 URL、参数挖掘、IP/ASN 富化 | Suncrow 内置 |
+| [`email-auth-review`](skills/email-auth-review/SKILL.md) | 邮件域认证姿态只读评审：SPF 查询限额、DKIM selector 与公钥卫生、DMARC 策略 / 对齐 / 报告 / 子域覆盖，及 MTA-STS / TLS-RPT 等相关控制；只做 DNS 查询，不发信、不伪造 | 本仓 |
 | [`recon-asset-intake`](skills/recon-asset-intake/SKILL.md) | 侦察结果归一化与导入：字段映射、去重、边界过滤；对照 Suncrow 资产库（只读 MCP / REST）给出已存在 / 新增候选 / 范围外 / 归属待定；写操作需操作员批准 | 本仓 |
 
 ### 漏洞研判 Vuln
@@ -83,6 +84,7 @@
 | [`playwright-cli`](skills/playwright-cli/SKILL.md) | 用 playwright-cli 做浏览器自动化、页面测试与 Playwright 测试调试（Web 测试的浏览器操作层，配合 `web-authz-review` 方法论使用）；附 9 篇按需加载的 references | Suncrow 内置 |
 | [`web-authz-review`](skills/web-authz-review/SKILL.md) | 通用 Web 授权评审方法论：访问控制（水平 / 垂直 / 上下文 / 跨租户）、会话与令牌生命周期、浏览器端逻辑、上传与渲染、业务逻辑边界；双账号 + 无害 canary 证明越界 | 本仓 |
 | [`web-edge-review`](skills/web-edge-review/SKILL.md) | Web 边缘与 HTTP 协议评审：请求走私 / 反同步、重复参数解释差异（HPP）、缓存投毒 / 欺骗、路径与转发头规范化、代理信任边界；只在隔离或明确批准环境用自有 canary 验证 | 本仓 |
+| [`web-file-access-review`](skills/web-file-access-review/SKILL.md) | Web 文件访问与路径遍历评审：路径解码 / 规范化、LFI / RFI、模板与视图选择、静态服务、下载 / 导出、归档解压与文件处理；只用自建 canary 文件做无害证明 | 本仓 |
 | [`web-injection-review`](skills/web-injection-review/SKILL.md) | 服务端注入类漏洞评审：SQL / NoSQL、OS 命令与参数注入、模板 / 表达式、LDAP / XPath、XXE、不安全反序列化、Host / 头注入、二次注入；只做无害 canary 证明与根因修复 | 本仓 |
 | [`web-ssrf-review`](skills/web-ssrf-review/SKILL.md) | 服务端请求伪造专项评审：URL 导入 / 预览 / Webhook / 异步抓取；scheme、主机 / IP、重定向、DNS 绑定、云元数据与 egress 控制；只用操作员自有 canary listener 验证 | 本仓 |
 | [`web-xss-review`](skills/web-xss-review/SKILL.md) | 浏览器端内容注入评审：反射 / 存储 / DOM 型 XSS 的渲染上下文、DOM source → sink、净化器、CSP、Trusted Types 与框架原始 HTML 入口 | 本仓 |
@@ -176,7 +178,7 @@
 
 ## 类目扩展与后续维护
 
-`docs/STRUCTURE.md` §2.1 原规划的 18 个目录已全部落地，2026-12-22 复核上游主题后又补齐 3 个高价值 skill（`web-injection-review`、`web-xss-review`、`cicd-pipeline-review`，新增类目 `devsecops`）；持续复盘时再追加 Web 边缘协议与 SSRF 专项 2 个 skill（`web-edge-review`、`web-ssrf-review`）：当前 17 个类目共 40 个 skill（11 个 Suncrow 内置快照 + 29 个本仓自研），`skills/` 保持扁平、不建占位目录。
+`docs/STRUCTURE.md` §2.1 原规划的 18 个目录已全部落地，2026-12-22 复核上游主题后又补齐 3 个高价值 skill（`web-injection-review`、`web-xss-review`、`cicd-pipeline-review`，新增类目 `devsecops`）；持续复盘时再追加 Web 边缘协议与 SSRF 专项 2 个 skill（`web-edge-review`、`web-ssrf-review`），以及 Web 文件访问专项与邮件域认证姿态 2 个 skill（`web-file-access-review`、`email-auth-review`）：当前 17 个类目共 42 个 skill（11 个 Suncrow 内置快照 + 31 个本仓自研），`skills/` 保持扁平、不建占位目录。
 
 后续新增类目或 skill 仍按「[新增一个 Skill](#新增一个-skill)」流程：先在 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §3.2 记录覆盖范围与边界（那里是一份不建目录的方向清单），落地时才创建 `skills/<name>/SKILL.md`，并同步 `README.md` 与 `README_EN.md` 的类别小节、校验器测试与各处计数。各 skill 之间的分工与边界见结构文档 §3；同一能力只在 `skills/` 里保留一个 skill，不在本仓重复造。
 不设类目的方向（以武器化 payload 为主、或无 Suncrow 场景的纯防御 / 合规百科）同样见结构文档 §3.3。
@@ -200,11 +202,11 @@ New-Item -ItemType Junction -Path "$HOME\.codex\skills\pentest-report" `
 
 agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载；正文与 `references/` 在命中后按需读取。所以 `description` 要写清「做什么 + 什么时候用」，必要时加一句「不适用于什么」；不要让两个 skill 抢同一类任务。
 
-`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 使用前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 40 个。
+`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 使用前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 42 个。
 
 ## 与 Suncrow 的联动
 
-本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致）。**2026-12-22 已把本仓当时的 27 个自研 skill 合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）**，主仓 11 个内置 skill 未被改动；本轮新增的 `web-edge-review` / `web-ssrf-review` 与 `web-authz-review` / `web-injection-review` 的分工修订仍在技能仓中，验证后再按方式 B 合入。两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
+本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致）。**2026-12-22 已把本仓当时的 27 个自研 skill 合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）**，主仓 11 个内置 skill 未被改动；此后新增的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review` 与 `web-authz-review` / `web-injection-review` / `web-edge-review` 的分工修订仍在技能仓中，验证后再按方式 B 合入。两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
 
 **Suncrow 如何发现 skill（已对照主仓代码）**
 
@@ -212,7 +214,7 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 - skill 根目录优先级：环境变量 `SUNCROW_SKILL_DIR` > 配置文件 `skill_dir` > `<binary dir>/skills`（`config/config.go` `SkillDir()`）。`config.example.json` 注明相对路径按当前工作目录解析，建议写绝对路径。
 - Docker Compose 默认把主仓 `./skills` 挂到容器 `/app/skills`（`docker-compose.yml`），读取宿主目录、改 skill 不需要重建镜像；`Dockerfile` 把主仓 `skills/` 打进镜像的 `/app/skills/` 作为默认内容。
 - **可见性按 agent 控制**：Suncrow 只加载对该 agent 开启的 skill（`db/config.go` `AgentSkillNames` 读 `agent_skill_visibility`）；`db/db.go` 的 `builtinSkillVisibility` 只默认给 `pentest` / `worker` 播种 `api-recon`，其余 skill（含本仓自研 skill）**默认不可见**，需要在平台里按 agent 打开后才会进入该 agent 的 skill 列表与 `Skill` 工具。
-- **描述预算**：系统提示里的名称索引（`agent/deferred.go` `SkillIndexBlock`，上限 1200 字节）对 40 个名字共占 734 字节，全部可显示；但 `norma/skill`（`go.mod` 的 `replace` 目标，实测 `BaaRai/Norma v0.4.14`）生成 `Skill` 工具提示时有 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500` 的预算——**同一个 agent 若同时开启全部 40 个 skill，按字母序只有前 17 个带描述，其余 23 个退化为仅名字（仍可调用）**。建议每个 agent 只开启需要的 skill；若确需在一个 agent 里展示全部描述，要在 norma 上游调大预算或精简 `description`。
+- **描述预算**：系统提示里的名称索引（`agent/deferred.go` `SkillIndexBlock`，上限 1200 字节）对 42 个名字共占 777 字节，全部可显示；但 `norma/skill`（`go.mod` 的 `replace` 目标，实测 `BaaRai/Norma v0.4.14`）生成 `Skill` 工具提示时有 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500` 的预算——**同一个 agent 若同时开启全部 42 个 skill，按字母序只有前 17 个带描述，其余 25 个退化为仅名字（仍可调用）**。建议每个 agent 只开启需要的 skill；若确需在一个 agent 里展示全部描述，要在 norma 上游调大预算或精简 `description`。
 
 **方式 A：让 Suncrow 直接指向本仓 `skills/`（联调时推荐，单一来源）**
 
@@ -257,7 +259,7 @@ Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
 
 ```text
 Suncrow-OffSec-Skills/
-├─ skills/        # 扁平的 skill 发现根（40 个 skill，一个目录 = 一个 skill，只放 skill 目录）
+├─ skills/        # 扁平的 skill 发现根（42 个 skill，一个目录 = 一个 skill，只放 skill 目录）
 ├─ templates/     # 新 skill 模板
 ├─ scripts/       # 仓库校验器
 ├─ tests/         # 校验器测试
@@ -286,7 +288,7 @@ Suncrow-OffSec-Skills/
 
 ## 新增一个 Skill
 
-1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 40 个 skill（含 11 个 Suncrow 内置快照）查重；先看 [`docs/COVERAGE.md`](docs/COVERAGE.md) 里上游主题是否已被某个 skill 的某个维度覆盖。
+1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 42 个 skill（含 11 个 Suncrow 内置快照）查重；先看 [`docs/COVERAGE.md`](docs/COVERAGE.md) 里上游主题是否已被某个 skill 的某个维度覆盖。
 2. 在 `skills/` 下新建 `skills/<kebab-name>/`，复制 [`templates/SKILL.md`](templates/SKILL.md) 为 `skills/<name>/SKILL.md` 并填写。
 3. 在根 `README.md` 与 [`README_EN.md`](README_EN.md) 的「Skill 目录」对应类别下登记该 skill。
 4. 运行校验与测试：

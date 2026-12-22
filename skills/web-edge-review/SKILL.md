@@ -25,6 +25,8 @@ description: >
   本 skill 深化**边缘解析、路由、缓存与代理信任**，不重复越权、会话和业务逻辑。
 - `web-injection-review`：服务端解释器注入与 Host / CRLF 头注入。若输入最终进入 SQL、命令、模板等解释器，
   归前者；若问题出在**代理与源站对同一 HTTP 请求理解不同、缓存键缺失或规范化不一致**，归本 skill。
+- `web-file-access-review`：应用层的路径遍历、文件包含与归档解压。若问题是应用把用户输入当文件路径使用，归它；
+  若问题是代理 / 源站对路径的归一化或路由理解不同，归本 skill。
 - `web-xss-review`：浏览器渲染上下文、净化器、CSP 与 Trusted Types。缓存投毒若只是把恶意内容放大，
   仍需分别在 `web-xss-review` 判断内容注入；本 skill 只证明缓存层是否按预期存储 / 复用响应。
 - `api-security`：REST / GraphQL / WebSocket / SOAP 的协议层 API 测试。纯 API 授权与输入校验归它；

@@ -11,9 +11,9 @@ The unified `skills/` root holds two kinds of content:
   `edr-bypass-re`, `ghidra`, `patch-diff`, `playwright-cli`, `rea`, `scopesentry`, `third-party-code-review`),
   copied from the Suncrow main repo `skills/` at commit `0a2b310` (2026-12-22). Keep them byte-identical; do not
   edit them here.
-- 29 self-authored skills across 17 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
-  `web-authz-review`, `web-edge-review`, `web-injection-review`, `web-ssrf-review`, `web-xss-review`,
-  `cicd-pipeline-review`, `cloud-iam-review`, `ot-network-review`). Named by capability: only skills that
+- 31 self-authored skills across 17 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
+  `web-authz-review`, `web-edge-review`, `web-file-access-review`, `web-injection-review`, `web-ssrf-review`,
+  `web-xss-review`, `email-auth-review`, `cicd-pipeline-review`, `cloud-iam-review`, `ot-network-review`). Named by capability: only skills that
   cannot exist without Suncrow carry the `suncrow-` prefix (currently `suncrow-scan-ops`); the rest are
   portable and use Suncrow, when present, as their preferred data source.
 

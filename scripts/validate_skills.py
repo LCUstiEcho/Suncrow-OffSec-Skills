@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the Suncrow-OffSec-Skills repository.
 
-Checks each ``skills/<name>/SKILL.md`` against the native-style conventions documented in README.md:
+Checks each ``skills/<name>/SKILL.md`` against the native-style conventions documented in the READMEs:
 
 - YAML frontmatter with ``name`` (equal to the directory name, lowercase kebab-case, <= 64 chars) and a
   non-empty ``description`` (<= 1024 chars). Other client-supported frontmatter fields are allowed as-is.
@@ -10,8 +10,8 @@ Checks each ``skills/<name>/SKILL.md`` against the native-style conventions docu
 - files in ``references/`` are mentioned by at least one skill Markdown file (warning only).
 - no obvious secret patterns in text files under a skill.
 - descriptions of different skills are not near-duplicates (routing hygiene).
-- README.md links every skill and does not link a non-existent one.
-- relative links in README.md, AGENTS.md and docs/*.md resolve.
+- README.md and README_EN.md link every skill and do not link a non-existent one.
+- relative links in both READMEs, AGENTS.md and docs/*.md resolve.
 
 Usage:
     python scripts/validate_skills.py [--root PATH]
@@ -52,6 +52,7 @@ SECRET_PATTERNS = [
 MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 REF_MENTION_RE = re.compile(r"references/[A-Za-z0-9._/-]+\.(?:md|json|ya?ml|txt|py|sh|ps1)")
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".py", ".sh", ".ps1"}
+README_FILES = ("README.md", "README_EN.md")
 
 
 @dataclass
@@ -180,21 +181,22 @@ def _scan_secrets(result: Result, where: str, skill_dir: Path) -> None:
 
 
 def _readme_index_check(result: Result, root: Path, skill_names: list[str]) -> None:
-    readme = root / "README.md"
-    if not readme.is_file():
-        result.error("README.md", "missing repository README.md")
-        return
-    text = readme.read_text(encoding="utf-8")
-    for name in skill_names:
-        if f"skills/{name}/SKILL.md" not in text:
-            result.error("README.md", f"skill {name!r} is not linked in the README skill index")
-    for match in re.finditer(r"skills/([a-z0-9]+(?:-[a-z0-9]+)*)/SKILL\.md", text):
-        if match.group(1) not in skill_names:
-            result.error("README.md", f"index links to a non-existent skill: {match.group(1)!r}")
+    for filename in README_FILES:
+        readme = root / filename
+        if not readme.is_file():
+            result.error(filename, f"missing repository {filename}")
+            continue
+        text = readme.read_text(encoding="utf-8")
+        for name in skill_names:
+            if f"skills/{name}/SKILL.md" not in text:
+                result.error(filename, f"skill {name!r} is not linked in the README skill index")
+        for match in re.finditer(r"skills/([a-z0-9]+(?:-[a-z0-9]+)*)/SKILL\.md", text):
+            if match.group(1) not in skill_names:
+                result.error(filename, f"index links to a non-existent skill: {match.group(1)!r}")
 
 
 def _validate_doc_links(result: Result, root: Path) -> None:
-    candidates = [root / "README.md", root / "AGENTS.md"]
+    candidates = [root / filename for filename in README_FILES] + [root / "AGENTS.md"]
     docs_dir = root / "docs"
     if docs_dir.is_dir():
         candidates.extend(sorted(docs_dir.glob("*.md")))

@@ -1,12 +1,12 @@
 # 仓库结构与类目设计
 
 > 更新：2026-12-22
-> 本文是目录结构、类目划分与新增落点的说明文档；[`README.md`](../README.md) 只保留概览、类目索引与与 Suncrow 的联动方式。
+> 本文是目录结构、类目划分与新增落点的说明文档；[`README.md`](../README.md)（简体中文，默认）与 [`README_EN.md`](../README_EN.md)（English）只保留概览、类目索引以及与 Suncrow 的联动方式。
 
 ## 1. 设计原则
 
 - **发现层保持原生扁平**：`skills/<name>/SKILL.md`，与 Suncrow 原生 skill 及 agentskills / Codex / Claude Code 的发现方式一致。
-- **类目用于组织与检索，不是目录层级**：在 `README.md` 按类目分节登记；本文定义类目词表与规划。`skills/` 不因类目增加而嵌套。
+- **类目用于组织与检索，不是目录层级**：在中英文 README 按类目分节登记；本文定义类目词表与规划。`skills/` 不因类目增加而嵌套。
 - **一个库、两类来源**：面向 Suncrow 的 skill 与任何 skills 兼容 agent 可用的通用 skill 放在同一个 `skills/` 扁平根里。来源只有两类：
   - **Suncrow 内置快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制（基线 Suncrow commit `0a2b310`，2026-12-22），保留原名、正文、脚本与参考资料；
   - **本仓自研（27 个）**：按本仓规范编写，Suncrow 只是可选的优先数据源。
@@ -30,6 +30,7 @@ Suncrow-OffSec-Skills/
 ├─ LICENSE                                  # Apache-2.0（仅本仓自研内容）
 ├─ NOTICE                                   # 许可边界 + Suncrow 内置快照来源 + 第三方参考来源
 ├─ README.md                                # 类目索引、与 Suncrow 的联动、安装、约定、新增流程
+├─ README_EN.md                             # README.md 的 English mirror（结构、计数与链接保持一致）
 ├─ assets/
 │  └─ banner.svg                            # README 顶部横幅（自绘 SVG，无第三方素材）
 ├─ docs/
@@ -45,7 +46,7 @@ Suncrow-OffSec-Skills/
 ├─ templates/
 │  └─ SKILL.md                              # 新 skill 模板（原生风格 frontmatter）
 ├─ tests/
-│  └─ test_validate_skills.py               # 21 个 unittest（含「仓库自身必须通过」）
+│  └─ test_validate_skills.py               # 24 个 unittest（含「仓库自身必须通过」）
 └─ skills/                                  # 扁平发现根：真实只含 38 个 <name>/ 目录，没有类目目录
    ├─ api-recon/                            # [recon]
    │  ├─ SKILL.md
@@ -221,7 +222,7 @@ Suncrow-OffSec-Skills/
 
 截至 2026-12-22，原规划的 18 个目录已全部落地：`recon-asset-intake`（recon）；`cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review`（cloud）；`network-service-review`、`network-internal-review`（network）；`identity-ad-review`、`identity-sso-review`（identity）；`mobile-android-review`、`mobile-ios-review`、`client-storage-review`（mobile）；`crypto-jwt-review`、`crypto-tls-review`、`crypto-secrets-review`（crypto）；`hardware-firmware-review`、`iot-device-review`、`ot-network-review`（hardware）。连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，以及覆盖复盘后补齐的 `web-injection-review`、`web-xss-review`、`cicd-pipeline-review`（`devsecops` 类目），本仓自研共 27 个，加上 11 个内置快照合计 38 个 skill、17 个类目。
 
-当前**没有未创建的规划目录，也不预留占位目录**：`skills/` 下每个目录都有 `SKILL.md` 与按需的 `references/`，真实清单见 §2，类目归属见 §3.1。后续新增 skill 或类目时，先在 §3.2 记录方向与边界，落地时才在 `skills/` 下建 `<name>/SKILL.md`（扁平，与现有 38 个同级，不建类目目录），并同步 README、校验器测试与各处计数。
+当前**没有未创建的规划目录，也不预留占位目录**：`skills/` 下每个目录都有 `SKILL.md` 与按需的 `references/`，真实清单见 §2，类目归属见 §3.1。后续新增 skill 或类目时，先在 §3.2 记录方向与边界，落地时才在 `skills/` 下建 `<name>/SKILL.md`（扁平，与现有 38 个同级，不建类目目录），并同步中英文 README、校验器测试与各处计数。
 
 ## 3. 类目设计
 
@@ -261,7 +262,7 @@ Suncrow-OffSec-Skills/
 
 **B. 新类目评估（仅在出现真实需求时）**
 
-若未来出现新的安全域（例如数据安全与隐私工程、AI 供应链、车联网等）：先按 §3.3「收与不收」确认有明确任务场景与可写清的验证方式，再在 README 与本节登记类目 key、覆盖范围、候选 skill 名与优先级；落地时直接创建 `skills/<name>/SKILL.md`（扁平，不建类目目录、不建占位目录），并同步 README、§3.1、§2 真实目录树与校验器测试。
+若未来出现新的安全域（例如数据安全与隐私工程、AI 供应链、车联网等）：先按 §3.3「收与不收」确认有明确任务场景与可写清的验证方式，再在中英文 README 与本节登记类目 key、覆盖范围、候选 skill 名与优先级；落地时直接创建 `skills/<name>/SKILL.md`（扁平，不建类目目录、不建占位目录），并同步中英文 README、§3.1、§2 真实目录树与校验器测试。
 
 ### 3.3 收与不收
 
@@ -272,7 +273,7 @@ Suncrow-OffSec-Skills/
 - **不收（纯防御 / 合规百科）**：SOC、威胁狩猎、取证 / IR、检测工程、GRC / 合规 —— 目前没有具体 Suncrow 任务场景时不设类目；将来若出现具体场景，按「新增类目」流程单独评估。
 - **不收（其它）**：社工话术、物理入侵、纯理论课程 / 考试题解。
 - **节奏**：常规迭代仍每次 1–2 个，走完「查重 → 重写 → 校验 → 实跑验证」再扩展（2026-12-22 经确认一次性落地了原规划的 18 个目录）；内置快照按主仓变更整目录同步，不按这个节奏拆开导入。
-- **新增类目**：在 `README.md` 的「Skill 目录」加一个类别小节，在本文件 §3 登记；类目只是组织方式，不新建目录层级。上面「不收」的方向若将来要重新考虑，必须先在本文记录理由与授权 / 合规评估。
+- **新增类目**：在 `README.md` 与 `README_EN.md` 的「Skill 目录 / Skill Catalog」加一个类别小节，在本文件 §3 登记；类目只是组织方式，不新建目录层级。上面「不收」的方向若将来要重新考虑，必须先在本文记录理由与授权 / 合规评估。
 
 ## 4. 命名与内部结构约定
 
@@ -304,7 +305,8 @@ Suncrow-OffSec-Skills/
 
 | 路径 | 作用 |
 |:---|:---|
-| `README.md` | 类目索引、与 Suncrow 的联动、安装、约定、上游吸收落点 |
+| `README.md` | 简体中文（默认）：类目索引、与 Suncrow 的联动、安装、约定、上游吸收落点 |
+| `README_EN.md` | English mirror：与 `README.md` 保持相同结构、计数和链接 |
 | `skills/` | 扁平的 skill 发现根，只放 skill 目录（不含 README 等散文件）；可直接作为 `SUNCROW_SKILL_DIR` |
 | `assets/banner.svg` | README 顶部横幅（自绘 SVG，无第三方素材） |
 | `templates/SKILL.md` | 新 skill 模板 |
@@ -343,15 +345,15 @@ Suncrow-OffSec-Skills/
 - `references/` 下的每个文件都被至少一个 skill Markdown 提及（只警告，不失败）；
 - 文本文件中无常见密钥模式（AWS key、GitHub token、`sk-`、Slack token、私钥块）；
 - 不同 skill 的 `description` 过于相似时报错 / 警告（路由卫生）；
-- `README.md` 链接了每个 skill，且不链接不存在的 skill；
-- `README.md`、`AGENTS.md`、`docs/*.md` 中的相对链接都指向真实文件。
+- `README.md` 与 `README_EN.md` 都链接了每个 skill，且不链接不存在的 skill；
+- 两份 README、`AGENTS.md`、`docs/*.md` 中的相对链接都指向真实文件。
 
 ## 7. 新增一个 skill（落点清单）
 
 1. **查重**：`skills/` 现有 38 个 skill（含 11 个 Suncrow 内置快照）、本仓自研 skill、第三方上游评估结论，以及 [`COVERAGE.md`](COVERAGE.md) 的覆盖矩阵与候选 backlog。
 2. **定类目**：已有类目或新增类目（§3）。
 3. **建目录**：`skills/<kebab-name>/SKILL.md`（从 `templates/SKILL.md` 复制填写）；按需建 `references/`（或 `scripts/`、`assets/`）。
-4. **登记**：在 `README.md`「Skill 目录」对应类别小节加一行并标来源 `本仓`；若是新类目，同时更新本文 §3 与 README 的规划 / 已落地状态。
+4. **登记**：在 `README.md`「Skill 目录」与 `README_EN.md`「Skill Catalog」对应类别小节各加一行并标来源；若是新类目，同时更新本文 §3 与两份 README 的规划 / 已落地状态。
 5. **来源**：若吸收自第三方上游，按 §5 写「维护信息」并更新 [`UPSTREAM.md`](UPSTREAM.md) 与 [`NOTICE`](../NOTICE)。
 6. **校验**：
 
@@ -365,9 +367,9 @@ Suncrow-OffSec-Skills/
 
 ## 8. 变更结构时同步什么
 
-- 重命名 / 删除 skill：改目录名与 `name`；同步 README 类别小节、`docs/UPSTREAM.md` 落点（如涉及）、Suncrow 侧（如已应用）；重跑校验与测试。
-- 增删类目：更新 README 的类别小节、本文 §3；类目变化不影响 `skills/` 扁平结构。
-- 新增文档 / 脚本 / 目录：更新本文 §2 的完整目录树与 README 概览；测试数量变化同步本文 §2 的注释。
+- 重命名 / 删除 skill：改目录名与 `name`；同步中英文 README 类别小节、`docs/UPSTREAM.md` 落点（如涉及）、Suncrow 侧（如已应用）；重跑校验与测试。
+- 增删类目：更新中英文 README 的类别小节、本文 §3；类目变化不影响 `skills/` 扁平结构。
+- 新增文档 / 脚本 / 目录：更新本文 §2 的完整目录树与中英文 README 概览；测试数量变化同步本文 §2 的注释。
 - 同步 Suncrow 内置快照：整目录同步（含脚本 / 参考资料 / 词表），更新 `docs/UPSTREAM.md` §1 的 commit 与日期，必要时更新 `NOTICE`，并重跑校验与测试。
 - 本仓新增或修订 skill 并应用到 Suncrow：README「与 Suncrow 的联动」给出方式 A（挂载 / `SUNCROW_SKILL_DIR`）与方式 B（同步回主仓并提交）；两边都改时保持内容一致，部署脚本会 `git reset --hard origin/<branch>`。
 
@@ -397,4 +399,4 @@ Suncrow-OffSec-Skills/
 4. **值得后续补的不是目录，而是分发与质量层**：
    - 分发：若以后需要一键安装到 Claude Code / Codex / Cursor，可像 superpowers / Trail of Bits 那样在仓库根加客户端插件 manifest 作为外层包装，`skills/` 保持扁平不变。
    - 许可随行：Anthropic / OpenAI 在每个 skill 内放 `LICENSE.txt`，方便单个 skill 单独复制；我们为保持 Suncrow 快照与主仓 30/30 字节一致，把 AGPL 全文与 Suncrow NOTICE 放在 `licenses/` + `NOTICE`。单独复制某个内置快照目录时，需同时附带 `licenses/AGPL-3.0.txt` 与 `licenses/Suncrow-NOTICE.txt`；如果以后不再要求快照字节一致，可再考虑在快照内加许可文件。
-   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 21 个单测 + CI，evals 属可选增强。
+   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 24 个单测 + CI，evals 属可选增强。

@@ -20,12 +20,13 @@ The unified `skills/` root holds two kinds of content:
 Layout follows Suncrow's native skills and the agentskills convention: `skills/<name>/SKILL.md`
 (+ optional `references/`, `scripts/`, `assets/`; snapshots keep their original layout). The directory is flat
 and contains only skill directories; categories live in README.
+`README.md` is the default Simplified Chinese README; `README_EN.md` is its English mirror.
 
 ## Before changing anything
 
-- Read `README.md`, `docs/STRUCTURE.md`, `docs/COVERAGE.md` (upstream theme coverage, backlogs, deliberate
-  exclusions) and `docs/upstream-evaluation-and-absorption-plan.md`.
-- For Suncrow-specific facts, read the current Suncrow main repo (`D:\LC-CodeStudio\Suncrow`), not memory.
+- Read `README.md`, `README_EN.md`, `docs/STRUCTURE.md`, `docs/COVERAGE.md` (upstream theme coverage,
+  backlogs, deliberate exclusions) and `docs/upstream-evaluation-and-absorption-plan.md`.
+- For Suncrow-specific facts, read the current Suncrow main repository checkout in the workspace, not memory.
 
 ## Change rules
 
@@ -45,10 +46,11 @@ and contains only skill directories; categories live in README.
    scripts. The only verbatim-copied content is the Suncrow built-in snapshot: sync it as whole directories from
    the Suncrow main repo, update `docs/UPSTREAM.md` §1 (commit + date), `NOTICE` and the verbatim copies in
    `licenses/`, and never edit a snapshot file only in this repo.
-8. Never commit secrets, tokens, real customer assets or scan results. Use placeholders.
+8. Never commit secrets, tokens, real customer assets, scan results or machine-specific absolute paths. Use
+   placeholders or repository-relative paths.
 9. Do not write unverified install commands; prefer tools already in the environment and pin versions.
-10. Register every new skill in the matching category section of `README.md` with its source (`本仓`), and apply
-    it to Suncrow per `README.md`「与 Suncrow 的联动」.
+10. Register every new skill in the matching category section of both `README.md` and `README_EN.md` with its
+    source, and apply it to Suncrow per `README.md`「与 Suncrow 的联动」.
 
 ## Commands
 

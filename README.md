@@ -8,6 +8,8 @@
 
 面向 [Suncrow](https://github.com/LCUstiEcho/Suncrow) 与通用 agent（Codex CLI、Claude Code、Cursor 等）的安全技能库
 
+**简体中文** · [English](README_EN.md)
+
 [![skills](https://img.shields.io/badge/skills-38-2ea44f?style=flat-square)](#skill-目录)
 [![categories](https://img.shields.io/badge/categories-17-1f6feb?style=flat-square)](#skill-目录)
 [![original](https://img.shields.io/badge/original-27%20skills-14b8a6?style=flat-square)](#skill-目录)
@@ -15,17 +17,32 @@
 [![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20AGPL--3.0%20snapshots-dc3545?style=flat-square)](NOTICE)
 [![Agent Skills](https://img.shields.io/badge/standard-agentskills.io-f97316?style=flat-square)](https://agentskills.io/specification)
 
-[与 Suncrow 的联动](#与-suncrow-的联动) · [Skill 目录](#skill-目录) · [安装与使用](#安装与使用) · [新增一个 Skill](#新增一个-skill) · [文档](#文档)
+[亮点](#亮点) · [Skill 目录](#skill-目录) · [安装与使用](#安装与使用) · [与 Suncrow 的联动](#与-suncrow-的联动) · [新增一个 Skill](#新增一个-skill) · [文档](#文档)
 
 </div>
 
-仓库里有两类内容：
+## 仓库内容
+
+本仓是面向 [Suncrow](https://github.com/LCUstiEcho/Suncrow) 与通用 agent 的统一 skill 库，一个主题只保留一个 skill：
+
+| Skill 总数 | 类目 | 本仓自研 | Suncrow 内置快照 |
+|:---:|:---:|:---:|:---:|
+| **38** | **17** | **27** | **11** |
 
 - **Suncrow 内置 skill 快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制到本仓 `skills/<name>/`（快照基线 Suncrow commit `0a2b310`，2026-12-22），保留原文件名、正文与随附脚本 / 参考资料。
-- **本仓自研 skill（27 个）**：面向日常 OffSec 工作流编写，Suncrow 只是可选的优先数据源；覆盖研判、报告、LLM / Agent 评审、Web 授权 / 注入 / XSS 评审、供应链尽调、CI/CD 管线评审、云 / 网络 / 身份 / 移动 / 密码学 / 硬件与 OT 评审、侦察导入等，其中只有 `suncrow-scan-ops` 是 Suncrow 专属。完整清单见下方「Skill 目录」。
+- **本仓自研 skill（27 个）**：面向日常 OffSec 与安全评审工作流编写，Suncrow 只是可选的优先数据源；覆盖研判、报告、Web 授权 / 注入 / XSS 评审、LLM / Agent 评审、供应链尽调、CI/CD 管线评审、云 / 网络 / 身份 / 移动 / 密码学 / 硬件与 OT 评审、侦察导入等。其中只有 `suncrow-scan-ops` 是 Suncrow 专属。完整清单见下方 [Skill 目录](#skill-目录)。
 
 命名以能力为准：只有离开 Suncrow 就不成立的 skill 才带 `suncrow-` 前缀（目前只有 `suncrow-scan-ops`）；其余自研 skill 通用，检测到 Suncrow 时优先使用它的接口与字段，否则使用通用输入（导出的 JSON / CSV / 文本）。内置快照保留主仓原名，不因本仓命名规则重命名。
+
 格式向 Suncrow 原生 skill 看齐：`skills/<name>/SKILL.md`，frontmatter 只有 `name` + `description`（客户端支持的可选字段如 `allowed-tools`、`mcps` 原样保留）。
+
+## 亮点
+
+- **双轨内容，按需取用**：11 个 Suncrow 内置快照保持字节一致；27 个自研 skill 通用可移植，Suncrow 只作优先数据源。
+- **扁平、原生、可扩展**：`skills/<name>/SKILL.md` 与 Suncrow 及 agentskills.io 客户端发现方式一致；`skills/` 下没有类目目录、没有占位目录，类目只在 README 分节维护。
+- **证据优先，授权边界清晰**：每个自研 skill 都带 `Evidence and Uncertainty`、验证清单与按需加载的 `references/`；结论区分「已确认（证据: …）」与「假设（待验证）」，只做授权测试与无害 canary 证明。
+- **来源与许可可追溯**：第三方上游 A / B / C 只作参考源，不复制正文、脚本或 payload；Suncrow 内置快照是唯一原样复制的内容，许可与署名见 [`NOTICE`](NOTICE)；覆盖判定见 [`docs/COVERAGE.md`](docs/COVERAGE.md)。
+- **已与 Suncrow 联动**：27 个自研 skill 已合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）；联调 / 固化两种方式见 [与 Suncrow 的联动](#与-suncrow-的联动)。
 
 ## Skill 目录
 
@@ -155,15 +172,35 @@
 | [`iot-device-review`](skills/iot-device-review/SKILL.md) | IoT 系统评审：设备身份与配网、MQTT / CoAP / BLE 等协议、云绑定与租户隔离、App 侧、隐私与退役 | 本仓 |
 | [`ot-network-review`](skills/ot-network-review/SKILL.md) | OT / ICS 安全优先评审：区域与通道、被动优先的资产与协议、远程访问、工程站、备份与恢复、监控与 IR；需书面授权与安全计划 | 本仓 |
 
-### 类目扩展与后续维护
+## 类目扩展与后续维护
 
 `docs/STRUCTURE.md` §2.1 原规划的 18 个目录已全部落地，2026-12-22 复核上游主题后又补齐 3 个高价值 skill（`web-injection-review`、`web-xss-review`、`cicd-pipeline-review`，新增类目 `devsecops`）：当前 17 个类目共 38 个 skill（11 个 Suncrow 内置快照 + 27 个本仓自研），`skills/` 保持扁平、不建占位目录。
 
-后续新增类目或 skill 仍按「新增一个 Skill」流程：先在 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §3.2 记录覆盖范围与边界（那里是一份不建目录的方向清单），落地时才创建 `skills/<name>/SKILL.md`，并同步 README 类别小节、校验器测试与各处计数。各 skill 之间的分工与边界见结构文档 §3；同一能力只在 `skills/` 里保留一个 skill，不在本仓重复造。
+后续新增类目或 skill 仍按「[新增一个 Skill](#新增一个-skill)」流程：先在 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §3.2 记录覆盖范围与边界（那里是一份不建目录的方向清单），落地时才创建 `skills/<name>/SKILL.md`，并同步 `README.md` 与 `README_EN.md` 的类别小节、校验器测试与各处计数。各 skill 之间的分工与边界见结构文档 §3；同一能力只在 `skills/` 里保留一个 skill，不在本仓重复造。
 不设类目的方向（以武器化 payload 为主、或无 Suncrow 场景的纯防御 / 合规百科）同样见结构文档 §3.3。
 上游三个仓库（A / B / C）各自的主题覆盖到哪、哪些是有意不做、哪些是候选 backlog，见 [`docs/COVERAGE.md`](docs/COVERAGE.md)。
 
-### 与 Suncrow 的联动
+## 安装与使用
+
+把需要的 skill 目录复制或软链到所用 agent 的 skills 目录（例如 Codex 的 `~/.codex/skills/`、Claude Code 的 `~/.claude/skills/`），每个 skill 目录名就是安装后的 skill 名。
+以下示例均在仓库根目录执行。
+
+```powershell
+# 示例：把全部 skill 链到 Codex 个人 skills 目录
+Get-ChildItem .\skills -Directory | ForEach-Object {
+    New-Item -ItemType Junction -Path "$HOME\.codex\skills\$($_.Name)" -Target $_.FullName
+}
+
+# 只链一个
+New-Item -ItemType Junction -Path "$HOME\.codex\skills\pentest-report" `
+    -Target (Resolve-Path .\skills\pentest-report).Path
+```
+
+agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载；正文与 `references/` 在命中后按需读取。所以 `description` 要写清「做什么 + 什么时候用」，必要时加一句「不适用于什么」；不要让两个 skill 抢同一类任务。
+
+`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 使用前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 38 个。
+
+## 与 Suncrow 的联动
 
 本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致）。**2026-12-22 已把本仓 27 个自研 skill 合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）**，主仓 11 个内置 skill 未被改动；两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
 
@@ -178,8 +215,9 @@
 **方式 A：让 Suncrow 直接指向本仓 `skills/`（联调时推荐，单一来源）**
 
 ```powershell
-# 原生运行：只对当前进程生效；等价于在 Suncrow 配置文件里写 "skill_dir": "<本仓 skills 的绝对路径>"
-$env:SUNCROW_SKILL_DIR = "D:\LC-CodeStudio\Suncrow-OffSec-Skills\skills"
+# 在本仓根目录执行，原生运行：只对当前进程生效；
+# 等价于在 Suncrow 配置文件里写 "skill_dir": "<本仓 skills 的绝对路径>"
+$env:SUNCROW_SKILL_DIR = (Resolve-Path .\skills).Path
 ```
 
 Docker Compose：把主仓 `docker-compose.yml` 里 `- ./skills:/app/skills` 的挂载源换成本仓 `skills/` 的路径（相对 compose 文件目录，例如 `- ../Suncrow-OffSec-Skills/skills:/app/skills`，或用 override 文件覆盖该 volume），执行 `docker compose up -d` 重建容器生效，不需要重建镜像。
@@ -201,7 +239,7 @@ Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
 
 **许可边界**：Suncrow 主仓整体以 AGPL-3.0 发布，内置快照保留其上游许可与第三方署名（AGPL-3.0 全文与 Suncrow NOTICE 副本见 [`licenses/AGPL-3.0.txt`](licenses/AGPL-3.0.txt)、[`licenses/Suncrow-NOTICE.txt`](licenses/Suncrow-NOTICE.txt)）；本仓自研内容为 Apache-2.0。详见 [`NOTICE`](NOTICE)。
 
-### 上游吸收的 skill 怎么放
+## 上游 skill 的吸收与放置
 
 第三方上游（见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md)）只作参考源，不 vendor、不挂 submodule、不整库搬运。吸收进来的内容按本仓规范重写为自有 skill，直接放进 `skills/<name>/`（不建 `vendor/`、`third_party/`、`upstream/`）：
 
@@ -209,11 +247,11 @@ Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
 - 来源与许可写在正文「维护信息」并登记到 `docs/UPSTREAM.md`：复用 / 改写写 `Derived from <repo> (<license>, commit <sha>)`，只参考思路写 `Inspired by <repo> (reference only, no text copied)`。
 - 许可决定做法：A（MIT）可复用但保留版权与许可；B（Apache-2.0）可复用但保留 NOTICE 与变更说明、不复制其带缺陷脚本；C 无 LICENSE 文件，**不复制任何正文**，只允许把方法论用自己的话重写。
 - **Suncrow 内置快照是唯一原样复制的来源**：它们是 Suncrow 主仓自己的 `skills/`，不按第三方上游规则重写；其来源、许可与基线登记在 `docs/UPSTREAM.md` 与 `NOTICE`。
-- 已发生的吸收与落点见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md) 与方案文档 §0.4。
+- 已发生的吸收与落点、逐主题覆盖与候选 backlog 见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md)、方案文档 §0.4 与 [`docs/COVERAGE.md`](docs/COVERAGE.md)。
 
 ## 仓库结构
 
-整个仓库的真实完整目录树见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2，未来新增类目的规划目录设计见 §2.1，覆盖范围与边界见 §3.2。顶部概览：
+整个仓库的真实完整目录树见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2，规划目录状态见 §2.1，未来类目的评估框架与边界见 §3.2。顶部概览：
 
 ```text
 Suncrow-OffSec-Skills/
@@ -225,29 +263,10 @@ Suncrow-OffSec-Skills/
 ├─ licenses/      # 内置快照随附的 Suncrow AGPL-3.0 全文与 NOTICE 副本
 ├─ assets/        # README 横幅等展示资源（banner.svg）
 ├─ .github/       # CI（validator + tests）
-└─ README.md  AGENTS.md  LICENSE  NOTICE  .gitignore  .gitattributes
+└─ README.md  README_EN.md  AGENTS.md  LICENSE  NOTICE  .gitignore  .gitattributes
 ```
 
 每个 skill 内部只放需要的资源目录，不建空目录：`references/`、`scripts/`（仅验证过的脚本）、`assets/` 等。内部约定统一见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §4.2。
-
-## 安装与使用
-
-把需要的 skill 目录复制或软链到所用 agent 的 skills 目录（例如 Codex 的 `~/.codex/skills/`、Claude Code 的 `~/.claude/skills/`），每个 skill 目录名就是安装后的 skill 名。
-
-```powershell
-# 示例：把全部 skill 链到 Codex 个人 skills 目录
-Get-ChildItem .\skills -Directory | ForEach-Object {
-    New-Item -ItemType Junction -Path "$HOME\.codex\skills\$($_.Name)" -Target $_.FullName
-}
-
-# 只链一个
-New-Item -ItemType Junction -Path "$HOME\.codex\skills\pentest-report" `
-    -Target "D:\LC-CodeStudio\Suncrow-OffSec-Skills\skills\pentest-report"
-```
-
-agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载；正文与 `references/` 在命中后按需读取。所以 `description` 要写清「做什么 + 什么时候用」，必要时加一句「不适用于什么」；不要让两个 skill 抢同一类任务。
-
-`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 使用前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 38 个。
 
 ## Skill 约定
 
@@ -267,7 +286,7 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 
 1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 38 个 skill（含 11 个 Suncrow 内置快照）查重；先看 [`docs/COVERAGE.md`](docs/COVERAGE.md) 里上游主题是否已被某个 skill 的某个维度覆盖。
 2. 在 `skills/` 下新建 `skills/<kebab-name>/`，复制 [`templates/SKILL.md`](templates/SKILL.md) 为 `skills/<name>/SKILL.md` 并填写。
-3. 在根 `README.md` 的「Skill 目录」对应类别下登记该 skill。
+3. 在根 `README.md` 与 [`README_EN.md`](README_EN.md) 的「Skill 目录」对应类别下登记该 skill。
 4. 运行校验与测试：
 
 ```powershell
@@ -276,7 +295,7 @@ python -m unittest discover -s tests -p "test_*.py"
 ```
 
 5. 在目标环境实际走通一次后，在正文「维护信息」记录验证日期与结果。
-6. 要应用到 Suncrow 时，按「与 Suncrow 的联动」的方式 A 联调、方式 B 固化。
+6. 要应用到 Suncrow 时，按「[与 Suncrow 的联动](#与-suncrow-的联动)」的方式 A 联调、方式 B 固化。
 
 ## 文档
 

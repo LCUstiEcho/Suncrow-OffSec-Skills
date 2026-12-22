@@ -424,6 +424,6 @@
 - B 缺陷与风险：#103、#188、#191、#192、#193、#194、#195、#196、#200。
 - C 元数据与许可：GitHub API `/repos/Pa55w0rd/secknowledge-skill`（`license=null`）、`/license`（404）、`/commits`、`/contents`；README 的「许可证」节与徽章（称 MIT）；上游 `tanweai/wooyun-legacy`（`NOASSERTION`）、`tanweai/xianzhi-research`（无 license）。
 - C 结构实测：本地解析 `SKILL.md` frontmatter（description 775 字符、TRIGGER/DO NOT trigger）、48 个 reference 文件逐一核对（共 12,986 行、500,836 字节、最大 590 行、无断链、无 `pip install` / `curl|bash` 行）、Defender 无告警。
-- Suncrow 内置 skills：`D:\LC-CodeStudio\Suncrow\skills\*\SKILL.md`（11 个）。
+- Suncrow 内置 skills：Suncrow 主仓当前检出的 `skills/*/SKILL.md`（11 个）。
 - Suncrow 内置快照核对（2026-12-22）：主仓 HEAD `0a2b310547d74032af0a6760f0947dc5bd5a426d`，`skills/` 最近变更 `a7a468146fbfd9e600a0378a695c5f544744fc3d`（2026-12-05）；复制 11 个目录 / 30 个文件，本仓与主仓逐文件 SHA-256 一致（30/30），Git blob 哈希一致（30/30）。
 - Suncrow 加载与部署事实（对照主仓 `0a2b310`）：`server/pathconfine.go` `loadSkillsConfined`（一层目录 + 顶层 `.md` 候选）、`config/config.go` `SkillDir()`（`SUNCROW_SKILL_DIR` > `skill_dir` > `<binary dir>/skills`）、`docker-compose.yml` `./skills:/app/skills`、`Dockerfile` `COPY skills/ /app/skills/`、`scripts/deploy-kali.ps1` `git reset --hard origin/<branch>`。

@@ -58,7 +58,9 @@ class ValidateSkillsTests(unittest.TestCase):
 
     def write_readme(self, names: list[str]) -> None:
         rows = "\n".join(f"| `{n}` | [link](skills/{n}/SKILL.md) |" for n in names)
-        (self.root / "README.md").write_text(f"# Repo\n\n| Skill | Link |\n|:---|:---|\n{rows}\n", encoding="utf-8")
+        content = f"# Repo\n\n| Skill | Link |\n|:---|:---|\n{rows}\n"
+        for filename in ("README.md", "README_EN.md"):
+            (self.root / filename).write_text(content, encoding="utf-8")
 
     def test_minimal_native_frontmatter_passes(self) -> None:
         make_skill(self.root)
@@ -182,6 +184,41 @@ class ValidateSkillsTests(unittest.TestCase):
         self.write_readme(["example-skill", "ghost-skill"])
         result = vs.validate_repo(self.root)
         self.assertTrue(any("non-existent skill" in e for e in result.errors))
+
+    def test_missing_english_readme_reported(self) -> None:
+        make_skill(self.root)
+        self.write_readme(["example-skill"])
+        (self.root / "README_EN.md").unlink()
+        result = vs.validate_repo(self.root)
+        self.assertIn("README_EN.md: missing repository README_EN.md", result.errors)
+
+    def test_missing_english_readme_index_entry(self) -> None:
+        make_skill(self.root)
+        self.write_readme(["example-skill"])
+        (self.root / "README_EN.md").write_text("# Repository\n", encoding="utf-8")
+        result = vs.validate_repo(self.root)
+        self.assertTrue(
+            any(
+                e.startswith("README_EN.md:") and "not linked in the README skill index" in e
+                for e in result.errors
+            )
+        )
+
+    def test_english_readme_index_links_unknown_skill(self) -> None:
+        make_skill(self.root)
+        self.write_readme(["example-skill"])
+        path = self.root / "README_EN.md"
+        path.write_text(
+            path.read_text(encoding="utf-8") + "\n[ghost](skills/ghost-skill/SKILL.md)\n",
+            encoding="utf-8",
+        )
+        result = vs.validate_repo(self.root)
+        self.assertTrue(
+            any(
+                e.startswith("README_EN.md:") and "non-existent skill" in e
+                for e in result.errors
+            )
+        )
 
     def test_secret_pattern_detected(self) -> None:
         make_skill(self.root, body=VALID_BODY + "\nExample: AKIA" + "ABCDEFGHIJKLMNOP" + "\n")

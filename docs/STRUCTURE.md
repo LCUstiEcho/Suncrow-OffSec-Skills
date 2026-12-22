@@ -79,31 +79,48 @@ skills/                                     # 始终扁平：新增只加目录�
 ├─ vuln-triage/                             # 已落地 · vuln
 ├─ pentest-report/                          # 已落地 · report
 ├─ llm-app-security-review/                 # 已落地 · llm-security
-├─ recon-*/                                 # 规划 · recon          例：recon-attack-surface/
-├─ web-*/                                   # 规划 · web            例：web-authz-review/
-├─ api-*/                                   # 规划 · api            例：api-authz-review/
-├─ codeaudit-*/                             # 规划 · code-audit     例：codeaudit-dataflow-review/
-├─ supply-chain-*/                          # 规划 · supply-chain   例：supply-chain-intake-review/
-└─ cloud-*/                                 # 规划 · cloud          例：cloud-iam-review/
+├─ recon-*/                                 # 规划 P1 · recon         例：recon-attack-surface/
+├─ web-*/                                   # 规划 P1 · web           例：web-authz-review/
+├─ api-*/                                   # 规划 P1 · api           例：api-authz-review/
+├─ cloud-*/                                 # 规划 P1 · cloud         例：cloud-iam-review/
+├─ codeaudit-*/                             # 规划 P1 · code-audit    例：codeaudit-dataflow-review/
+├─ supply-chain-*/                          # 规划 P1 · supply-chain  例：supply-chain-intake-review/
+├─ network-*/                               # 规划 P2 · network       例：network-service-review/
+├─ identity-*/                              # 规划 P2 · identity      例：identity-ad-review/
+├─ mobile-*/                                # 规划 P2 · mobile        例：mobile-android-review/
+├─ binary-*/                                # 规划 P2 · binary        例：binary-patch-analysis/
+├─ crypto-*/                                # 规划 P2 · crypto        例：crypto-jwt-review/
+└─ hardware-*/                              # 规划 P2 · hardware      例：hardware-firmware-review/
 ```
 
-| 类目 | README 小节（规划） | 覆盖范围 | 候选 skill 名（示例，落地前查重确认） | 与主仓内置 11 个 hunting skills 的关系 |
-|:---|:---|:---|:---|:---|
-| `recon` | 侦察 Recon | 授权范围内的资产发现、攻击面梳理、OSINT | `recon-attack-surface`、`recon-subdomain-mapping` | 主仓已有 `bbot-recon`、`api-recon`、`scopesentry`：本仓只补通用方法论或 Suncrow 侧资产流转，不重做扫描器封装 |
-| `web` | Web 安全 | Web 应用授权评审：访问控制、认证会话、输入处理、上传、业务逻辑 | `web-authz-review`、`web-session-review`、`web-upload-review` | 主仓 `api-security` 偏 API；Web 前端 / 表单 / 会话主题可补 |
-| `api` | API 安全 | REST / GraphQL / WebSocket 的授权、认证、输入与业务逻辑评审 | `api-authz-review`、`api-auth-review`、`api-graphql-review` | 主仓已有 `api-recon`、`api-security`：先查重，只补缺的通用方法或证据化评审 |
-| `code-audit` | 代码审计 | 白盒源码审计：数据流、危险 sink、变更评审 | `codeaudit-dataflow-review` | 主仓已有 `codeaudit`、`third-party-code-review`：先查重，避免重复 |
-| `supply-chain` | 供应链安全 | 依赖、包名、插件、模型、数据集来源与准入 | `supply-chain-intake-review`、`supply-chain-dependency-review` | 主仓 `third-party-code-review` 已有第三方代码引入门禁；本仓侧重包 / 模型 / 数据来源审计 |
-| `cloud` | 云安全 | 云 IAM、存储暴露、托管服务配置、容器工作负载 | `cloud-iam-review`、`cloud-storage-review`、`cloud-container-review` | 主仓没有云类，优先补 |
+**P1 = 优先补（覆盖日常应用/云/供应链评审）；P2 = 补齐 OffSec 全景（移动、内网、身份、二进制、密码学、硬件），按需求排期。**
+
+| 类目 | README 小节 | 覆盖范围 | 候选 skill 名（示例，落地前查重确认） | 优先级 | 与主仓内置 11 个 hunting skills 的关系 |
+|:---|:---|:---|:---|:---:|:---|
+| `recon` | 侦察 Recon | 授权范围内的资产发现、攻击面梳理、OSINT | `recon-attack-surface`、`recon-subdomain-mapping` | P1 | 主仓已有 `bbot-recon`、`api-recon`、`scopesentry`：本仓只补通用方法论或 Suncrow 侧资产流转，不重做扫描器封装 |
+| `web` | Web 安全 | Web 应用授权评审：访问控制、认证会话、输入处理、上传、浏览器端逻辑、业务逻辑 | `web-authz-review`、`web-session-review`、`web-upload-review` | P1 | 主仓 `api-security` 偏 API；Web 前端 / 表单 / 会话 / 浏览器端主题可补 |
+| `api` | API 安全 | REST / GraphQL / WebSocket / gRPC 的授权、认证、输入与业务逻辑评审 | `api-authz-review`、`api-auth-review`、`api-graphql-review` | P1 | 主仓已有 `api-recon`、`api-security`：先查重，只补缺的通用方法或证据化评审 |
+| `cloud` | 云与云原生 | 云 IAM、存储暴露、托管服务配置、容器 / K8s 工作负载、IaC | `cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review` | P1 | 主仓没有云类，优先补 |
+| `code-audit` | 代码审计 | 白盒源码审计：数据流、危险 sink、变更评审、依赖代码 | `codeaudit-dataflow-review` | P1 | 主仓已有 `codeaudit`、`third-party-code-review`：先查重，避免重复 |
+| `supply-chain` | 供应链安全 | 依赖、包名、插件、模型、数据集来源与准入 | `supply-chain-intake-review`、`supply-chain-dependency-review` | P1 | 主仓 `third-party-code-review` 已有第三方代码引入门禁；本仓侧重包 / 模型 / 数据来源审计 |
+| `network` | 网络与内网 | 网络服务枚举与评审、协议与 VPN、内网分段与横向移动的**方法论与授权评估** | `network-service-review`、`network-internal-review` | P2 | 主仓无直接对应；不做扫描器封装（侦察交给 `bbot-recon`） |
+| `identity` | 身份与目录服务 | Active Directory / Entra ID / SSO / IdP / MFA / 权限模型评审 | `identity-ad-review`、`identity-sso-review` | P2 | 主仓无直接对应；与 `web` / `api` 的认证主题划界：本类目专注企业身份与目录服务 |
+| `mobile` | 移动与客户端 | Android / iOS / 桌面客户端 / 浏览器扩展 的授权评审（存储、IPC、网络、WebView、签名） | `mobile-android-review`、`mobile-ios-review`、`client-storage-review` | P2 | 主仓 `ghidra`、`rea` 可做 APK / IPA 静态分析；本类目是评审方法论，不做工具封装 |
+| `binary` | 二进制与逆向 | 补丁分析、崩溃 / 样本分诊、漏洞研究与 exploitability 评估 | `binary-patch-analysis`、`binary-crash-triage` | P2 | 主仓已有 `ghidra`、`rea`、`patch-diff`、`edr-bypass-re`：先查重，只补方法论与证据化评估 |
+| `crypto` | 密码学与密钥 | JWT / 令牌、TLS / 证书、密钥管理与密码学误用的评审 | `crypto-jwt-review`、`crypto-tls-review`、`crypto-secrets-review` | P2 | 主仓无直接对应；与 `web` / `api` 的认证主题互为引用，不重复写同一份检查表 |
+| `hardware` | 硬件 / IoT / OT | 固件、嵌入式设备、OT / ICS 网络评审（需实验室或明确授权的环境） | `hardware-firmware-review`、`iot-device-review`、`ot-network-review` | P2 | 主仓无直接对应；高门槛、低优先级，落地前先确认授权与实验环境 |
 
 主仓内置的 11 个 hunting skills（新增前逐项对照）：`api-recon`、`api-security`、`bbot-recon`、`codeaudit`、`edr-bypass-re`、`ghidra`、`patch-diff`、`playwright-cli`、`rea`、`scopesentry`、`third-party-code-review`。
 
 ### 3.3 收与不收
 
 - **收**：有明确任务场景、可写清工作流与验证方式、与 Suncrow 或通用 OffSec 需求直接相关的主题。
-- **不收**：与主仓 11 个 hunting skills 功能重复的；以攻击实操 payload 为主的（持久化、免杀、钓鱼基础设施、webshell 等）；没有具体任务场景的纯防御 / 合规百科。
-- **节奏**：每个类目先落 1–2 个，走完「查重 → 重写 → 校验 → 实跑验证」再扩展；不批量导入。
-- **新增类目**：在 `README.md` 的「Skill 目录」加一个类别小节，在本文件 §3 登记；类目只是组织方式，不新建目录层级。
+- **不收（与主仓重复）**：与主仓 11 个 hunting skills 功能重复的。
+- **不收（武器化 payload 为主）**：C2 / 红队基础设施搭建、免杀与 EDR 绕过实操、持久化、钓鱼基础设施、webshell、凭据 dump 工具链等 —— 不设类目。主仓已有 `edr-bypass-re` 等 hunting skills 覆盖相应工作流。
+- **不收（纯防御 / 合规百科）**：SOC、威胁狩猎、取证 / IR、检测工程、GRC / 合规 —— 目前没有具体 Suncrow 任务场景时不设类目；将来若出现具体场景，按「新增类目」流程单独评估。
+- **不收（其它）**：社工话术、物理入侵、纯理论课程 / 考试题解。
+- **节奏**：每个类目先落 1–2 个，走完「查重 → 重写 → 校验 → 实跑验证」再扩展；不批量导入。`P1` 先补，`P2` 按需求排期。
+- **新增类目**：在 `README.md` 的「Skill 目录」加一个类别小节，在本文件 §3 登记；类目只是组织方式，不新建目录层级。上面「不收」的方向若将来要重新考虑，必须先在本文记录理由与授权 / 合规评估。
 
 ## 4. 命名与内部结构约定
 

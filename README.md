@@ -37,16 +37,23 @@ OffSec skills for Suncrow and every skills-compatible agent.
 
 ### 规划中类目（尚未落地 skill）
 
-| 类目 | 覆盖范围 | 候选 skill（示例，落地前查重并确认命名） |
-|:---|:---|:---|
-| `recon` 侦察 | 授权范围内的资产发现与攻击面梳理 | `recon-attack-surface` |
-| `web` Web 安全 | Web 授权评审：访问控制、会话、输入、上传、业务逻辑 | `web-authz-review` |
-| `api` API 安全 | REST / GraphQL / WebSocket 的授权、认证与输入评审 | `api-authz-review` |
-| `code-audit` 代码审计 | 白盒数据流、危险 sink、变更评审 | `codeaudit-dataflow-review` |
-| `supply-chain` 供应链 | 依赖、包名、插件、模型与数据集来源 | `supply-chain-intake-review` |
-| `cloud` 云安全 | 云 IAM、存储暴露、托管服务配置、容器工作负载 | `cloud-iam-review` |
+| 类目 | 覆盖范围 | 候选 skill（示例，落地前查重并确认命名） | 优先级 |
+|:---|:---|:---|:---:|
+| `recon` 侦察 | 授权范围内的资产发现与攻击面梳理 | `recon-attack-surface` | P1 |
+| `web` Web 安全 | Web 授权评审：访问控制、会话、输入、上传、浏览器端逻辑 | `web-authz-review` | P1 |
+| `api` API 安全 | REST / GraphQL / WebSocket / gRPC 的授权、认证与输入评审 | `api-authz-review` | P1 |
+| `cloud` 云与云原生 | 云 IAM、存储暴露、托管服务、容器 / K8s、IaC | `cloud-iam-review`、`cloud-container-review` | P1 |
+| `code-audit` 代码审计 | 白盒数据流、危险 sink、变更评审 | `codeaudit-dataflow-review` | P1 |
+| `supply-chain` 供应链 | 依赖、包名、插件、模型与数据集来源 | `supply-chain-intake-review` | P1 |
+| `network` 网络与内网 | 网络服务、协议、VPN、内网分段的授权评审方法论 | `network-service-review` | P2 |
+| `identity` 身份与目录服务 | Active Directory / Entra ID / SSO / MFA / 权限模型 | `identity-ad-review` | P2 |
+| `mobile` 移动与客户端 | Android / iOS / 桌面客户端 / 浏览器扩展 | `mobile-android-review` | P2 |
+| `binary` 二进制与逆向 | 补丁分析、崩溃分诊、漏洞研究（与主仓 `ghidra` / `rea` / `patch-diff` 查重） | `binary-patch-analysis` | P2 |
+| `crypto` 密码学与密钥 | JWT / TLS / 证书 / 密钥管理评审 | `crypto-jwt-review` | P2 |
+| `hardware` 硬件 / IoT / OT | 固件、嵌入式设备、OT 网络评审（需实验室或明确授权） | `hardware-firmware-review` | P2 |
 
 候选名只是方向示例；`skills/` 保持扁平、不建占位目录。各类目的设计、与主仓内置 11 个 hunting skills 的查重结论见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md)；重复的方向只在主仓维护，不在本仓重复造。
+不设类目的方向（C2 / 免杀 / 持久化 / 钓鱼基础设施等武器化 payload，以及没有 Suncrow 场景的纯防御 / 合规百科）同样见结构文档 §3.3。
 
 ### 上游吸收的 skill 怎么放
 

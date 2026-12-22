@@ -1,0 +1,253 @@
+# 上游安全 Skill 仓库评估与吸收方案
+
+> 评估日期：2026-12-22
+> 适用仓库：`LCUstiEcho/Suncrow-OffSec-Skills`
+> 评估对象：
+> - A：<https://github.com/Hi-FullHouse/CyberSecurity-Skills>
+> - B：<https://github.com/mukul975/Anthropic-Cybersecurity-Skills>
+
+## 1. 结论摘要
+
+| 仓库 | 定位 | 质量/活跃度 | 是否整体吸收 | 建议用法 |
+|:---|:---|:---|:---|:---|
+| A `Hi-FullHouse/CyberSecurity-Skills` | 通用网安知识清单（39 域 195 篇） | 单人 3 天完成、7 个月未更新、非 Agent 技能格式、Windows Defender 实测隔离 2 个文件 | **否** | 只作为选题与目录学的参考；不复制文件 |
+| B `mukul975/Anthropic-Cybersecurity-Skills` | 818 个符合 agentskills.io 规范的通用安全 skill | 活跃、有校验与发布、但体量大、描述/分类有历史债、脚本有真实缺陷与供应链风险 | **否（不整库搬运）** | 吸收其**规范与少量契合选题**，按 Suncrow 实际工作流重写 |
+
+一句话方案：**上游只做「参考源」，不做「内容供应商」。** 我们吸收的是格式规范（来自 B）和少量主题思路（A + B），落地产出必须是结合 Suncrow 真实命令、接口和数据结构重写的自有 `SKILL.md`。
+
+---
+
+## 2. 评估方法
+
+- 读取 GitHub API 元数据（stars、forks、issues、releases、created/pushed 时间、license）。
+- `git clone --depth 1` 到本地 `_tmp` 实测：统计文件结构、解析 frontmatter、运行上游自带校验器。
+- 抽查代表性 skill 正文、脚本与引用资料；查看 open issues / PR 中的实测缺陷报告。
+- 观察克隆过程是否触发本机 Windows Defender。
+
+固定评估基准（本方案引用的上游快照）：
+
+| 仓库 | 默认分支 | 快照 commit | 快照日期 |
+|:---|:---|:---|:---|
+| A | `master` | `67d35c0cc8acf2687e6746c2b9c338ac804b8fdb` | 2026-05-15 |
+| B | `main` | `87435c9b130524649ac81fbc06a886d074600ba5` | 2026-12-10 |
+
+---
+
+## 3. 仓库 A：Hi-FullHouse/CyberSecurity-Skills
+
+### 3.1 基本事实
+
+| 项 | 值 |
+|:---|:---|
+| 描述 | 一个由 AI 运维的网络安全 Skill 知识库 |
+| 许可 | MIT（LICENSE 署名 `Copyright (c) 2025 AtomGit`，提交记录为「sync local project to AtomGit」） |
+| 规模 | 约 938 KB、251 个文件；`39` 个模块、`195` 篇技能 `.md` |
+| 社区数据 | 929 stars / 234 forks（评估日） |
+| 历史 | 2026-05-15 创建；9 次提交、单一作者（Hi_jack2025）、3 天内完成；最后推送 2026-05-16；无 release / tag |
+| 结构 | `NN-中文名-EnglishName/skills/<中文名>-<EnglishName>.md`，另有 `index.json`、`index.schema.json`、`agent-manifest.json`、`skill_query.py`、`.github/workflows/validate.yml` |
+| 自检 | 本地运行 `python skill_query.py validate`：声明 195 / 实际 195，通过 |
+
+### 3.2 它实际是什么
+
+是**网络安全知识清单/百科**，不是 Agent Skills：
+
+- 文件不是 `SKILL.md`，frontmatter 为 `id/title/category/difficulty/tools/last_updated/tags/subdomain/nist_csf/mitre_attack`，**没有 `name` / `description`**，agent 不会按技能机制自动发现与加载。
+- 检索依赖它自带的 `index.json` + `skill_query.py`（相当于额外引入一套 Python 检索层）。
+- 内容按 PTES 阶段组织（01 信息搜集 → 09 报告撰写），后半段大量是防御/合规/治理域（SOC 运营、IAM、零信任、合规、工控、IoT、区块链、勒索软件防御等），与 Suncrow 的运维、扫描编排、证据链关系不大。
+- 篇幅：中位数约 7.4k 字符；193 篇可读文件的结构完整度尚可（`## 概述` 193/193、`## 核心技能` 190/193、`## 常用工具` 188/193、`## 参考资源` 193/193），外部链接 2,689 条（去重 2,012）。
+
+### 3.3 优点
+
+- 分类体系完整，对齐 PTES、OWASP、NIST SP 800-115、ATT&CK 等，便于做选题索引。
+- 中文表达、命令示例与参考链接齐全，学习成本低。
+- MIT 许可，保留署名即可复用。
+- 少数资产有直接参考价值：09 模块的报告模板（Markdown / HTML / Word）、CVSS 漏洞评级、01/02 侦察与扫描清单、16 模块大模型安全。
+
+### 3.4 问题与风险（实测）
+
+1. **Windows Defender 直接隔离文件**：克隆后立刻删除了 2 个文件——
+   `07-持久化-Persistence/skills/持久化-Persistence.md` 与 `03-漏洞利用-Exploitation/skills/Web漏洞利用-WebExploitation.md`，
+   命中 `Backdoor:PHP/Perhetshell.A!dha`（严重级别 5）。内容是教学性质的 webshell / MSF Venom 片段，并非真恶意代码，但一旦进入我们的仓库，本机 clone/pull 会持续触发隔离，企业终端防护与 CI 扫描也会误报。
+2. **质量与时效存疑**：典型 AI 批量生成节奏；`last_updated` 有 135/195 仍写 `2025-07`；7 个月无更新。
+3. **已知错误未修**：开放 PR #2（2026-11-10，PR 作者在 DVWA 靶场实测）指出 9 处命令/前提错误（如 `nmap --interactive` 在新版已移除、Amass 首跑下载 libpostal 卡死、Kali 上 `httpx` 与 Python httpx 命名冲突、dash 不支持 `/dev/tcp` 等），至今未合并；`tools:` 字段混入「手动注入」等概念词。
+4. **形态不兼容**：要当 skill 用，需重写 195 个文件或引入它的检索器，改造成本高、长期维护收益低。
+5. **定位不匹配**：通用网安百科，不是「为 Suncrow 定制」，整库吸收会稀释仓库定位。
+6. **署名细节**：LICENSE 版权方写的是 `AtomGit` 而非作者个人，派生时需在归属说明里如实记录。
+
+### 3.5 对 A 的处置
+
+- **不复制、不 fork 进正文、不做 submodule。**
+- 仅将 A 的目录学与个别模板作为选题参考写入本方案；若未来借鉴了具体文本/结构，按 MIT 要求在对应文件注明 `Derived from Hi-FullHouse/CyberSecurity-Skills (MIT, commit 67d35c0)`。
+- 不吸收任何 webshell / 持久化 / 钓鱼基础设施类的实操 payload 文本。
+
+---
+
+## 4. 仓库 B：mukul975/Anthropic-Cybersecurity-Skills
+
+### 4.1 基本事实
+
+| 项 | 值 |
+|:---|:---|
+| 描述 | 818 structured cybersecurity skills for AI agents；映射 6 大框架（MITRE ATT&CK v19.1、NIST CSF 2.0、MITRE ATLAS、D3FEND、NIST AI RMF、MITRE F3）；agentskills.io 标准 |
+| 许可 | Apache-2.0（每个 skill 目录下还各带一份 11 KB 的 LICENSE 副本） |
+| 规模 | 约 9 MB；`skills/` 下 818 个目录、4,484 个文件（`SKILL.md` 818、`references/` 1,457、`scripts/` 1,098、`assets/` 288） |
+| 社区数据 | 37,976 stars / 4,671 forks / 95 open issues+PRs（评估日） |
+| 历史 | 2026-02-25 创建；持续更新到 2026-12-10；4 个 release（v1.0.0 2026-03-11 → v1.3.0 2026-06-22）；主作者 mukul975（191 次提交）+ 社区贡献者 |
+| 主要资产 | `skills/*/SKILL.md`、`index.json`（447 KB）、`tools/`（5 个校验/生成脚本）、`mappings/`、`.claude-plugin/`（marketplace/plugin 清单）、`AGENTS.md`、`ATTACK_COVERAGE.md`、`SCOPE.md` |
+| 自检（本地实跑） | `validate-skill.py --all`：**818/818 PASS**；`validate-agentskills.py --strict`：通过但有非标准顶层字段提示；`lint-descriptions.py --all`：new failures 0 / grandfathered 980；`detect-collisions.py`：输出多组高相似描述对 |
+| 杀软实测 | 本机 Windows Defender 克隆后无隔离（`git status` 干净） |
+| 安装方式 | `npx skills add mukul975/Anthropic-Cybersecurity-Skills`，或直接 clone 后指向 `skills/` |
+
+### 4.2 它是什么：真正的 Agent Skills 库
+
+- 每个 skill 为扁平目录 `skills/<kebab-name>/SKILL.md`，`name` 与目录名严格一致（818/818）。
+- frontmatter：`name`、`description`、`domain: cybersecurity`、`subdomain`、`tags`、`version`、`author`、`license`、`nist_csf`、`mitre_attack`，可选 `atlas_techniques`、`d3fend_techniques`、`nist_ai_rmf`、`mitre_f3`。
+- 大量 skill 自带可执行 `scripts/agent.py`（809 个）与 `scripts/process.py`（282 个），以及 `references/api-reference.md`、`standards.md`、`workflows.md`、`assets/template.md`。
+- 正文结构：When to Use → Prerequisites → Workflow（分步命令）→ Key Concepts → Tools & Systems → Common Scenarios → Output Format，正文中位数约 9.1k 字符。
+- 描述统计：长度 97–1,016 字符（均 ≤1024）；含 `Use when` 544/818（66%）、含 `Keywords:` 仅 39/818、含负向触发（`Do not use` 等）仅 49/818——**它自己 AGENTS.md 定的「四要素」大部分 skill 并未做到**，靠 `lint-baseline.json` 把 980 条历史问题清零了。
+- `subdomain` 有 46 个不同取值，存在明显分类漂移：
+  `identity-access-management` 37 vs `identity-and-access-management` 2 vs `identity-security` 1；
+  `soc-operations` 35 vs `security-operations` 28；
+  `threat-hunting` 58 vs `threat-detection` 7；
+  `zero-trust-architecture` 17 vs `zero-trust` 1；`red-teaming` 33 vs `red-team` 2；`ot-ics-security` 28 vs `ot-security` 1 等。
+
+### 4.3 优点
+
+1. **格式就是我们要的答案**：`name` + 面向发现的 `description`（做什么 / 何时用 / 关键词 / 负向触发）+ 分步流程 + 按需加载的 `references/scripts/assets`，可直接借鉴到我们 `templates/SKILL.md` 与 README 规范。
+2. **工程化程度高**：`index.json` 自动生成、schema 校验、描述 lint、碰撞检测、稳定版本与发布，值得抄作业。
+3. **真实活跃、有社区压力测试**：issue 里有人执行了全部 809 个 `agent.py` 并提交复现与修复 PR（#103、#193），也有人逐条核对标准时效性（#191、#192）。
+4. 覆盖广（818 个、46 个子域），与 Suncrow 相关方向（外部侦察、Web/API 安全、漏洞管理、云、AI 安全、报告）有充足选题池。
+5. Apache-2.0，商用/修改/再分发均可（需保留 NOTICE 与变更说明）。
+
+### 4.4 问题与风险（实测 + 社区反馈）
+
+1. **体量与噪声**：818 个 skill、4,484 个文件，且每个 skill 目录复制一份 11 KB Apache LICENSE（817 × 11,456 B ≈ 9.35 MB，几乎就是仓库的全部体积）；如果直接挂进 agent 的 skills 目录，818 条描述同时进入发现层，描述碰撞与误触发会显著上升（`detect-collisions.py` 已列出多组相似对）。大量模板化文件（811 个 `api-reference.md`、809 个 `agent.py`、352 个 `standards.md`）也带来较大审核量。
+2. **脚本存在真实缺陷**：
+   - issue #103（2026-07-05）：执行全部 809 个 `agent.py` 后确认 5 个可复现运行期崩溃（2 个 import 即 `NameError`）。
+   - PR #193（2026-12-18）：修复上述 5 个缺陷，**至今 open 未合并**。
+   - issue #200（2026-12-22，评估当日）：`implementing-api-gateway-security-controls/scripts/agent.py` 把 `timeout=30` 传给了 `dict.get()`，`audit_kong_gateway()` 必抛 `TypeError`。
+   - issue #191 / #192：多条标准引用已过时（CISA BOD 22-01 已撤销、NIST IR 8547 仍链 2024 草案）。
+3. **供应链风险（最重要）**：issue #188（2026-12-14）指出 **12 条 `pip install <name>` 指向工具方从未在 PyPI 发布的包名**；2026-06-24 至 07-24 有第三方账号把这 12 个名字全部抢注为占位包，PyPI 于 2026-09-16 将其隔离。若隔离解除，照着 skill 执行的 agent 会在持有令牌/会话的机器上安装攻击者发布的包。说明上游 SKILL.md 里的安装命令**不能默认信任**。
+4. **描述与分类历史债**：只有 66% 的描述带 `Use when`、5% 有 `Keywords:`、6% 有负向触发；46 个 subdomain 标签不一致；980 条 lint 问题被 baseline 豁免。
+5. **命名与归属**：名称含 `Anthropic`，但 README 明确声明与 Anthropic PBC 无关；是社区项目，引用时不要造成官方关联的误解。
+6. **与 Suncrow 定位的关系**：它是通用安全操作手册，不含任何 Suncrow 资产；且 Suncrow 主仓 `skills/` 已有 11 个内置技能（`api-recon`、`api-security`、`bbot-recon`、`codeaudit`、`edr-bypass-re`、`ghidra`、`patch-diff`、`playwright-cli`、`rea`、`scopesentry`、`third-party-code-review`），其中不少上游选题与之重叠，吸收前必须查重。
+
+### 4.5 对 B 的处置
+
+- **不整库复制、不作为 git submodule 挂载、不安装到全局 skills 目录。**
+- 吸收三样东西：
+  1. **规范**：agentskills.io 风格的 frontmatter 与 description 写法、校验清单（name 与目录一致、description 四要素、≤1024 字符、体积控制、碰撞检查）。
+  2. **少数选题**：只挑选与 Suncrow 运维/使用直接相关的主题，按第 6 节清单重写。
+  3. **教训**：把「安装命令必须可验证、禁止未验证的 pip/npm 包名」写入我们自己的 skill 编写规范。
+- 如需引用其原文，按 Apache-2.0 在文件头注明 `Derived from mukul975/Anthropic-Cybersecurity-Skills (Apache-2.0, commit 87435c9)`，并在仓库根 `NOTICE` 汇总；仅借鉴思路不复制文本时，在 `references` 列链接即可。
+- 不复制其 `scripts/*.py`（存在已知缺陷且未按我们的场景验证）。
+
+---
+
+## 5. 三库对比与定位
+
+| 维度 | A CyberSecurity-Skills | B Anthropic-Cybersecurity-Skills | 我们 Suncrow-OffSec-Skills |
+|:---|:---|:---|:---|
+| 形态 | 知识清单（.md 非 SKILL.md） | 标准 Agent Skills（818 个 SKILL.md） | 标准 Agent Skills（起步） |
+| 定位 | 通用网安百科 | 通用安全操作手册库 | **为 Suncrow 定制维护** |
+| 许可 | MIT（版权署名 AtomGit） | Apache-2.0 | 待定 |
+| 活跃度 | 低（7 个月未更新） | 高（持续更新、有 release） | 新建 |
+| 可直接用性 | 低（需自建检索/改造） | 高（但需筛选与验证） | — |
+| 主要风险 | 过时、AV 隔离、定位不符 | 体量/噪声、脚本缺陷、PyPI 抢注风险、分类漂移 | 避免被上游同化 |
+
+吸收原则：
+
+1. **Suncrow 优先**：每个 skill 必须回答「它帮 agent 完成哪项 Suncrow 维护/运营任务」；回答不了的不收。
+2. **重写而非搬运**：上游内容是素材，不是成品；命令、路径、接口、术语全部替换为 Suncrow 当前事实（以主仓代码与 `AGENTS.md` 为准）。
+3. **白名单**：一次只落 1–2 个，验收通过再下一个；不搞「批量导入 195/818」。
+4. **可验证**：每条命令在目标环境（Kali 镜像 / 靶场）跑通，或明确标注为概念示意。
+5. **先查重**：与 Suncrow 主仓内置的 11 个 skills 重复的方向，只维护在主仓，不在本仓重复造。
+6. **来源可追**：每个派生 skill 注明上游仓库、commit、许可与「改写/仅参考」关系。
+
+---
+
+## 6. 吸收计划（落地路线）
+
+### Phase 0：登记与规则（本次完成）
+
+- 提交本评估方案到 `docs/upstream-evaluation-and-absorption-plan.md`。
+- 在 `README` 增加文档入口；在 `README` 维护约定中明确上游使用规则（仅参考、重写、署名、禁止复制脚本）。
+- 记录上游基线：A `67d35c0`（MIT）、B `87435c9`（Apache-2.0），复核周期每季度一次，只做人工 diff，不自动合并。
+
+### Phase 1：升级我们的 skill 规范与护栏（下一步）
+
+1. 更新 `templates/SKILL.md` 与 `README.md` 的规范，对齐 B 被验证有效的部分：
+   - `name` = 目录名，小写 kebab-case，≤64 字符；
+   - `description` ≤1024 字符，必须包含：做什么、`Use when …` 触发语、`Keywords:`、`Do not use for … — use <other-skill>`（有竞争 skill 时）；
+   - 正文控制在 ~500 行内，长资料放 `references/`，可执行代码放 `scripts/`，模板放 `assets/`；
+   - 固定 `domain: suncrow` 与有限的 `category` 词表（如 `ops`、`scan`、`vuln`、`report`、`llm-security`、`recon`），不允许自由新增同义标签。
+2. 新增轻量校验（`scripts/validate_skills.py` 或 pre-commit）：
+   - frontmatter 可解析、必填字段齐全、`name` 与目录一致、`description` 长度与四要素检查、相对链接有效、无密钥；检测与已有 skill 的描述相似度。
+3. 编写约定补充（源自 B #188 的教训）：
+   - skill 中的安装命令必须指向官方来源或镜像已装工具；禁止写入未经确认所有权的 PyPI/npm 包名；需要 `pip install` 时固定版本并优先使用镜像内工具。
+
+### Phase 2：试点落地 2 个 skill（建议）
+
+| 拟建 skill | 参考来源 | 要做成什么（Suncrow 化） | 优先级 |
+|:---|:---|:---|:---|
+| `suncrow-vuln-triage` | A：09 漏洞评级与 CVSS、26 漏洞管理；B：`vulnerability-management` 子域（如 `building-vulnerability-aging-and-sla-tracking`） | 用 Suncrow 的 finding 字段与证据链，对扫描/测试结果做去重、分级（CVSS/上下文）、优先级排序与修复建议输出；不搬 DefectDojo 等外部平台步骤 | P1 |
+| `suncrow-evidence-report` | A：09 三套报告模板 + `报告编写-PentestReport`；B：报告输出结构 | 结合 Suncrow `report/` 与证据链生成 Markdown 报告骨架：执行摘要、范围、发现（含证据引用）、复测、附录；HTML/Word 仅作格式参考 | P1 |
+
+验收标准（DoD）：
+
+- `SKILL.md` 通过 Phase 1 校验；`description` 四要素完整；
+- 流程中的 Suncrow 命令/接口/字段来自主仓当前代码并经实跑或单测验证；
+- 不含未验证的安装命令与敏感信息；
+- 文件头含来源说明（参考来源 commit、许可、改写关系）；
+- 在真实/靶场数据上走通一次并记录验证日期。
+
+### Phase 3：扩展候选（试点通过后再做）
+
+| 拟建 skill | 参考来源 | 与 Suncrow 的结合点 | 备注 |
+|:---|:---|:---|:---|
+| `suncrow-llm-app-security` | A：16 大模型安全（10 篇）；B：`ai-security` 子域（如 `detecting-indirect-prompt-injection`、`defending-llms-with-guardrails`、`continuous-llm-red-teaming-with-promptfoo`） | 审计 Suncrow 的 LLM 接入与 AI 功能：提示注入（扫描目标内容不可信）、工具/Agent 权限边界、输出安全 | 与产品安全直接相关 |
+| `suncrow-asset-intake` | A：01 信息搜集（7 篇）；B：`performing-subdomain-enumeration-with-subfinder`、`conducting-external-reconnaissance-with-osint` | 把外部侦察结果规范化后导入 Suncrow 资产面/扫描任务 | **先查重**：主仓已有 `bbot-recon`、`api-recon`；只写「Suncrow 侧资产流转」部分 |
+| `suncrow-supply-chain-check` | A：25 供应链安全；B：#188 事件与相关 skill | 审核待引入的第三方 skill/脚本/依赖：包名所有权、版本固定、许可与来源 | 内部护栏类 skill |
+| `suncrow-scan-ops`（自研） | 无上游 | 基于主仓 `AGENTS.md`、`scripts/git-sync.ps1`、`deploy-kali.ps1` 编写部署、回滚、扫描节点排障 | 不属于上游吸收，但应优先于更多上游选题 |
+
+明确**不做**的方向：持久化/痕迹清除/钓鱼基础设施/WebShell 等以「攻击实操 payload」为主的条目；防御检测类（SOC、威胁狩猎、取证、零信任、合规治理等）如无具体 Suncrow 场景不引入。
+
+### Phase 4：持续维护
+
+- 每季度复核上游基线：B 看新 release / 新增与安全相关的 skill / 已修复缺陷；A 看是否恢复维护。
+- 上游更新不自动同步：先更新本方案的「上游快照表」，再决定是否改写某个自有 skill。
+- 每新增一个 skill 在 README 的索引中登记（名称、一句话描述、来源）。
+
+---
+
+## 7. 风险登记
+
+| 风险 | 来源/证据 | 缓解措施 |
+|:---|:---|:---|
+| 恶意/敏感文本触发终端防护 | A 实测：Defender 隔离 2 个文件（`Backdoor:PHP/Perhetshell.A!dha`） | 不收录 webshell/持久化 payload 类内容；派生内容先过本机 Defender 与仓库 secret 扫描 |
+| 上游安装命令被投毒 | B #188：12 个 PyPI 包名被第三方抢注（后被隔离） | 不直接执行上游脚本；工具优先用镜像已装版本；安装必须写明官方来源并固定版本 |
+| 上游脚本/命令本身有 bug | B #103（5 个崩溃）、#193 未合并、#200 评估当日新增；A PR #2 的 9 处实测错误 | 不复制上游 `scripts/`；引用命令前在当前环境实测并标注验证日期与版本 |
+| 内容过时 | A 135/195 篇标注 2025-07；B #191/#192 标准引用过时 | 不照抄年份/版本号；涉及外部标准时链接到权威现行版本并记录复核时间 |
+| 许可与署名不合规 | A 版权署名为 AtomGit；B Apache-2.0 要求 NOTICE 与变更说明 | 派生文本保留上游版权/许可并写明 commit 与修改；仅借鉴思路也列参考链接 |
+| 上下文污染/误触发 | B 818 个描述、`detect-collisions.py` 多组相似对、980 条 lint 豁免 | 白名单选题；固定少量 category；新增 skill 必过描述 lint 与相似度检查 |
+| 与主仓内置 skills 重复 | Suncrow 主仓已有 11 个 skills | 选题前先对照主仓 `skills/`；重复的只在主仓维护 |
+| 维护成本失控 | 上游 4,484 个文件、约 9.4 MB（其中 817 份各 11 KB 的 LICENSE 副本合计约 9.35 MB） | 仓库只保留自有且经过验证的 skill；上游只留链接，不 vendoring |
+
+---
+
+## 8. 待确认事项
+
+- 我们的仓库许可是否沿用与 Suncrow 一致的 AGPL-3.0，或为 skill 文本单独选择（如 Apache-2.0 / CC-BY-4.0）；确定后补充根目录 LICENSE，并决定 `NOTICE` 的格式。
+- Phase 2 的两个试点是否按建议先做 `suncrow-vuln-triage` 与 `suncrow-evidence-report`，或优先做自研的 `suncrow-scan-ops`。
+- 是否要求所有派生 skill 在 frontmatter 增加 `source:` 字段（上游仓库 + commit + 许可）以便自动审计。
+
+---
+
+## 附：本方案引用的关键证据
+
+- A 元数据与许可：GitHub API `/repos/Hi-FullHouse/CyberSecurity-Skills`、`/license`；本地 `python skill_query.py validate` 输出。
+- A 问题：open PR #2（2026-11-10，DVWA 靶场实测 9 处修正）；本机 Windows Defender 威胁记录（`Backdoor:PHP/Perhetshell.A!dha`，2 个文件）。
+- B 元数据与许可：GitHub API `/repos/mukul975/Anthropic-Cybersecurity-Skills`、`/commits`、`/releases`、`/contributors`。
+- B 校验：`tools/validate-skill.py --all`（818/818 PASS）、`tools/validate-agentskills.py --strict`、`tools/lint-descriptions.py --all`、`tools/detect-collisions.py`。
+- B 缺陷与风险：#103、#188、#191、#192、#193、#194、#195、#196、#200。
+- Suncrow 内置 skills：`D:\LC-CodeStudio\Suncrow\skills\*\SKILL.md`（11 个）。

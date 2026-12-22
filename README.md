@@ -45,7 +45,12 @@ New-Item -ItemType Junction -Path "$HOME\.codex\skills\suncrow-scan-triage" -Tar
 - 命令、路径、接口以 Suncrow 主仓库当前代码为准，主仓库行为变更时同步更新对应 skill。
 - 不提交任何密钥、令牌、真实客户资产或扫描结果；示例数据用占位符。
 - 不收录 OffSec 官方课程、实验手册、考试题解等受版权保护的资料，只放本仓库自己编写的流程与脚本。
+- 外部仓库只作参考来源，不整库搬运；派生或借鉴的内容需在文件头注明来源、commit 与许可，见 [`docs/upstream-evaluation-and-absorption-plan.md`](docs/upstream-evaluation-and-absorption-plan.md)。
 - 提交信息沿用 Conventional Commits，例如 `feat(skills): add scan triage skill`。
+
+## 文档
+
+- [`docs/upstream-evaluation-and-absorption-plan.md`](docs/upstream-evaluation-and-absorption-plan.md)：上游安全 skill 仓库（Hi-FullHouse/CyberSecurity-Skills、mukul975/Anthropic-Cybersecurity-Skills）评估结论与吸收方案。
 
 ## 相关链接
 

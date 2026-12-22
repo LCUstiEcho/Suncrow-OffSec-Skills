@@ -1,0 +1,25 @@
+# OS / editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*~
+
+# Local secrets and environment overrides
+.env
+.env.*
+*.local
+*.local.*
+
+# Language / tool caches
+__pycache__/
+*.pyc
+node_modules/
+.venv/
+venv/
+
+# Local scratch
+tmp/
+*.log

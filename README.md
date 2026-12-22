@@ -8,9 +8,9 @@
 
 面向 [Suncrow](https://github.com/LCUstiEcho/Suncrow) 与通用 agent（Codex CLI、Claude Code、Cursor 等）的安全技能库
 
-[![skills](https://img.shields.io/badge/skills-17-2ea44f?style=flat-square)](#skill-目录)
-[![categories](https://img.shields.io/badge/categories-10-1f6feb?style=flat-square)](#skill-目录)
-[![original](https://img.shields.io/badge/original-6%20skills-14b8a6?style=flat-square)](#skill-目录)
+[![skills](https://img.shields.io/badge/skills-35-2ea44f?style=flat-square)](#skill-目录)
+[![categories](https://img.shields.io/badge/categories-16-1f6feb?style=flat-square)](#skill-目录)
+[![original](https://img.shields.io/badge/original-24%20skills-14b8a6?style=flat-square)](#skill-目录)
 [![Suncrow built-in](https://img.shields.io/badge/Suncrow%20built--in-11%20snapshots-8b5cf6?style=flat-square)](#与-suncrow-的联动)
 [![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20AGPL--3.0%20snapshots-dc3545?style=flat-square)](NOTICE)
 [![Agent Skills](https://img.shields.io/badge/standard-agentskills.io-f97316?style=flat-square)](https://agentskills.io/specification)
@@ -22,7 +22,7 @@
 仓库里有两类内容：
 
 - **Suncrow 内置 skill 快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制到本仓 `skills/<name>/`（快照基线 Suncrow commit `0a2b310`，2026-12-22），保留原文件名、正文与随附脚本 / 参考资料。
-- **本仓自研 skill（6 个）**：面向日常 OffSec 工作流编写，Suncrow 只是可选的优先数据源：`vuln-triage`、`pentest-report`、`llm-app-security-review`、`web-authz-review`、`supply-chain-intake-review`、`suncrow-scan-ops`。
+- **本仓自研 skill（24 个）**：面向日常 OffSec 工作流编写，Suncrow 只是可选的优先数据源；覆盖研判、报告、LLM / Web 授权评审、供应链尽调、云 / 网络 / 身份 / 移动 / 密码学 / 硬件与 OT 评审、侦察导入等，其中只有 `suncrow-scan-ops` 是 Suncrow 专属。完整清单见下方「Skill 目录」。
 
 命名以能力为准：只有离开 Suncrow 就不成立的 skill 才带 `suncrow-` 前缀（目前只有 `suncrow-scan-ops`）；其余自研 skill 通用，检测到 Suncrow 时优先使用它的接口与字段，否则使用通用输入（导出的 JSON / CSV / 文本）。内置快照保留主仓原名，不因本仓命名规则重命名。
 格式向 Suncrow 原生 skill 看齐：`skills/<name>/SKILL.md`，frontmatter 只有 `name` + `description`（客户端支持的可选字段如 `allowed-tools`、`mcps` 原样保留）。
@@ -45,6 +45,7 @@
 |:---|:---|:---|
 | [`api-recon`](skills/api-recon/SKILL.md) | 授权范围内从前端与静态资源收集 API 端点、路由、参数与 UI 触发点；只做 API / 参数面侦察，不做漏洞利用；附脚本模板与词表 | Suncrow 内置 |
 | [`bbot-recon`](skills/bbot-recon/SKILL.md) | 按项目策略门禁运行 bbot（被动 / 主动模块）：子域枚举、接管面、归档 URL、参数挖掘、IP/ASN 富化 | Suncrow 内置 |
+| [`recon-asset-intake`](skills/recon-asset-intake/SKILL.md) | 侦察结果归一化与导入：字段映射、去重、边界过滤；对照 Suncrow 资产库（只读 MCP / REST）给出已存在 / 新增候选 / 范围外 / 归属待定；写操作需操作员批准 | 本仓 |
 
 ### 漏洞研判 Vuln
 
@@ -99,20 +100,58 @@
 |:---|:---|:---|
 | [`llm-app-security-review`](skills/llm-app-security-review/SKILL.md) | 授权评审 LLM 应用 / Agent：提示注入、RAG 与记忆、工具/MCP 权限、数据泄露、供应链、成本滥用、人工审批 | 本仓 |
 
-### 规划中类目（尚未落地 skill）
+### 云与云原生 Cloud
 
-已落地 10 个类目共 17 个 skill（11 个 Suncrow 内置快照 + 6 个本仓自研）：`recon`、`web`、`api`、`code-audit`、`supply-chain`、`binary` 由内置快照打底，其中 `web` 与 `supply-chain` 已补上通用自研方法论（`web-authz-review`、`supply-chain-intake-review`）；`ops`、`vuln`、`report`、`llm-security` 由本仓自研（`ops` 另有内置 `scopesentry`）。下面 6 个类目还没有任何内置或自研 skill；未来新增类目的**规划目录名（均未创建）**见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2.1，覆盖范围与边界见 §3.2，**整个仓库的真实完整目录**见 §2。
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`cloud-iam-review`](skills/cloud-iam-review/SKILL.md) | 云 IAM 权限评审：身份清单、策略通配与条件、权限边界、跨账号 / 工作负载身份信任、长期凭据与提权组合；只做配置级证明 | 本仓 |
+| [`cloud-storage-review`](skills/cloud-storage-review/SKILL.md) | 对象存储 / 文件共享 / 快照 / 备份的暴露与加固：公共访问、ACL 与资源策略、跨账号共享、加密、版本、日志与签名链接 | 本仓 |
+| [`cloud-container-review`](skills/cloud-container-review/SKILL.md) | 托管 K8s / 容器工作负载评审：镜像来源与固定、Pod 安全上下文、挂载、RBAC、云工作负载身份、网络策略与准入 | 本仓 |
+| [`cloud-iac-review`](skills/cloud-iac-review/SKILL.md) | IaC 代码与 plan 评审（Terraform / CloudFormation / Bicep / Pulumi / Helm / Kustomize / Ansible）：高危默认值、暴露、模块与状态、CI 身份、漂移 | 本仓 |
 
-| 类目 | 覆盖范围 | 候选 skill（示例，落地前查重并确认命名） | 优先级 |
-|:---|:---|:---|:---:|
-| `cloud` 云与云原生 | 云 IAM、存储暴露、托管服务、容器 / K8s、IaC | `cloud-iam-review`、`cloud-container-review` | P1 |
-| `network` 网络与内网 | 网络服务、协议、VPN、无线、内网分段的授权评审方法论 | `network-service-review` | P2 |
-| `identity` 身份与目录服务 | Active Directory / Entra ID / SSO / MFA / 权限模型 | `identity-ad-review` | P2 |
-| `mobile` 移动与客户端 | Android / iOS / 桌面客户端 / 浏览器扩展 | `mobile-android-review` | P2 |
-| `crypto` 密码学与密钥 | JWT / TLS / 证书 / 密钥管理评审 | `crypto-jwt-review` | P2 |
-| `hardware` 硬件 / IoT / OT | 固件、嵌入式设备、OT 网络评审（需实验室或明确授权） | `hardware-firmware-review` | P2 |
+### 网络与内网 Network
 
-候选名只是方向示例；`skills/` 保持扁平、不建占位目录。各类目的完整设计、与内置快照的分工及仍值得补的自研方向见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md)；同一能力只在 `skills/` 里保留一个 skill，不在本仓重复造。
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`network-service-review`](skills/network-service-review/SKILL.md) | 网络服务暴露评审：服务清单、暴露合理性与配置 / 认证强度（SSH / RDP / SMB / DNS / SMTP / 数据库 / VPN / 中间件）；只做非破坏性验证 | 本仓 |
+| [`network-internal-review`](skills/network-internal-review/SKILL.md) | 内网分区与东西向可达性：安全域建模、防火墙 / ACL 规则、路由与远程接入、管理面、经批准的最小可达性验证 | 本仓 |
+
+### 身份与目录服务 Identity
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`identity-ad-review`](skills/identity-ad-review/SKILL.md) | Active Directory 与混合 Entra ID：特权组、ACL 委派、GPO、Kerberos 委派、AD CS 模板、信任、认证卫生与混合同步 | 本仓 |
+| [`identity-sso-review`](skills/identity-sso-review/SKILL.md) | SSO / IdP 与应用联邦：MFA 与条件访问、OAuth 客户端与重定向 URI、SAML 断言、会话与刷新令牌、SCIM 预配、同意治理 | 本仓 |
+
+### 移动与客户端 Mobile
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`mobile-android-review`](skills/mobile-android-review/SKILL.md) | Android 应用评审：清单与导出组件、深链、Provider、WebView、网络配置、存储与备份、SDK；动态验证仅在自有设备 + 测试账号 | 本仓 |
+| [`mobile-ios-review`](skills/mobile-ios-review/SKILL.md) | iOS 应用评审：Info.plist / entitlements、ATS、URL scheme 与 Universal Links、Keychain、WKWebView、本地认证、扩展与 SDK | 本仓 |
+| [`client-storage-review`](skills/client-storage-review/SKILL.md) | 跨平台客户端本地存储评审：偏好 / 数据库 / 文件 / 缓存 / 密钥库 / Web 存储 / 扩展存储；敏感度与保护、备份同步与泄漏面 | 本仓 |
+
+### 密码学与密钥 Crypto
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`crypto-jwt-review`](skills/crypto-jwt-review/SKILL.md) | JWT 与令牌设计评审：算法白名单与 `none`、验证顺序、`kid` / JWKS、声明校验、生命周期与撤销、存储与传输 | 本仓 |
+| [`crypto-tls-review`](skills/crypto-tls-review/SKILL.md) | TLS 与证书配置评审：协议与套件、证书链与主机名、HSTS、mTLS、客户端固定、自动续期与私钥保护 | 本仓 |
+| [`crypto-secrets-review`](skills/crypto-secrets-review/SKILL.md) | 密钥 / 凭据管理评审：台账、存放与访问控制、轮换与撤销、泄露面、break-glass、密码敏捷性 | 本仓 |
+
+### 硬件 / IoT / OT Hardware
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`hardware-firmware-review`](skills/hardware-firmware-review/SKILL.md) | 固件静态评审：镜像结构与分区、启动链与更新验签、硬编码 / 默认凭据、服务与调试口、组件清单；隔离环境分析 | 本仓 |
+| [`iot-device-review`](skills/iot-device-review/SKILL.md) | IoT 系统评审：设备身份与配网、MQTT / CoAP / BLE 等协议、云绑定与租户隔离、App 侧、隐私与退役 | 本仓 |
+| [`ot-network-review`](skills/ot-network-review/SKILL.md) | OT / ICS 安全优先评审：区域与通道、被动优先的资产与协议、远程访问、工程站、备份与恢复、监控与 IR；需书面授权与安全计划 | 本仓 |
+
+### 类目扩展与后续维护
+
+`docs/STRUCTURE.md` §2.1 原规划的 18 个目录已全部落地：当前 16 个类目共 35 个 skill（11 个 Suncrow 内置快照 + 24 个本仓自研），`skills/` 保持扁平、不建占位目录。
+
+后续新增类目或 skill 仍按「新增一个 Skill」流程：先在 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §3.2 记录覆盖范围与边界（那里是一份不建目录的方向清单），落地时才创建 `skills/<name>/SKILL.md`，并同步 README 类别小节、校验器测试与各处计数。各 skill 之间的分工与边界见结构文档 §3；同一能力只在 `skills/` 里保留一个 skill，不在本仓重复造。
 不设类目的方向（以武器化 payload 为主、或无 Suncrow 场景的纯防御 / 合规百科）同样见结构文档 §3.3。
 
 ### 与 Suncrow 的联动
@@ -167,7 +206,7 @@ Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
 
 ```text
 Suncrow-OffSec-Skills/
-├─ skills/        # 扁平的 skill 发现根（17 个 skill，一个目录 = 一个 skill，只放 skill 目录）
+├─ skills/        # 扁平的 skill 发现根（35 个 skill，一个目录 = 一个 skill，只放 skill 目录）
 ├─ templates/     # 新 skill 模板
 ├─ scripts/       # 仓库校验器
 ├─ tests/         # 校验器测试
@@ -197,7 +236,7 @@ New-Item -ItemType Junction -Path "$HOME\.codex\skills\pentest-report" `
 
 agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载；正文与 `references/` 在命中后按需读取。所以 `description` 要写清「做什么 + 什么时候用」，必要时加一句「不适用于什么」；不要让两个 skill 抢同一类任务。
 
-`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 安装前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 17 个。
+`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 安装前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 35 个。
 
 ## Skill 约定
 
@@ -215,7 +254,7 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 
 ## 新增一个 Skill
 
-1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 17 个 skill（含 11 个 Suncrow 内置快照）查重。
+1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 35 个 skill（含 11 个 Suncrow 内置快照）查重。
 2. 在 `skills/` 下新建 `skills/<kebab-name>/`，复制 [`templates/SKILL.md`](templates/SKILL.md) 为 `skills/<name>/SKILL.md` 并填写。
 3. 在根 `README.md` 的「Skill 目录」对应类别下登记该 skill。
 4. 运行校验与测试：
@@ -230,7 +269,7 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## 文档
 
-- [`docs/STRUCTURE.md`](docs/STRUCTURE.md)：完整目录结构、类目设计（含规划中类目）、命名与内部约定、新增 skill 落点。
+- [`docs/STRUCTURE.md`](docs/STRUCTURE.md)：完整目录结构、16 个已落地类目与扩展方向、命名与内部约定、新增 skill 落点。
 - [`docs/upstream-evaluation-and-absorption-plan.md`](docs/upstream-evaluation-and-absorption-plan.md)：三个上游安全 skill 仓库的评估结论、双轨定位与吸收方案（含落地状态）。
 - [`docs/UPSTREAM.md`](docs/UPSTREAM.md)：上游与内置快照登记、许可与复核记录。
 - [`NOTICE`](NOTICE)：许可范围、内置快照来源与第三方署名声明。

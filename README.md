@@ -82,7 +82,7 @@ OffSec skills for Suncrow and every skills-compatible agent.
 
 ### 规划中类目（尚未落地 skill）
 
-`recon`、`web`、`api`、`code-audit`、`supply-chain`、`binary` 6 个类目已由 Suncrow 内置快照落地；其中 `web` 目前只有浏览器自动化（`playwright-cli`），仍缺通用 Web 授权评审方法论。下面 6 个类目还没有任何内置或自研 skill：
+`recon`、`web`、`api`、`code-audit`、`supply-chain`、`binary` 6 个类目已由 Suncrow 内置快照落地；其中 `web` 目前只有浏览器自动化（`playwright-cli`），仍缺通用 Web 授权评审方法论。下面 6 个类目还没有任何内置或自研 skill；把已落地与规划类目放在同一张树里的目录蓝图见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §3.2。
 
 | 类目 | 覆盖范围 | 候选 skill（示例，落地前查重并确认命名） | 优先级 |
 |:---|:---|:---|:---:|

@@ -111,6 +111,7 @@ Suncrow-OffSec-Skills/
 说明：
 
 - `skills/` 下只有 15 个 skill 目录（11 个 Suncrow 内置快照 + 4 个本仓自研），**没有 `skills/README.md`**：Suncrow 的加载器会读取 skill 根目录下的顶层 `.md` 文件作为候选（`server/pathconfine.go` `loadSkillsConfined`），因此本目录要保持干净，才能把本仓 `skills/` 直接当作 `SUNCROW_SKILL_DIR` 使用。
+- 本节是**当前落地的真实目录树**；按类目分组、并把 6 个规划类目与 3 个自研 backlog 方向一起画出来的完整蓝图见 §3.2。
 - 内置快照目录内部保留主仓原样（例如 `api-recon` 的单数 `reference.md`、`scripts/`、`wordlists/` 与 `playwright-cli/references/` 的 9 篇文档）；不为迎合本仓自研约定而改动。
 - 快照保真：11 个目录 / 30 个文件与 Suncrow `0a2b310` 逐文件 SHA-256 一致，暂存后的 Git blob 哈希也 30/30 一致；`.gitattributes` 对上游以 CRLF 存储的 4 个文件（`api-recon/reference.md` 与 3 个 scripts 文件）禁用换行转换，避免 Windows 的 `core.autocrlf` 改写快照。
 
@@ -131,30 +132,84 @@ Suncrow-OffSec-Skills/
 | `binary` | 二进制与逆向 Binary | 二进制静态逆向、补丁 diff 恢复漏洞、EDR 遥测分析与对策评估 | `ghidra`、`rea`、`patch-diff`、`edr-bypass-re`（均为内置快照） |
 | `llm-security` | LLM / Agent 安全 | 授权评审 LLM 应用 / Agent | `llm-app-security-review`（本仓） |
 
-### 3.2 规划中类目与仍缺的方法论方向
+### 3.2 目录蓝图：已落地类目 + 规划类目（类目视图）
 
-规划形态（**示例，不是已建目录，不要创建占位目录**）：
+下面按类目把**已落地 skill 与规划中的候选**放在同一张目录蓝图里，方便看全 16 个类目的落点与后续新增方向。
+注意：**这是文档里的类目视图，不是真实目录层级**。实际 `skills/` 始终扁平（所有 skill 直接是 `skills/<name>/`），
+不要创建类目目录，也不要创建占位目录；带 `[规划]` 的条目只是候选名示例，落地时才创建 `skills/<name>/SKILL.md`。
 
 ```text
-skills/                                     # 始终扁平：新增只加目录，不嵌套
-├─ api-recon/  api-security/                # 已落地 · recon / api · Suncrow 内置
-├─ bbot-recon/ codeaudit/                   # 已落地 · recon / code-audit · Suncrow 内置
-├─ edr-bypass-re/ ghidra/                   # 已落地 · binary · Suncrow 内置
-├─ patch-diff/ rea/                         # 已落地 · binary · Suncrow 内置
-├─ playwright-cli/                          # 已落地 · web · Suncrow 内置
-├─ scopesentry/ third-party-code-review/    # 已落地 · ops / supply-chain · Suncrow 内置
-├─ suncrow-scan-ops/ vuln-triage/           # 已落地 · ops / vuln · 本仓自研
-├─ pentest-report/ llm-app-security-review/ # 已落地 · report / llm-security · 本仓自研
-├─ recon-asset-intake/                      # 规划 P2 · recon（Suncrow 侧资产流转；先查重）
-├─ web-authz-review/                        # 规划 P1 · web（补通用 Web 授权评审方法论）
-├─ supply-chain-intake-review/              # 规划 P1 · supply-chain（包 / 模型 / 数据来源审计）
-├─ cloud-*/                                 # 规划 P1 · cloud        例：cloud-iam-review/
-├─ network-*/                               # 规划 P2 · network      例：network-service-review/
-├─ identity-*/                              # 规划 P2 · identity     例：identity-ad-review/
-├─ mobile-*/                                # 规划 P2 · mobile       例：mobile-android-review/
-├─ crypto-*/                                # 规划 P2 · crypto       例：crypto-jwt-review/
-└─ hardware-*/                              # 规划 P2 · hardware     例：hardware-firmware-review/
+skills/                                        # 实际发现根：始终扁平（下面按类目分组仅用于展示）
+│
+├─ [ops] 运维 Ops                             # 已落地 2 · 本仓 1 + 内置 1
+│  ├─ scopesentry/                            # 已落地 · Suncrow 内置快照（ScopeSentry MCP）
+│  └─ suncrow-scan-ops/                       # 已落地 · 本仓自研，Suncrow 专属
+│
+├─ [recon] 侦察 Recon                         # 已落地 2 · 均为内置快照
+│  ├─ api-recon/                              # 已落地 · Suncrow 内置快照
+│  ├─ bbot-recon/                             # 已落地 · Suncrow 内置快照
+│  └─ recon-asset-intake/                     # [规划 P2] Suncrow 侧资产流转；先查重
+│
+├─ [vuln] 漏洞研判 Vuln                      # 已落地 1 · 本仓自研
+│  └─ vuln-triage/                            # 已落地 · 本仓自研，通用，Suncrow 优先
+│
+├─ [report] 报告 Report                       # 已落地 1 · 本仓自研
+│  └─ pentest-report/                         # 已落地 · 本仓自研，通用，Suncrow 优先
+│
+├─ [web] Web 安全                             # 已落地 1 · 内置快照（工具层）
+│  ├─ playwright-cli/                         # 已落地 · Suncrow 内置快照（浏览器自动化）
+│  └─ web-authz-review/                       # [规划 P1] 补通用 Web 授权评审方法论
+│
+├─ [api] API 安全                             # 已落地 1 · 内置快照
+│  └─ api-security/                           # 已落地 · Suncrow 内置快照（api-recon 的测试对手盘）
+│
+├─ [code-audit] 代码审计 Code Audit           # 已落地 1 · 内置快照
+│  └─ codeaudit/                              # 已落地 · Suncrow 内置快照
+│
+├─ [supply-chain] 供应链安全 Supply Chain     # 已落地 1 · 内置快照
+│  ├─ third-party-code-review/                # 已落地 · Suncrow 内置快照（代码引入门禁）
+│  └─ supply-chain-intake-review/             # [规划 P1] 包 / 模型 / 数据来源审计
+│
+├─ [binary] 二进制与逆向 Binary               # 已落地 4 · 均为内置快照
+│  ├─ ghidra/                                 # 已落地 · Suncrow 内置快照（Ghidra sidecar）
+│  ├─ rea/                                    # 已落地 · Suncrow 内置快照（rea MCP）
+│  ├─ patch-diff/                             # 已落地 · Suncrow 内置快照
+│  └─ edr-bypass-re/                          # 已落地 · Suncrow 内置快照（授权边界见正文）
+│
+├─ [llm-security] LLM / Agent 安全             # 已落地 1 · 本仓自研
+│  └─ llm-app-security-review/                # 已落地 · 本仓自研，通用
+│
+├─ [cloud] 云与云原生                         # 规划 P1 · 尚无 skill
+│  ├─ cloud-iam-review/                       # [规划 P1]
+│  ├─ cloud-storage-review/                   # [规划 P1]
+│  ├─ cloud-container-review/                 # [规划 P1]
+│  └─ cloud-iac-review/                       # [规划 P1]
+│
+├─ [network] 网络与内网                       # 规划 P2 · 尚无 skill
+│  ├─ network-service-review/                 # [规划 P2]
+│  └─ network-internal-review/                # [规划 P2]
+│
+├─ [identity] 身份与目录服务                  # 规划 P2 · 尚无 skill
+│  ├─ identity-ad-review/                     # [规划 P2]
+│  └─ identity-sso-review/                    # [规划 P2]
+│
+├─ [mobile] 移动与客户端                      # 规划 P2 · 尚无 skill
+│  ├─ mobile-android-review/                  # [规划 P2]
+│  ├─ mobile-ios-review/                      # [规划 P2]
+│  └─ client-storage-review/                  # [规划 P2]
+│
+├─ [crypto] 密码学与密钥                      # 规划 P2 · 尚无 skill
+│  ├─ crypto-jwt-review/                      # [规划 P2]
+│  ├─ crypto-tls-review/                      # [规划 P2]
+│  └─ crypto-secrets-review/                  # [规划 P2]
+│
+└─ [hardware] 硬件 / IoT / OT                 # 规划 P2 · 尚无 skill
+   ├─ hardware-firmware-review/               # [规划 P2]
+   ├─ iot-device-review/                      # [规划 P2]
+   └─ ot-network-review/                      # [规划 P2]
 ```
+
+说明：已落地 10 个类目（15 个 skill：11 个 Suncrow 内置快照 + 4 个本仓自研），规划中 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）；另有 3 个「已有快照、仍缺方法论」的自研 backlog（`recon-asset-intake`、`web-authz-review`、`supply-chain-intake-review`）挂在对应类目下。`api` / `code-audit` / `binary` 现有内置快照已覆盖主要流程，暂不预设自研补充方向。类目详细覆盖范围与边界见下表 A / B。
 
 **A. 尚无任何 skill 的类目（6 个）**
 

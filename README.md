@@ -42,7 +42,7 @@
 - **扁平、原生、可扩展**：`skills/<name>/SKILL.md` 与 Suncrow 及 agentskills.io 客户端发现方式一致；`skills/` 下没有类目目录、没有占位目录，类目只在 README 分节维护。
 - **证据优先，授权边界清晰**：每个自研 skill 都带 `Evidence and Uncertainty`、验证清单与按需加载的 `references/`；结论区分「已确认（证据: …）」与「假设（待验证）」，只做授权测试与无害 canary 证明。
 - **来源与许可可追溯**：第三方上游 A / B / C 只作参考源，不复制正文、脚本或 payload；Suncrow 内置快照是唯一原样复制的内容，许可与署名见 [`NOTICE`](NOTICE)；覆盖判定见 [`docs/COVERAGE.md`](docs/COVERAGE.md)。
-- **已与 Suncrow 联动**：此前 27 个自研 skill 已合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）；后续新增的 4 个（`web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`）先在本仓验证，再按 [与 Suncrow 的联动](#与-suncrow-的联动) 合入。
+- **已与 Suncrow 联动**：31 个自研 skill 已全部合入 Suncrow 主仓 `skills/`（最近一次同步 Suncrow commit `bc20d0ae`，含 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`；此前 27 个为 `c7709e55`）。
 
 ## Skill 目录
 
@@ -206,7 +206,7 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 
 ## 与 Suncrow 的联动
 
-本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致）。**2026-12-22 已把本仓当时的 27 个自研 skill 合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）**，主仓 11 个内置 skill 未被改动；此后新增的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review` 与 `web-authz-review` / `web-injection-review` / `web-edge-review` 的分工修订仍在技能仓中，验证后再按方式 B 合入。两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
+本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致）。**2026-12-22 已把本仓当时的 27 个自研 skill 合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）**；随后新增的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review` 与 `web-authz-review` / `web-injection-review` / `web-edge-review` 的分工修订经过校验后也已合入（Suncrow commit `bc20d0ae`，两侧 42 个 skill 目录、105 个文件 SHA-256 一致）。主仓 11 个内置 skill 未被改动。两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
 
 **Suncrow 如何发现 skill（已对照主仓代码）**
 

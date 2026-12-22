@@ -1,0 +1,40 @@
+Suncrow-OffSec-Skills
+Copyright 2026 LCUstiEcho
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+---
+
+Suncrow-OffSec-Skills — third-party reference notice
+===================================================
+
+This repository contains original skills written for Suncrow and for general skills-compatible agents.
+The upstream repositories below were evaluated as reference sources. No third-party text, payload or
+script is copied into this repository unless a file header explicitly says "Derived from ..." together
+with the upstream commit and license.
+
+Reference sources (consulted 2026-12-22):
+
+1. Hi-FullHouse/CyberSecurity-Skills
+   - URL:     https://github.com/Hi-FullHouse/CyberSecurity-Skills
+   - License: MIT (LICENSE copyright notice reads "Copyright (c) 2025 AtomGit")
+   - Snapshot commit: 67d35c0cc8acf2687e6746c2b9c338ac804b8fdb (2026-05-15)
+   - Use:     taxonomy / topic ideas only. Not copied. No scripts used.
+
+2. mukul975/Anthropic-Cybersecurity-Skills
+   - URL:     https://github.com/mukul975/Anthropic-Cybersecurity-Skills
+   - License: Apache-2.0
+   - Snapshot commit: 87435c9b130524649ac81fbc06a886d074600ba5 (2026-12-10)
+   - Use:     SKILL.md authoring conventions, validation ideas, topic ideas. Not copied. No scripts used.
+   - Note:    Community project, not affiliated with Anthropic PBC.
+
+3. Pa55w0rd/secknowledge-skill
+   - URL:     https://github.com/Pa55w0rd/secknowledge-skill
+   - License: no LICENSE file in the repository at the snapshot; README declares MIT.
+              Treated as "all rights reserved" until the author clarifies.
+   - Snapshot commit: 078de3baa6b325f5acc5338c62169532e8f922b4 (2026-06-17)
+   - Use:     methodology ideas only (cite-or-abstain evidence discipline, lazy-loaded references,
+              authorization boundary). No text copied.
+
+See docs/UPSTREAM.md for the registry and docs/upstream-evaluation-and-absorption-plan.md for the full
+evaluation and absorption rules.

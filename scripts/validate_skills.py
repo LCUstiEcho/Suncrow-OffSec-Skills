@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Validate the Suncrow-OffSec-Skills repository.
+
+Checks each ``skills/<name>/SKILL.md`` against the native-style conventions documented in README.md:
+
+- YAML frontmatter with ``name`` (equal to the directory name, lowercase kebab-case, <= 64 chars) and a
+  non-empty ``description`` (<= 1024 chars). Other client-supported frontmatter fields are allowed as-is.
+- relative markdown links and ``references/...`` mentions in SKILL.md resolve to real files.
+- no obvious secret patterns in text files under a skill.
+- descriptions of different skills are not near-duplicates (routing hygiene).
+- README.md links every skill and does not link a non-existent one.
+
+Usage:
+    python scripts/validate_skills.py [--root PATH]
+
+Exit codes: 0 = no errors, 1 = validation errors, 2 = PyYAML is not installed.
+"""
+
+from __future__ import annotations
+
+import argparse
+import difflib
+import re
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+try:
+    import yaml
+except ImportError:  # pragma: no cover - exercised only without PyYAML
+    print("PyYAML is required: python -m pip install pyyaml", file=sys.stderr)
+    sys.exit(2)
+
+SKILL_NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+MAX_NAME_CHARS = 64
+MAX_DESCRIPTION_CHARS = 1024
+
+SIMILARITY_FAIL = 0.80
+SIMILARITY_WARN = 0.60
+
+SECRET_PATTERNS = [
+    ("AWS access key", re.compile(r"AKIA[0-9A-Z]{16}")),
+    ("GitHub token", re.compile(r"gh[pousr]_[A-Za-z0-9]{36,}")),
+    ("OpenAI-style key", re.compile(r"\bsk-[A-Za-z0-9_-]{20,}")),
+    ("Slack token", re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}")),
+    ("private key block", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
+]
+
+MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
+REF_MENTION_RE = re.compile(r"references/[A-Za-z0-9._/-]+\.(?:md|json|ya?ml|txt|py|sh|ps1)")
+TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".py", ".sh", ".ps1"}
+
+
+@dataclass
+class Result:
+    root: Path
+    errors: list[str] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    skills: list[str] = field(default_factory=list)
+
+    def error(self, where: str, message: str) -> None:
+        self.errors.append(f"{where}: {message}")
+
+    def warn(self, where: str, message: str) -> None:
+        self.warnings.append(f"{where}: {message}")
+
+
+def _split_frontmatter(text: str) -> tuple[str, str] | None:
+    if not text.startswith("---\n") and not text.startswith("---\r\n"):
+        return None
+    lines = text.splitlines(keepends=True)
+    for index in range(1, len(lines)):
+        if lines[index].strip() == "---":
+            return "".join(lines[1:index]), "".join(lines[index + 1 :])
+    return None
+
+
+def _collapse(text: str) -> str:
+    return " ".join(text.split())
+
+
+def _validate_frontmatter(result: Result, where: str, front: object, dirname: str) -> str | None:
+    """Validate the two required fields; return the description when it is usable."""
+    if not isinstance(front, dict):
+        result.error(where, "frontmatter must be a YAML mapping")
+        return None
+
+    name = front.get("name")
+    if not isinstance(name, str) or not name:
+        result.error(where, "frontmatter.name is required and must be a string")
+    else:
+        if name != dirname:
+            result.error(where, f"frontmatter.name ({name!r}) must equal the directory name ({dirname!r})")
+        if len(name) > MAX_NAME_CHARS:
+            result.error(where, f"name exceeds {MAX_NAME_CHARS} characters ({len(name)})")
+        if not SKILL_NAME_RE.match(name):
+            result.error(where, f"name must be lowercase kebab-case: {name!r}")
+
+    description = front.get("description")
+    if not isinstance(description, str) or not description.strip():
+        result.error(where, "frontmatter.description is required and must be a non-empty string")
+        return None
+    if len(description) > MAX_DESCRIPTION_CHARS:
+        result.error(where, f"description exceeds {MAX_DESCRIPTION_CHARS} characters ({len(description)})")
+    return description
+
+
+def _validate_links(result: Result, where: str, skill_dir: Path, body: str) -> None:
+    for match in MD_LINK_RE.finditer(body):
+        raw = match.group(1).strip()
+        if not raw or raw.startswith(("#", "http://", "https://", "mailto:", "tel:")):
+            continue
+        target = raw.split()[0].strip("<>")
+        target = target.split("#", 1)[0]
+        if not target:
+            continue
+        if not (skill_dir / target).exists():
+            result.error(where, f"broken relative link: {raw}")
+
+    for match in REF_MENTION_RE.finditer(body):
+        target = match.group(0).rstrip(".,;:)`'\"")
+        if not (skill_dir / target).exists():
+            result.error(where, f"referenced file does not exist: {target}")
+
+
+def _scan_secrets(result: Result, where: str, skill_dir: Path) -> None:
+    for path in sorted(skill_dir.rglob("*")):
+        if not path.is_file() or path.suffix.lower() not in TEXT_SUFFIXES:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for label, pattern in SECRET_PATTERNS:
+            if pattern.search(text):
+                result.error(where, f"possible secret ({label}) in {path.relative_to(skill_dir)}")
+
+
+def _readme_index_check(result: Result, root: Path, skill_names: list[str]) -> None:
+    readme = root / "README.md"
+    if not readme.is_file():
+        result.error("README.md", "missing repository README.md")
+        return
+    text = readme.read_text(encoding="utf-8")
+    for name in skill_names:
+        if f"skills/{name}/SKILL.md" not in text:
+            result.error("README.md", f"skill {name!r} is not linked in the README skill index")
+    for match in re.finditer(r"skills/([a-z0-9]+(?:-[a-z0-9]+)*)/SKILL\.md", text):
+        if match.group(1) not in skill_names:
+            result.error("README.md", f"index links to a non-existent skill: {match.group(1)!r}")
+
+
+def validate_repo(root: Path) -> Result:
+    root = Path(root).resolve()
+    result = Result(root=root)
+    skills_dir = root / "skills"
+    if not skills_dir.is_dir():
+        result.error("skills/", "skills directory is missing")
+        return result
+
+    skill_dirs = sorted(p for p in skills_dir.iterdir() if p.is_dir() and not p.name.startswith("."))
+    if not skill_dirs:
+        result.warn("skills/", "no skills found")
+
+    descriptions: list[tuple[str, str]] = []
+    for skill_dir in skill_dirs:
+        name = skill_dir.name
+        result.skills.append(name)
+        where = f"skills/{name}"
+        skill_md = skill_dir / "SKILL.md"
+        if not skill_md.is_file():
+            result.error(where, "SKILL.md is missing")
+            continue
+        if not SKILL_NAME_RE.match(name) or len(name) > MAX_NAME_CHARS:
+            result.error(where, f"directory name must be lowercase kebab-case and <= {MAX_NAME_CHARS} chars")
+
+        text = skill_md.read_text(encoding="utf-8")
+        split = _split_frontmatter(text)
+        if split is None:
+            result.error(where, "SKILL.md must start with a --- delimited YAML frontmatter block")
+            continue
+        front_text, body = split
+        try:
+            front = yaml.safe_load(front_text)
+        except yaml.YAMLError as exc:
+            result.error(where, f"frontmatter is not valid YAML: {str(exc).splitlines()[0]}")
+            continue
+
+        description = _validate_frontmatter(result, where, front, name)
+        if description:
+            descriptions.append((name, _collapse(description)))
+
+        _validate_links(result, where, skill_dir, body)
+        _scan_secrets(result, where, skill_dir)
+
+    for i in range(len(descriptions)):
+        for j in range(i + 1, len(descriptions)):
+            name_a, text_a = descriptions[i]
+            name_b, text_b = descriptions[j]
+            ratio = difflib.SequenceMatcher(None, text_a.lower(), text_b.lower()).ratio()
+            if ratio >= SIMILARITY_FAIL:
+                result.error(
+                    "skills/",
+                    f"descriptions of {name_a!r} and {name_b!r} are too similar ({ratio:.2f} >= {SIMILARITY_FAIL}); "
+                    "clarify the routing boundary",
+                )
+            elif ratio >= SIMILARITY_WARN:
+                result.warn(
+                    "skills/",
+                    f"descriptions of {name_a!r} and {name_b!r} are similar ({ratio:.2f}); consider sharper triggers",
+                )
+
+    _readme_index_check(result, root, result.skills)
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Validate Suncrow-OffSec-Skills")
+    parser.add_argument("--root", default=str(Path(__file__).resolve().parent.parent), help="repository root")
+    args = parser.parse_args(argv)
+    result = validate_repo(Path(args.root))
+
+    print(f"Validating {result.root}")
+    for name in result.skills:
+        print(f"  - {name}")
+    for warning in result.warnings:
+        print(f"WARN  {warning}")
+    for error in result.errors:
+        print(f"ERROR {error}")
+    print(f"\nResult: {len(result.skills)} skill(s), {len(result.errors)} error(s), {len(result.warnings)} warning(s)")
+    return 1 if result.errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

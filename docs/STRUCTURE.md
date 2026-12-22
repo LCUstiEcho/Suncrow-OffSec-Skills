@@ -306,3 +306,25 @@ skills/                                    # 规划稿：以下目录均未创�
 - **加载方式**（已对照 Suncrow 主仓 `0a2b310`）：`server/pathconfine.go` `loadSkillsConfined` 扫描 skill 根目录一层——含 `SKILL.md` 的子目录与顶层 `.md` 文件；`config/config.go` `SkillDir()` 的优先级为 `SUNCROW_SKILL_DIR` > 配置 `skill_dir` > `<binary dir>/skills`；Docker Compose 默认挂载 `./skills:/app/skills`，`Dockerfile` 将 `skills/` 打进镜像 `/app/skills/`。
 - **应用方式**：方式 A 让 Suncrow 直接指向本仓 `skills/`（环境变量或 Compose 挂载源），适合联调、保持单一来源；方式 B 把本仓 `skills/*` 同步回 Suncrow 主仓 `skills/` 并提交，适合发布与 Kali 部署固化。
 - **边界**：当前两边没有自动同步；主仓 `scripts/deploy-kali.ps1` 会 `git reset --hard origin/<branch>`，未提交的对已跟踪文件的修改会在部署时被覆盖。内置快照来自 AGPL-3.0 的 Suncrow 主仓，保留原许可与署名；本仓自研内容 Apache-2.0。详见 README「与 Suncrow 的联动」与 `NOTICE`。
+
+## 10. 外部优秀 skill 仓库结构对照（2026-12-22 复核）
+
+对照对象均为当日查看的默认分支：
+
+| 项目 | 目录结构 | 类目 / 分组方式 | 对我们的意义 |
+|:---|:---|:---|:---|
+| [anthropics/skills](https://github.com/anthropics/skills)（官方，commit `c82f95b`） | `skills/<name>/SKILL.md` 扁平 19 个目录；skill 内按需带 `scripts/`、`references/`、`LICENSE.txt`、主题资源等；根目录另有 `spec/`、`template/`、`THIRD_PARTY_NOTICES.md`、`.claude-plugin/marketplace.json` | 类目只在 README 介绍（Creative、Development、Enterprise、Document 等），**不建类目目录** | 与我们的扁平 `skills/` + `docs/` + `templates/` + `NOTICE` 最接近；skill 目录内允许自由资源布局 |
+| [openai/skills](https://github.com/openai/skills)（README 已标注 deprecated，指向 `openai/plugins`，commit `49f948f`） | `skills/.curated/<name>/`、`skills/.system/<name>/` 等；现役 [openai/plugins](https://github.com/openai/plugins) 为 `plugins/<plugin>/skills/<skill>/SKILL.md` + `.codex-plugin/plugin.json`、`agents/openai.yaml` 等 | 隐藏目录是**信任 / 发布层级**（system / curated / experimental），不是安全域分类；插件仓库按 plugin 打包 | Suncrow 加载器只扫 `skills/` 一层，不能照搬 `.curated/` 或 `plugins/<plugin>/skills/` 嵌套；来源差异只能放文档 / 元数据 |
+| [obra/superpowers](https://github.com/obra/superpowers)（commit `522986d`） | `skills/<name>/SKILL.md` 扁平 15 个目录；内部按需带 `references/`、`scripts/`；根目录有 `.claude-plugin` / `.codex-plugin` / `.cursor-plugin` 等多个客户端的适配层与 hooks / tests | 扁平，不按主题建目录 | 证明扁平根在几十个 skill 规模下是主流；跨客户端分发靠外层插件适配，而不是改变 `skills/` 布局 |
+| [trailofbits/skills](https://github.com/trailofbits/skills)（commit `c8b8821`） | `plugins/<plugin>/skills/<skill>/SKILL.md` + `.claude-plugin/marketplace.json`；同仓有 `evals/`、CODEOWNERS、Makefile、pre-commit、AGENTS.md | 按 plugin 分组（marketplace 形态），不是纯 skill 库 | 嵌套来自插件市场打包，不能直接用于 Suncrow 的扁平发现；其 `evals/`、CODEOWNERS 等质量设施值得按需借鉴 |
+| [Agent Skills 规范](https://agentskills.io/specification) | 单个 skill = 目录：`SKILL.md`（必填）+ `scripts/`、`references/`、`assets/` 等可选内容；`name` 必须与父目录同名、小写 kebab-case、≤64；`description` ≤1024；可选 `license` / `compatibility` / `metadata` / `allowed-tools` | 规范不规定类目目录 | 我们的 `skills/<name>/SKILL.md`、`references/`、`scripts/` 与校验器规则与规范一致 |
+
+### 10.1 审查结论
+
+1. **当前主干结构是对的，不需要改成类目目录**：Anthropic 官方与 superpowers 都采用扁平 `skills/<name>/`；OpenAI、Trail of Bits 的多层目录是插件市场 / 信任分级打包，不是单个 skill 库的分类法，而且 Suncrow 的 `loadSkillsConfined` 只扫 `skills/` 一层，嵌套会直接加载不到。
+2. **规划类目不建空目录**：对照项目也只给真实存在的 skill 建目录；规划名放 §2.1 / §3.2 作为设计清单即可，落地时才创建 `skills/<name>/SKILL.md`，避免校验器报 `SKILL.md is missing` 与发现层噪声。
+3. **Suncrow 规模上限是名称索引，不是目录层数**：`agent/deferred.go` 的 `SkillIndexBlock` 上限 `1200` 字节（`skillIndexMax`）。当前 15 个名字只占 212 字节；§2.1 的 20 个规划名全部落地后 35 个名字约 640 字节，仍安全；增长到约 70–80 个长名字时才可能截断为 `(+N more, all listed in the Skill tool)`（仍可通过 Skill 工具取全量）。
+4. **值得后续补的不是目录，而是分发与质量层**：
+   - 分发：若以后需要一键安装到 Claude Code / Codex / Cursor，可像 superpowers / Trail of Bits 那样在仓库根加客户端插件 manifest 作为外层包装，`skills/` 保持扁平不变。
+   - 许可随行：Anthropic / OpenAI 在每个 skill 内放 `LICENSE.txt`，方便单个 skill 单独复制；我们为保持 Suncrow 快照与主仓 30/30 字节一致，把 AGPL 全文与 Suncrow NOTICE 放在 `licenses/` + `NOTICE`。单独复制某个内置快照目录时，需同时附带 `licenses/AGPL-3.0.txt` 与 `licenses/Suncrow-NOTICE.txt`；如果以后不再要求快照字节一致，可再考虑在快照内加许可文件。
+   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 21 个单测 + CI，evals 属可选增强。

@@ -181,7 +181,7 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 
 ## Skill 约定
 
-与 Suncrow 原生 skill 一致，不引入私有 schema：
+与 Suncrow 原生 skill 及 [Agent Skills 开放规范](https://agentskills.io/specification) 一致，不引入私有 schema：
 
 - **目录**：`skills/<name>/SKILL.md`；`name` = 目录名，小写 kebab-case（`a-z0-9-`），≤64 字符。
 - **frontmatter**：必填 `name`、`description`；可选字段只用客户端支持的（如 `allowed-tools`、`mcps`、`metadata`）。

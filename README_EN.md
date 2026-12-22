@@ -10,9 +10,9 @@ A security skill library for [Suncrow](https://github.com/LCUstiEcho/Suncrow) an
 
 [简体中文](README.md) · **English**
 
-[![skills](https://img.shields.io/badge/skills-38-2ea44f?style=flat-square)](#skill-catalog)
+[![skills](https://img.shields.io/badge/skills-40-2ea44f?style=flat-square)](#skill-catalog)
 [![categories](https://img.shields.io/badge/categories-17-1f6feb?style=flat-square)](#skill-catalog)
-[![original](https://img.shields.io/badge/original-27%20skills-14b8a6?style=flat-square)](#skill-catalog)
+[![original](https://img.shields.io/badge/original-29%20skills-14b8a6?style=flat-square)](#skill-catalog)
 [![Suncrow built-in](https://img.shields.io/badge/Suncrow%20built--in-11%20snapshots-8b5cf6?style=flat-square)](#suncrow-integration)
 [![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20AGPL--3.0%20snapshots-dc3545?style=flat-square)](NOTICE)
 [![Agent Skills](https://img.shields.io/badge/standard-agentskills.io-f97316?style=flat-square)](https://agentskills.io/specification)
@@ -27,10 +27,10 @@ This repository is a unified skill library for [Suncrow](https://github.com/LCUs
 
 | Total skills | Categories | Original skills | Suncrow built-in snapshots |
 |:---:|:---:|:---:|:---:|
-| **38** | **17** | **27** | **11** |
+| **40** | **17** | **29** | **11** |
 
 - **Suncrow built-in skill snapshots (11)**: the built-in skills currently used by Suncrow's `skills/` directory, copied verbatim into this repository's `skills/<name>/` (snapshot baseline: Suncrow commit `0a2b310`, 2026-12-22). Original filenames, bodies, bundled scripts, and references are preserved.
-- **Original skills in this repository (27)**: written for everyday OffSec and security-review workflows; Suncrow is an optional preferred data source. They cover triage and reporting; Web authorization, injection, and XSS review; LLM/Agent review; supply-chain due diligence; CI/CD pipeline review; cloud, network, identity, mobile, cryptography, hardware, and OT review; and recon intake. Only `suncrow-scan-ops` is Suncrow-only. See the [Skill Catalog](#skill-catalog) below for the complete list.
+- **Original skills in this repository (29)**: written for everyday OffSec and security-review workflows; Suncrow is an optional preferred data source. They cover triage and reporting; Web authorization, injection, XSS, edge-protocol, and SSRF review; LLM/Agent review; supply-chain due diligence; CI/CD pipeline review; cloud, network, identity, mobile, cryptography, hardware, and OT review; and recon intake. Only `suncrow-scan-ops` is Suncrow-only. See the [Skill Catalog](#skill-catalog) below for the complete list.
 
 Names describe capabilities: only a skill that cannot exist without Suncrow carries the `suncrow-` prefix (currently only `suncrow-scan-ops`). The other original skills are portable: when Suncrow is available they prefer its APIs and fields, otherwise they accept generic inputs (exported JSON / CSV / text). Built-in snapshots keep their upstream names and are not renamed to match this repository's naming convention.
 
@@ -38,11 +38,11 @@ The format follows Suncrow's native skill layout: `skills/<name>/SKILL.md`, with
 
 ## Highlights
 
-- **Two content tracks, consumed on demand**: 11 Suncrow built-in snapshots stay byte-identical; 27 original skills are portable and treat Suncrow only as a preferred data source.
+- **Two content tracks, consumed on demand**: 11 Suncrow built-in snapshots stay byte-identical; 29 original skills are portable and treat Suncrow only as a preferred data source.
 - **Flat, native, extensible**: `skills/<name>/SKILL.md` matches discovery in Suncrow and agentskills.io clients. There are no category directories or placeholder directories under `skills/`; categories are maintained as sections in the READMEs only.
 - **Evidence first, clear authorization boundaries**: every original skill includes `Evidence and Uncertainty`, verification checklists, and lazy-loaded `references/`. Conclusions distinguish confirmed findings (with evidence) from assumptions pending verification; testing is authorized and uses harmless canaries for proof.
 - **Traceable provenance and licensing**: third-party upstreams A / B / C are reference sources only; no text, scripts, or payloads are copied from them. Suncrow built-in snapshots are the only verbatim-copied content. See [`NOTICE`](NOTICE) for licensing and attribution, and [`docs/COVERAGE.md`](docs/COVERAGE.md) for coverage decisions.
-- **Integrated with Suncrow**: all 27 original skills have been merged into the Suncrow main repository's `skills/` directory (Suncrow commit `c7709e55`). See [Suncrow Integration](#suncrow-integration) for both the live-mount and committed-copy workflows.
+- **Integrated with Suncrow**: the previous 27 original skills have been merged into the Suncrow main repository's `skills/` directory (Suncrow commit `c7709e55`). The two added in this pass are validated here first, then merged through [Suncrow Integration](#suncrow-integration).
 
 ## Skill Catalog
 
@@ -82,7 +82,9 @@ The format follows Suncrow's native skill layout: `skills/<name>/SKILL.md`, with
 |:---|:---|:---|
 | [`playwright-cli`](skills/playwright-cli/SKILL.md) | Browser automation, page testing, and Playwright test debugging with playwright-cli (the browser-operation layer for Web testing, paired with `web-authz-review` methodology); includes 9 lazy-loaded references | Suncrow built-in |
 | [`web-authz-review`](skills/web-authz-review/SKILL.md) | General Web authorization review methodology: access control (horizontal / vertical / contextual / cross-tenant), session and token lifecycle, browser-side logic, uploads and rendering, and business-logic boundaries; proves boundary violations with two accounts and harmless canaries | This repo |
+| [`web-edge-review`](skills/web-edge-review/SKILL.md) | Web edge and HTTP protocol review: request smuggling / desynchronization, duplicate-parameter interpretation (HPP), cache poisoning / deception, path and forwarding-header normalization, and proxy trust boundaries; validated only in isolated or explicitly approved environments with owned canaries | This repo |
 | [`web-injection-review`](skills/web-injection-review/SKILL.md) | Server-side injection review: SQL / NoSQL, OS command and argument injection, template / expression injection, LDAP / XPath, XXE, insecure deserialization, Host / header injection, and second-order injection; harmless-canary proof and root-cause fixes only | This repo |
+| [`web-ssrf-review`](skills/web-ssrf-review/SKILL.md) | Server-side request forgery review for URL importers, previews, webhooks and asynchronous fetchers: scheme, host / IP, redirect, DNS binding, cloud metadata and egress controls; validated only with operator-owned canary listeners | This repo |
 | [`web-xss-review`](skills/web-xss-review/SKILL.md) | Browser-side content injection review: reflected / stored / DOM XSS rendering contexts, DOM source-to-sink paths, sanitizers, CSP, Trusted Types, and framework raw-HTML entry points | This repo |
 
 ### API Security
@@ -174,7 +176,7 @@ The format follows Suncrow's native skill layout: `skills/<name>/SKILL.md`, with
 
 ## Category Growth and Maintenance
 
-All 18 skill directories originally planned in `docs/STRUCTURE.md` §2.1 have landed. After reviewing upstream themes on 2026-12-22, we added three high-value skills (`web-injection-review`, `web-xss-review`, and `cicd-pipeline-review`, introducing the `devsecops` category): the library now has 17 categories and 38 skills (11 Suncrow built-in snapshots + 27 original skills), while `skills/` stays flat with no placeholder directories.
+All 18 skill directories originally planned in `docs/STRUCTURE.md` §2.1 have landed. After reviewing upstream themes on 2026-12-22, we added three high-value skills (`web-injection-review`, `web-xss-review`, and `cicd-pipeline-review`, introducing the `devsecops` category); a follow-up review added two more for Web edge protocols and SSRF (`web-edge-review`, `web-ssrf-review`). The library now has 17 categories and 40 skills (11 Suncrow built-in snapshots + 29 original skills), while `skills/` stays flat with no placeholder directories.
 
 Future categories or skills follow the [Adding a Skill](#adding-a-skill) workflow: first record scope and boundaries in [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §3.2 (a direction list, not directories), then create `skills/<name>/SKILL.md` when implementing them, and update the category sections in `README.md` and `README_EN.md`, the validator tests, and all counts. See §3 of the structure document for boundaries between skills; the same capability is kept as only one skill under `skills/` and is not duplicated here.
 Deliberate exclusions (payload-first topics, or pure defensive / compliance references with no Suncrow scenario) are also listed in §3.3 of the structure document.
@@ -197,19 +199,19 @@ New-Item -ItemType Junction -Path "$HOME\.codex\skills\pentest-report" `
 
 An agent reads each skill's `name` and `description` to decide whether to load it; the body and `references/` are read on demand after it matches. Write `description` to say what the skill does and when it applies, adding a short "not for ..." boundary when useful. Do not let two skills compete for the same task.
 
-Many `Suncrow built-in` snapshots depend on tools / MCP provided by Suncrow (such as `ghidra_*` tools, `mcp__rea__*`, ScopeSentry MCP, or the platform's third-party code approval gate). Before using them with a general-purpose agent, confirm the required tools are available and follow each skill's degradation and authorization guidance. Install only what you need rather than mounting all 38 unconditionally.
+Many `Suncrow built-in` snapshots depend on tools / MCP provided by Suncrow (such as `ghidra_*` tools, `mcp__rea__*`, ScopeSentry MCP, or the platform's third-party code approval gate). Before using them with a general-purpose agent, confirm the required tools are available and follow each skill's degradation and authorization guidance. Install only what you need rather than mounting all 40 unconditionally.
 
 ## Suncrow Integration
 
-This repository is a unified skill library for Suncrow and general-purpose agents. Suncrow's 11 current built-in skills have been copied verbatim into this repository's `skills/<name>/` (snapshot baseline: Suncrow commit `0a2b310`, 2026-12-22; the most recent change to `skills/` was `a7a4681`, 2026-12-05; all 30 files match the main repository by SHA-256 and Git blob hash, 30/30). **On 2026-12-22, all 27 original skills from this repository were merged into the Suncrow main repository's `skills/` directory (Suncrow commit `c7709e55`)**. Suncrow's 11 built-in skills were left untouched. There is still **no automatic synchronization**; use either workflow below to apply or feed changes back.
+This repository is a unified skill library for Suncrow and general-purpose agents. Suncrow's 11 current built-in skills have been copied verbatim into this repository's `skills/<name>/` (snapshot baseline: Suncrow commit `0a2b310`, 2026-12-22; the most recent change to `skills/` was `a7a4681`, 2026-12-05; all 30 files match the main repository by SHA-256 and Git blob hash, 30/30). **On 2026-12-22, the 27 original skills present at that time were merged into the Suncrow main repository's `skills/` directory (Suncrow commit `c7709e55`)**. Suncrow's 11 built-in skills were left untouched; the `web-edge-review` and `web-ssrf-review` skills and the routing updates to `web-authz-review` / `web-injection-review` added in this pass remain in this repository until validated and merged through Option B. There is still **no automatic synchronization**; use either workflow below to apply or feed changes back.
 
 **How Suncrow discovers skills (verified against the main repository code)**
 
 - The loader scans only one level below the skill root: subdirectories containing `SKILL.md` are loaded, and top-level `.md` files in the root also become candidates (`server/pathconfine.go`, `loadSkillsConfined`). Therefore this repository's `skills/` contains only skill directories, with no loose files such as `README.md`; entry points and internal conventions live in the root READMEs and `docs/STRUCTURE.md`.
 - Skill-root precedence: environment variable `SUNCROW_SKILL_DIR` > config file `skill_dir` > `<binary dir>/skills` (`config/config.go`, `SkillDir()`). `config.example.json` notes that relative paths resolve from the current working directory, so an absolute path is recommended.
 - Docker Compose mounts the main repository's `./skills` at `/app/skills` by default (`docker-compose.yml`), reading the host directory so skill changes do not require rebuilding the image. The `Dockerfile` bakes `skills/` into `/app/skills/` as the default content.
-- **Visibility is controlled per agent**: Suncrow loads only skills enabled for that agent (`db/config.go`, `AgentSkillNames`, reads `agent_skill_visibility`). `builtinSkillVisibility` in `db/db.go` seeds only `api-recon` for `pentest` / `worker` by default; all other skills (including this repository's 27 original skills) are **not visible by default** until enabled for an agent in the platform, after which they enter that agent's skill list and `Skill` tool.
-- **Description budget**: the system-prompt name index (`agent/deferred.go`, `SkillIndexBlock`, limit 1200 bytes) uses only 700 bytes for all 38 names, so all names fit. However, `norma/skill` (the `go.mod` `replace` target, tested with `BaaRai/Norma v0.4.14`) builds the `Skill` tool prompt with `maxSkillListingChars = 8000` and `maxSkillDescChars = 500`. **If one agent enables all 38 skills at once, only the first 17 alphabetically include descriptions; the other 21 degrade to names only (still callable).** Enable only the skills each agent needs. If one agent truly needs all descriptions visible, raise the budget upstream in norma or shorten the `description` values.
+- **Visibility is controlled per agent**: Suncrow loads only skills enabled for that agent (`db/config.go`, `AgentSkillNames`, reads `agent_skill_visibility`). `builtinSkillVisibility` in `db/db.go` seeds only `api-recon` for `pentest` / `worker` by default; all other skills (including original skills from this repository) are **not visible by default** until enabled for an agent in the platform, after which they enter that agent's skill list and `Skill` tool.
+- **Description budget**: the system-prompt name index (`agent/deferred.go`, `SkillIndexBlock`, limit 1200 bytes) uses 734 bytes for all 40 names, so all names fit. However, `norma/skill` (the `go.mod` `replace` target, tested with `BaaRai/Norma v0.4.14`) builds the `Skill` tool prompt with `maxSkillListingChars = 8000` and `maxSkillDescChars = 500`. **If one agent enables all 40 skills at once, only the first 17 alphabetically include descriptions; the other 23 degrade to names only (still callable).** Enable only the skills each agent needs. If one agent truly needs all descriptions visible, raise the budget upstream in norma or shorten the `description` values.
 
 **Option A: point Suncrow directly at this repository's `skills/` (recommended for development and testing; single source)**
 
@@ -255,7 +257,7 @@ See [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2 for the complete actual directo
 
 ```text
 Suncrow-OffSec-Skills/
-├─ skills/        # Flat skill discovery root (38 skills, one directory per skill, skill directories only)
+├─ skills/        # Flat skill discovery root (40 skills, one directory per skill, skill directories only)
 ├─ templates/     # New-skill template
 ├─ scripts/       # Repository validator
 ├─ tests/         # Validator tests
@@ -283,7 +285,7 @@ The repository follows Suncrow's native skills and the [Agent Skills open specif
 
 ## Adding a Skill
 
-1. Decide which category it belongs to (add one if none fits), and deduplicate against the 38 existing skills under `skills/` (including 11 Suncrow built-in snapshots). First check [`docs/COVERAGE.md`](docs/COVERAGE.md) to see whether an upstream topic is already covered by a dimension of an existing skill.
+1. Decide which category it belongs to (add one if none fits), and deduplicate against the 40 existing skills under `skills/` (including 11 Suncrow built-in snapshots). First check [`docs/COVERAGE.md`](docs/COVERAGE.md) to see whether an upstream topic is already covered by a dimension of an existing skill.
 2. Create `skills/<kebab-name>/` and copy [`templates/SKILL.md`](templates/SKILL.md) to `skills/<name>/SKILL.md`, then fill it in.
 3. Register the skill under the matching category in both the root `README.md` and [`README_EN.md`](README_EN.md).
 4. Run validation and tests:

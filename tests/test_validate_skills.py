@@ -277,7 +277,9 @@ class ValidateSkillsTests(unittest.TestCase):
                 "third-party-code-review",
                 "vuln-triage",
                 "web-authz-review",
+                "web-edge-review",
                 "web-injection-review",
+                "web-ssrf-review",
                 "web-xss-review",
             ],
         )

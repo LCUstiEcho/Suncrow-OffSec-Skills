@@ -1,0 +1,11 @@
+# The Suncrow built-in skills snapshot is byte-identical to the Suncrow main repo.
+# These four files are stored with CRLF in Suncrow's git blobs; disable line-ending
+# conversion so this repository's git blobs match the upstream blobs exactly.
+skills/api-recon/reference.md -text
+skills/api-recon/scripts/build_perm_tree.py -text
+skills/api-recon/scripts/extract_route_map.py -text
+skills/api-recon/scripts/preload.js -text
+
+# Verbatim license copies from Suncrow; keep their bytes untouched as well.
+licenses/AGPL-3.0.txt -text
+licenses/Suncrow-NOTICE.txt -text

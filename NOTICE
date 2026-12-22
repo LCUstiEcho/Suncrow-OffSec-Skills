@@ -1,16 +1,57 @@
 Suncrow-OffSec-Skills
 Copyright 2026 LCUstiEcho
 
-Licensed under the Apache License, Version 2.0 (see LICENSE).
+Original content of this repository (the four self-authored skills under skills/, templates/, scripts/,
+tests/, docs/ and README/AGENTS) is licensed under the Apache License, Version 2.0 (see LICENSE).
 
----
+The Suncrow built-in skills snapshot under skills/ is NOT relicensed under Apache-2.0; see section 1.
+
+===
+
+1. Suncrow built-in skills snapshot (copied verbatim)
+=====================================================
+
+Source:    https://github.com/LCUstiEcho/Suncrow
+Snapshot:  main @ 0a2b310547d74032af0a6760f0947dc5bd5a426d (2026-12-22)
+           skills/ last changed in a7a468146fbfd9e600a0378a695c5f544744fc3d (2026-12-05)
+Copied:    2026-12-22, byte-for-byte (30 files in 11 directories), no edits
+Placement: skills/<name>/ (flat, original names kept)
+
+  api-recon, api-security, bbot-recon, codeaudit, edr-bypass-re, ghidra, patch-diff, playwright-cli,
+  rea, scopesentry, third-party-code-review
+
+The Suncrow repository is distributed under the GNU Affero General Public License v3.0 (AGPL-3.0);
+see its LICENSE and NOTICE files. The files copied here retain the license and notices they had in
+that repository. They are included as a user-directed snapshot of the Suncrow project's own skill
+directory and are not offered under Apache-2.0 by this repository.
+
+Accompanying license copies (verbatim from Suncrow, commit 0a2b310):
+
+  licenses/AGPL-3.0.txt        <- Suncrow LICENSE
+  licenses/Suncrow-NOTICE.txt  <- Suncrow NOTICE
+
+Third-party attribution found in the copied files (kept unchanged):
+
+- skills/api-security, skills/edr-bypass-re, skills/patch-diff:
+  "adapted from the ... playbook of zhaoxuya520/reverse-skill (MIT License)".
+- skills/codeaudit:
+  "Methodology adapted from VulnHunter (Capital One, Apache-2.0, maintained fork by Neal Bridges)
+  and bug-bounty-hunting-prompts (MIT)".
+- skills/api-recon/scripts/ ships package.json and package-lock.json (dependency manifest only, no
+  node_modules). The listed npm packages remain under their own licenses.
+
+No other copied file carries an explicit third-party attribution header as observed on 2026-12-22.
+Other upstream tools named in the skill text (for example bbot, AGPL-3.0) are external tools that the
+skills invoke; they are not vendored in this repository.
+
+===
 
 Suncrow-OffSec-Skills — third-party reference notice
 ===================================================
 
-This repository contains original skills written for Suncrow and for general skills-compatible agents.
-The upstream repositories below were evaluated as reference sources. No third-party text, payload or
-script is copied into this repository unless a file header explicitly says "Derived from ..." together
+The upstream repositories below were evaluated as reference sources only. No text, payload or script
+from them is copied into this repository. The original skills here are written in our own words;
+where an original skill file reuses upstream wording it carries a "Derived from ..." header together
 with the upstream commit and license.
 
 Reference sources (consulted 2026-12-22):

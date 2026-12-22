@@ -2,66 +2,144 @@
 
 OffSec skills for Suncrow and every skills-compatible agent.
 
-面向 [Suncrow](https://github.com/LCUstiEcho/Suncrow) 与通用 agent（Codex CLI、Claude Code、Cursor 等）的安全技能库。
-命名以能力为准：只有离开 Suncrow 就不成立的 skill 才带 `suncrow-` 前缀（目前只有 `suncrow-scan-ops`）；
-其余 skill 通用，检测到 Suncrow 时优先使用它的接口与字段，否则使用通用输入（导出的 JSON / CSV / 文本）。
-格式向 Suncrow 原生 skill 看齐：`skills/<name>/SKILL.md`，frontmatter 只写 `name` + `description`。
+面向 [Suncrow](https://github.com/LCUstiEcho/Suncrow) 与通用 agent（Codex CLI、Claude Code、Cursor 等）的安全技能库。仓库里有两类内容：
+
+- **Suncrow 内置 skill 快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制到本仓 `skills/<name>/`（快照基线 Suncrow commit `0a2b310`，2026-12-22），保留原文件名、正文与随附脚本 / 参考资料。
+- **本仓自研 skill（4 个）**：面向日常 OffSec 工作流编写，Suncrow 只是可选的优先数据源：`vuln-triage`、`pentest-report`、`llm-app-security-review`、`suncrow-scan-ops`。
+
+命名以能力为准：只有离开 Suncrow 就不成立的 skill 才带 `suncrow-` 前缀（目前只有 `suncrow-scan-ops`）；其余自研 skill 通用，检测到 Suncrow 时优先使用它的接口与字段，否则使用通用输入（导出的 JSON / CSV / 文本）。内置快照保留主仓原名，不因本仓命名规则重命名。
+格式向 Suncrow 原生 skill 看齐：`skills/<name>/SKILL.md`，frontmatter 只有 `name` + `description`（客户端支持的可选字段如 `allowed-tools`、`mcps` 原样保留）。
 
 ## Skill 目录
 
 `skills/` 保持扁平（一个目录 = 一个 skill，`skills/<name>/SKILL.md`），与 Suncrow 原生 skill 及主流客户端的发现方式一致；类别在这里分节维护。
+**来源**列：`Suncrow 内置` = 主仓快照（原样复制，基线 `0a2b310`）；`本仓` = 本仓自研。
 
-### 运维 Ops（Suncrow 专属）
+### 运维 Ops
 
-| Skill | 说明 |
-|:---|:---|
-| [`suncrow-scan-ops`](skills/suncrow-scan-ops/SKILL.md) | Suncrow 控制面与本地扫描节点的部署、验证、排障、回滚（operator 的 Kali 主机） |
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`suncrow-scan-ops`](skills/suncrow-scan-ops/SKILL.md) | Suncrow 控制面与本地扫描节点的部署、验证、排障、回滚（operator 的 Kali 主机）；Suncrow 专属 | 本仓 |
+| [`scopesentry`](skills/scopesentry/SKILL.md) | 通过 ScopeSentry MCP 管理扫描平台：项目、任务、模板、资产、节点与扫描结果 | Suncrow 内置 |
+
+### 侦察 Recon
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`api-recon`](skills/api-recon/SKILL.md) | 授权范围内从前端与静态资源收集 API 端点、路由、参数与 UI 触发点；只做 API / 参数面侦察，不做漏洞利用；附脚本模板与词表 | Suncrow 内置 |
+| [`bbot-recon`](skills/bbot-recon/SKILL.md) | 按项目策略门禁运行 bbot（被动 / 主动模块）：子域枚举、接管面、归档 URL、参数挖掘、IP/ASN 富化 | Suncrow 内置 |
 
 ### 漏洞研判 Vuln
 
-| Skill | 说明 |
-|:---|:---|
-| [`vuln-triage`](skills/vuln-triage/SKILL.md) | 证据优先的 finding 研判：去重、证据强度、定级与处置；Suncrow 只读 MCP/REST 优先，通用 findings JSON/CSV 亦可 |
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`vuln-triage`](skills/vuln-triage/SKILL.md) | 证据优先的 finding 研判：去重、证据强度、定级与处置；Suncrow 只读 MCP/REST 优先，通用 findings JSON/CSV 亦可 | 本仓 |
 
 ### 报告 Report
 
-| Skill | 说明 |
-|:---|:---|
-| [`pentest-report`](skills/pentest-report/SKILL.md) | 由 finding 证据生成可交付的 Markdown 报告：Suncrow 原生 `/api/report` 与导出优先，通用 findings 亦可 |
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`pentest-report`](skills/pentest-report/SKILL.md) | 由 finding 证据生成可交付的 Markdown 报告：Suncrow 原生 `/api/report` 与导出优先，通用 findings 亦可 | 本仓 |
+
+### Web 安全
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`playwright-cli`](skills/playwright-cli/SKILL.md) | 用 playwright-cli 做浏览器自动化、页面测试与 Playwright 测试调试（Web 测试的浏览器操作层，不是独立的 Web 漏洞方法论）；附 9 篇按需加载的 references | Suncrow 内置 |
+
+### API 安全
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`api-security`](skills/api-security/SKILL.md) | 授权 API 攻防测试（REST / GraphQL / WebSocket / SOAP）：认证授权缺陷（BOLA / IDOR / BFLA）、JWT / OAuth、GraphQL 滥用、输入校验、业务逻辑、限流信任混淆、数据过度暴露；是 `api-recon` 的测试对手盘 | Suncrow 内置 |
+
+### 代码审计 Code Audit
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`codeaudit`](skills/codeaudit/SKILL.md) | 对操作者提供或拉取的源码做白盒审计：从每个用户可控输入正向追踪到危险 sink，对抗性验证，PoC 与实测影响 | Suncrow 内置 |
+
+### 供应链安全 Supply Chain
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`third-party-code-review`](skills/third-party-code-review/SKILL.md) | 使用任何第三方代码（公开 exploit / PoC、GitHub 原始文件、gist、克隆仓库、pip/npm/go 包、管道脚本）前必须执行的审批门禁、预审要点与 SHA-256 黑名单 | Suncrow 内置 |
+
+### 二进制与逆向 Binary
+
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`ghidra`](skills/ghidra/SKILL.md) | 通过自托管 Ghidra sidecar 做静态逆向：反编译函数、排序攻击面、提取字符串与导入 | Suncrow 内置 |
+| [`rea`](skills/rea/SKILL.md) | 通过宿主 rea MCP 做二进制与包静态分析（ELF / PE / Mach-O / APK / IPA / HAP / WASM / JAR / JS bundle）：内嵌密钥、端点、原生库、字符串与去混淆 | Suncrow 内置 |
+| [`patch-diff`](skills/patch-diff/SKILL.md) | 从厂商补丁恢复漏洞：对齐并 diff 补丁前后的构建，由新增校验推断漏洞类别，并在未补丁版本上用 PoC 验证 | Suncrow 内置 |
+| [`edr-bypass-re`](skills/edr-bypass-re/SKILL.md) | 授权对抗模拟中的 EDR / AV 遥测分析：监控面（用户态 hook、内核回调、ETW、AMSI）、内存 hook 测绘，以及在隔离实验中评估对策组合（MITRE ATT&CK T1562） | Suncrow 内置 |
 
 ### LLM / Agent 安全
 
-| Skill | 说明 |
-|:---|:---|
-| [`llm-app-security-review`](skills/llm-app-security-review/SKILL.md) | 授权评审 LLM 应用 / Agent：提示注入、RAG 与记忆、工具/MCP 权限、数据泄露、供应链、成本滥用、人工审批 |
+| Skill | 说明 | 来源 |
+|:---|:---|:---|
+| [`llm-app-security-review`](skills/llm-app-security-review/SKILL.md) | 授权评审 LLM 应用 / Agent：提示注入、RAG 与记忆、工具/MCP 权限、数据泄露、供应链、成本滥用、人工审批 | 本仓 |
 
 ### 规划中类目（尚未落地 skill）
 
+`recon`、`web`、`api`、`code-audit`、`supply-chain`、`binary` 6 个类目已由 Suncrow 内置快照落地；其中 `web` 目前只有浏览器自动化（`playwright-cli`），仍缺通用 Web 授权评审方法论。下面 6 个类目还没有任何内置或自研 skill：
+
 | 类目 | 覆盖范围 | 候选 skill（示例，落地前查重并确认命名） | 优先级 |
 |:---|:---|:---|:---:|
-| `recon` 侦察 | 授权范围内的资产发现与攻击面梳理 | `recon-attack-surface` | P1 |
-| `web` Web 安全 | Web 授权评审：访问控制、会话、输入、上传、浏览器端逻辑 | `web-authz-review` | P1 |
-| `api` API 安全 | REST / GraphQL / WebSocket / gRPC 的授权、认证与输入评审 | `api-authz-review` | P1 |
 | `cloud` 云与云原生 | 云 IAM、存储暴露、托管服务、容器 / K8s、IaC | `cloud-iam-review`、`cloud-container-review` | P1 |
-| `code-audit` 代码审计 | 白盒数据流、危险 sink、变更评审 | `code-audit-dataflow-review` | P1 |
-| `supply-chain` 供应链 | 依赖、包名、插件、模型与数据集来源 | `supply-chain-intake-review` | P1 |
 | `network` 网络与内网 | 网络服务、协议、VPN、无线、内网分段的授权评审方法论 | `network-service-review` | P2 |
 | `identity` 身份与目录服务 | Active Directory / Entra ID / SSO / MFA / 权限模型 | `identity-ad-review` | P2 |
 | `mobile` 移动与客户端 | Android / iOS / 桌面客户端 / 浏览器扩展 | `mobile-android-review` | P2 |
-| `binary` 二进制与逆向 | 补丁分析、崩溃分诊、漏洞研究（与主仓 `ghidra` / `rea` / `patch-diff` 查重） | `binary-patch-analysis` | P2 |
 | `crypto` 密码学与密钥 | JWT / TLS / 证书 / 密钥管理评审 | `crypto-jwt-review` | P2 |
 | `hardware` 硬件 / IoT / OT | 固件、嵌入式设备、OT 网络评审（需实验室或明确授权） | `hardware-firmware-review` | P2 |
 
-候选名只是方向示例；`skills/` 保持扁平、不建占位目录。各类目的设计、与主仓内置 11 个 hunting skills 的查重结论见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md)；重复的方向只在主仓维护，不在本仓重复造。
-不设类目的方向（C2 / 免杀 / 持久化 / 钓鱼基础设施等武器化 payload，以及没有 Suncrow 场景的纯防御 / 合规百科）同样见结构文档 §3.3。
+候选名只是方向示例；`skills/` 保持扁平、不建占位目录。各类目的完整设计、与内置快照的分工及仍值得补的自研方向见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md)；同一能力只在 `skills/` 里保留一个 skill，不在本仓重复造。
+不设类目的方向（以武器化 payload 为主、或无 Suncrow 场景的纯防御 / 合规百科）同样见结构文档 §3.3。
+
+### 与 Suncrow 的联动
+
+本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致）。目前 Suncrow 默认仍读取主仓自己的 `skills/`，两边**没有自动同步**；按下述方式把本仓的 skill 应用到 Suncrow。
+
+**Suncrow 如何发现 skill（已对照主仓代码）**
+
+- 加载器只扫描 skill 根目录下一层：含 `SKILL.md` 的子目录会被加载，根目录的顶层 `.md` 文件也会进入候选（`server/pathconfine.go` `loadSkillsConfined`）。所以本仓 `skills/` 下只放 skill 目录，不放 `README.md` 等散文件；入口与内部约定写在根 `README.md` 与 `docs/STRUCTURE.md`。
+- skill 根目录优先级：环境变量 `SUNCROW_SKILL_DIR` > 配置文件 `skill_dir` > `<binary dir>/skills`（`config/config.go` `SkillDir()`）。`config.example.json` 注明相对路径按当前工作目录解析，建议写绝对路径。
+- Docker Compose 默认把主仓 `./skills` 挂到容器 `/app/skills`（`docker-compose.yml`），读取宿主目录、改 skill 不需要重建镜像；`Dockerfile` 把主仓 `skills/` 打进镜像的 `/app/skills/` 作为默认内容。
+
+**方式 A：让 Suncrow 直接指向本仓 `skills/`（联调时推荐，单一来源）**
+
+```powershell
+# 原生运行：只对当前进程生效；等价于在 Suncrow 配置文件里写 "skill_dir": "<本仓 skills 的绝对路径>"
+$env:SUNCROW_SKILL_DIR = "D:\LC-CodeStudio\Suncrow-OffSec-Skills\skills"
+```
+
+Docker Compose：把主仓 `docker-compose.yml` 里 `- ./skills:/app/skills` 的挂载源换成本仓 `skills/` 的路径（相对 compose 文件目录，例如 `- ../Suncrow-OffSec-Skills/skills:/app/skills`，或用 override 文件覆盖该 volume），执行 `docker compose up -d` 重建容器生效，不需要重建镜像。
+
+**方式 B：把本仓 `skills/` 同步回 Suncrow 主仓（发布 / Kali 部署固化）**
+
+```powershell
+# 在本仓根目录执行；目标路径按本机 Suncrow 主仓位置调整
+Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
+```
+
+- 同步后在 Suncrow 主仓提交并推送。主仓 `scripts/deploy-kali.ps1` 在 Kali 主机上执行 `git fetch origin <branch>` + `git reset --hard origin/<branch>`，未提交的对已跟踪 skill 文件的修改会在下次部署时被覆盖；不想改主仓，就让 `SUNCROW_SKILL_DIR` 或 Docker 挂载指向主仓 checkout 之外的目录（方式 A）。
+- `Copy-Item` 只覆盖 / 合并同名文件，不删除主仓里多余的旧文件；删除或改名 skill 时两边都要处理。
+
+**同步约定**
+
+- **Suncrow → 本仓（内置快照回流）**：主仓内置 skill 有改动时，把改动同步到 `skills/<name>/`，并更新 [`docs/UPSTREAM.md`](docs/UPSTREAM.md) 的快照基线 commit 与日期；署名或许可变化同步更新 [`NOTICE`](NOTICE)。
+- **本仓 → Suncrow（新增 / 修订落地）**：本仓新增或修订的 skill 先在 Suncrow 联调，稳定后按方式 B 合入主仓 `skills/` 并提交。
+
+**许可边界**：Suncrow 主仓整体以 AGPL-3.0 发布，内置快照保留其上游许可与第三方署名（AGPL-3.0 全文与 Suncrow NOTICE 副本见 [`licenses/AGPL-3.0.txt`](licenses/AGPL-3.0.txt)、[`licenses/Suncrow-NOTICE.txt`](licenses/Suncrow-NOTICE.txt)）；本仓自研内容为 Apache-2.0。详见 [`NOTICE`](NOTICE)。
 
 ### 上游吸收的 skill 怎么放
 
-上游只作参考源。吸收进来的内容按本仓规范重写为自有 skill，直接放进 `skills/<name>/`（不建 `vendor/`、`third_party/`、`upstream/`，不挂 submodule）：
+第三方上游（见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md)）只作参考源，不 vendor、不挂 submodule、不整库搬运。吸收进来的内容按本仓规范重写为自有 skill，直接放进 `skills/<name>/`（不建 `vendor/`、`third_party/`、`upstream/`）：
 
 - 名字用能力名（`<域>-<能力>`，kebab-case），不带来源前缀；只有 Suncrow 专属才带 `suncrow-`；类别在 README 对应小节登记，目录仍扁平。
 - 来源与许可写在正文「维护信息」并登记到 `docs/UPSTREAM.md`：复用 / 改写写 `Derived from <repo> (<license>, commit <sha>)`，只参考思路写 `Inspired by <repo> (reference only, no text copied)`。
 - 许可决定做法：A（MIT）可复用但保留版权与许可；B（Apache-2.0）可复用但保留 NOTICE 与变更说明、不复制其带缺陷脚本；C 无 LICENSE 文件，**不复制任何正文**，只允许把方法论用自己的话重写。
+- **Suncrow 内置快照是唯一原样复制的来源**：它们是 Suncrow 主仓自己的 `skills/`，不按第三方上游规则重写；其来源、许可与基线登记在 `docs/UPSTREAM.md` 与 `NOTICE`。
 - 已发生的吸收与落点见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md) 与方案文档 §0.4。
 
 ## 仓库结构
@@ -70,16 +148,17 @@ OffSec skills for Suncrow and every skills-compatible agent.
 
 ```text
 Suncrow-OffSec-Skills/
-├─ skills/        # 扁平的 skill 发现根（一个目录 = 一个 skill）
+├─ skills/        # 扁平的 skill 发现根（15 个 skill，一个目录 = 一个 skill，只放 skill 目录）
 ├─ templates/     # 新 skill 模板
 ├─ scripts/       # 仓库校验器
 ├─ tests/         # 校验器测试
 ├─ docs/          # 结构、上游登记、评估方案
+├─ licenses/      # 内置快照随附的 Suncrow AGPL-3.0 全文与 NOTICE 副本
 ├─ .github/       # CI（validator + tests）
-└─ README.md  AGENTS.md  LICENSE  NOTICE  .gitignore
+└─ README.md  AGENTS.md  LICENSE  NOTICE  .gitignore  .gitattributes
 ```
 
-每个 skill 内部只放需要的资源目录，不建空目录：`references/`、`scripts/`（仅验证过的脚本）、`assets/`。
+每个 skill 内部只放需要的资源目录，不建空目录：`references/`、`scripts/`（仅验证过的脚本）、`assets/` 等。内部约定统一见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §4.2。
 
 ## 安装与使用
 
@@ -96,8 +175,9 @@ New-Item -ItemType Junction -Path "$HOME\.codex\skills\pentest-report" `
     -Target "D:\LC-CodeStudio\Suncrow-OffSec-Skills\skills\pentest-report"
 ```
 
-agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载；正文与 `references/` 在命中后按需读取。
-所以 `description` 要写清「做什么 + 什么时候用」，必要时加一句「不适用于什么」；不要让两个 skill 抢同一类任务。
+agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载；正文与 `references/` 在命中后按需读取。所以 `description` 要写清「做什么 + 什么时候用」，必要时加一句「不适用于什么」；不要让两个 skill 抢同一类任务。
+
+`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 安装前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 15 个。
 
 ## Skill 约定
 
@@ -111,11 +191,11 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 - **证据纪律**：结论必须能回溯到命令输出、字段或 `file:line`；区分「假设（待验证）」与「已确认（证据: …）」；无法核实写 `UNVERIFIED` / `UNABLE TO CITE`；不编造 ID、CVE、计数或工具输出。
 - **事实基线**：Suncrow 相关命令 / 字段 / 接口对照主仓当前代码（在正文「维护信息」记录 commit 与日期）；只有真正实跑验证后才写「已实跑验证」。
 - **安全**：不写未验证的安装命令；需要 `pip install` 时固定版本并优先用环境已装工具；不提交任何密钥、令牌、真实客户数据或扫描结果。
-- **上游**：只作参考，不整库搬运、不 vendor 脚本、不挂 submodule；确需引用原文时按上游许可在文件头注明来源、commit 与许可，并在 [`NOTICE`](NOTICE) 汇总。
+- **上游**：第三方上游只作参考，不整库搬运、不 vendor 脚本、不挂 submodule；确需引用原文时按上游许可在文件头注明来源、commit 与许可，并在 [`NOTICE`](NOTICE) 汇总。Suncrow 内置快照原样保留，不做为满足本仓格式而改写；其来源与许可登记在 [`docs/UPSTREAM.md`](docs/UPSTREAM.md) 与 [`NOTICE`](NOTICE)。
 
 ## 新增一个 Skill
 
-1. 确定它属于哪个类别（没有合适类别先加类别），并对照主仓内置 hunting skills 查重。
+1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 15 个 skill（含 11 个 Suncrow 内置快照）查重。
 2. 在 `skills/` 下新建 `skills/<kebab-name>/`，复制 [`templates/SKILL.md`](templates/SKILL.md) 为 `skills/<name>/SKILL.md` 并填写。
 3. 在根 `README.md` 的「Skill 目录」对应类别下登记该 skill。
 4. 运行校验与测试：
@@ -126,14 +206,15 @@ python -m unittest discover -s tests -p "test_*.py"
 ```
 
 5. 在目标环境实际走通一次后，在正文「维护信息」记录验证日期与结果。
+6. 要应用到 Suncrow 时，按「与 Suncrow 的联动」的方式 A 联调、方式 B 固化。
 
 ## 文档
 
 - [`docs/STRUCTURE.md`](docs/STRUCTURE.md)：完整目录结构、类目设计（含规划中类目）、命名与内部约定、新增 skill 落点。
 - [`docs/upstream-evaluation-and-absorption-plan.md`](docs/upstream-evaluation-and-absorption-plan.md)：三个上游安全 skill 仓库的评估结论、双轨定位与吸收方案（含落地状态）。
-- [`docs/UPSTREAM.md`](docs/UPSTREAM.md)：上游快照、许可与复核记录。
-- [`NOTICE`](NOTICE)：第三方参考来源与许可声明。
+- [`docs/UPSTREAM.md`](docs/UPSTREAM.md)：上游与内置快照登记、许可与复核记录。
+- [`NOTICE`](NOTICE)：许可范围、内置快照来源与第三方署名声明。
 
 ## License
 
-Apache-2.0，见 [`LICENSE`](LICENSE)。
+本仓自研内容采用 Apache-2.0，见 [`LICENSE`](LICENSE)。`skills/` 下来源为 `Suncrow 内置` 的 11 个 skill 复制自 Suncrow 主仓（该仓整体以 AGPL-3.0 发布）；这些快照及其中改写自第三方（MIT / Apache-2.0 等）的部分保留原许可与署名，详见 [`NOTICE`](NOTICE)，不要再按 Apache-2.0 单独分发它们。随附的 AGPL-3.0 全文与 Suncrow NOTICE 副本在 [`licenses/AGPL-3.0.txt`](licenses/AGPL-3.0.txt)、[`licenses/Suncrow-NOTICE.txt`](licenses/Suncrow-NOTICE.txt)。

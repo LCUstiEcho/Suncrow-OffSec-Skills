@@ -5,13 +5,13 @@ Checks each ``skills/<name>/SKILL.md`` against the native-style conventions docu
 
 - YAML frontmatter with ``name`` (equal to the directory name, lowercase kebab-case, <= 64 chars) and a
   non-empty ``description`` (<= 1024 chars). Other client-supported frontmatter fields are allowed as-is.
-- relative markdown links and ``references/...`` mentions in every Markdown file under a skill resolve to
-  real files.
+- relative markdown links (outside code blocks and inline code spans) and ``references/...`` mentions in
+  every Markdown file under a skill resolve to real files.
 - files in ``references/`` are mentioned by at least one skill Markdown file (warning only).
 - no obvious secret patterns in text files under a skill.
 - descriptions of different skills are not near-duplicates (routing hygiene).
 - README.md links every skill and does not link a non-existent one.
-- relative links in README.md, AGENTS.md, skills/README.md and docs/*.md resolve.
+- relative links in README.md, AGENTS.md and docs/*.md resolve.
 
 Usage:
     python scripts/validate_skills.py [--root PATH]
@@ -82,6 +82,29 @@ def _collapse(text: str) -> str:
     return " ".join(text.split())
 
 
+def _strip_markdown_code(text: str) -> str:
+    """Drop fenced code blocks and inline code spans so example output is not read as links."""
+    kept: list[str] = []
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if fence_char:
+            if stripped.startswith(fence_char * fence_len) and set(stripped.rstrip()) == {fence_char}:
+                fence_char = ""
+                fence_len = 0
+            kept.append("")
+            continue
+        match = re.match(r"(`{3,}|~{3,})", stripped)
+        if match:
+            fence_char = match.group(1)[0]
+            fence_len = len(match.group(1))
+            kept.append("")
+            continue
+        kept.append(line)
+    return re.sub(r"(`+)(.+?)(?<!`)\1(?!`)", "", "\n".join(kept), flags=re.DOTALL)
+
+
 def _validate_frontmatter(result: Result, where: str, front: object, dirname: str) -> str | None:
     """Validate the two required fields; return the description when it is usable."""
     if not isinstance(front, dict):
@@ -109,7 +132,7 @@ def _validate_frontmatter(result: Result, where: str, front: object, dirname: st
 
 
 def _validate_links(result: Result, where: str, skill_dir: Path, md_path: Path, text: str) -> None:
-    for match in MD_LINK_RE.finditer(text):
+    for match in MD_LINK_RE.finditer(_strip_markdown_code(text)):
         raw = match.group(1).strip()
         if not raw or raw.startswith(("#", "http://", "https://", "mailto:", "tel:")):
             continue
@@ -171,7 +194,7 @@ def _readme_index_check(result: Result, root: Path, skill_names: list[str]) -> N
 
 
 def _validate_doc_links(result: Result, root: Path) -> None:
-    candidates = [root / "README.md", root / "AGENTS.md", root / "skills" / "README.md"]
+    candidates = [root / "README.md", root / "AGENTS.md"]
     docs_dir = root / "docs"
     if docs_dir.is_dir():
         candidates.extend(sorted(docs_dir.glob("*.md")))
@@ -179,7 +202,7 @@ def _validate_doc_links(result: Result, root: Path) -> None:
         if not doc.is_file():
             continue
         rel_doc = doc.relative_to(root).as_posix()
-        for match in MD_LINK_RE.finditer(doc.read_text(encoding="utf-8")):
+        for match in MD_LINK_RE.finditer(_strip_markdown_code(doc.read_text(encoding="utf-8"))):
             raw = match.group(1).strip()
             if not raw or raw.startswith(("#", "http://", "https://", "mailto:", "tel:")):
                 continue

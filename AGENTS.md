@@ -5,12 +5,19 @@ Instructions for AI agents maintaining `Suncrow-OffSec-Skills`.
 ## What this repository is
 
 OffSec skills for [Suncrow](https://github.com/LCUstiEcho/Suncrow) and for general skills-compatible agents.
-Named by capability: only skills that cannot exist without Suncrow carry the `suncrow-` prefix
-(currently `suncrow-scan-ops`); the rest are portable and use Suncrow, when present, as their preferred
-data source.
+The unified `skills/` root holds two kinds of content:
+
+- 11 verbatim snapshots of Suncrow's built-in skills (`api-recon`, `api-security`, `bbot-recon`, `codeaudit`,
+  `edr-bypass-re`, `ghidra`, `patch-diff`, `playwright-cli`, `rea`, `scopesentry`, `third-party-code-review`),
+  copied from the Suncrow main repo `skills/` at commit `0a2b310` (2026-12-22). Keep them byte-identical; do not
+  edit them here.
+- 4 self-authored skills. Named by capability: only skills that cannot exist without Suncrow carry the
+  `suncrow-` prefix (currently `suncrow-scan-ops`); the rest are portable and use Suncrow, when present, as their
+  preferred data source.
 
 Layout follows Suncrow's native skills and the agentskills convention: `skills/<name>/SKILL.md`
-(+ optional `references/`, `scripts/`, `assets/`). The directory is flat; categories live in README.
+(+ optional `references/`, `scripts/`, `assets/`; snapshots keep their original layout). The directory is flat
+and contains only skill directories; categories live in README.
 
 ## Before changing anything
 
@@ -31,10 +38,14 @@ Layout follows Suncrow's native skills and the agentskills convention: `skills/<
    `已确认（证据: …）`, `UNVERIFIED`, `UNABLE TO CITE`. Never fabricate ids, CVEs, counts or output.
 6. Verify Suncrow facts against the pinned commit; record commit + date + whether it was actually run
    in 「维护信息」. Never claim "已实跑验证" without running it.
-7. Never copy upstream text, payloads or scripts. Upstreams are reference-only; see `docs/UPSTREAM.md` and `NOTICE`.
+7. Third-party upstreams (A/B/C in `docs/UPSTREAM.md`) are reference-only: never copy their text, payloads or
+   scripts. The only verbatim-copied content is the Suncrow built-in snapshot: sync it as whole directories from
+   the Suncrow main repo, update `docs/UPSTREAM.md` §1 (commit + date), `NOTICE` and the verbatim copies in
+   `licenses/`, and never edit a snapshot file only in this repo.
 8. Never commit secrets, tokens, real customer assets or scan results. Use placeholders.
 9. Do not write unverified install commands; prefer tools already in the environment and pin versions.
-10. Register every new skill in the matching category section of `README.md`.
+10. Register every new skill in the matching category section of `README.md` with its source (`本仓`), and apply
+    it to Suncrow per `README.md`「与 Suncrow 的联动」.
 
 ## Commands
 

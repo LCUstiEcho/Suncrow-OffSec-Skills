@@ -119,6 +119,20 @@ class ValidateSkillsTests(unittest.TestCase):
         result = vs.validate_repo(self.root)
         self.assertTrue(any("broken relative link" in e for e in result.errors))
 
+    def test_markdown_link_inside_code_block_is_ignored(self) -> None:
+        body = VALID_BODY + "\n```text\n[Snapshot](.playwright-cli/page-example.yml)\n```\n"
+        make_skill(self.root, body=body)
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertEqual(result.errors, [])
+
+    def test_markdown_link_inside_inline_code_is_ignored(self) -> None:
+        body = VALID_BODY + "\nExample output: `[Snapshot](missing.yml)`.\n"
+        make_skill(self.root, body=body)
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertEqual(result.errors, [])
+
     def test_broken_reference_mention(self) -> None:
         make_skill(self.root, body=VALID_BODY + "\nLoad `references/missing.md` when needed.\n")
         self.write_readme(["example-skill"])
@@ -189,7 +203,23 @@ class ValidateSkillsTests(unittest.TestCase):
         self.assertEqual(result.warnings, [])
         self.assertEqual(
             result.skills,
-            ["llm-app-security-review", "pentest-report", "suncrow-scan-ops", "vuln-triage"],
+            [
+                "api-recon",
+                "api-security",
+                "bbot-recon",
+                "codeaudit",
+                "edr-bypass-re",
+                "ghidra",
+                "llm-app-security-review",
+                "patch-diff",
+                "pentest-report",
+                "playwright-cli",
+                "rea",
+                "scopesentry",
+                "suncrow-scan-ops",
+                "third-party-code-review",
+                "vuln-triage",
+            ],
         )
 
 

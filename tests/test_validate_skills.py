@@ -217,8 +217,10 @@ class ValidateSkillsTests(unittest.TestCase):
                 "rea",
                 "scopesentry",
                 "suncrow-scan-ops",
+                "supply-chain-intake-review",
                 "third-party-code-review",
                 "vuln-triage",
+                "web-authz-review",
             ],
         )
 

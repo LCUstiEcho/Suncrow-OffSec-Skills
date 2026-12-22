@@ -1,7 +1,7 @@
 Suncrow-OffSec-Skills
 Copyright 2026 LCUstiEcho
 
-Original content of this repository (the four self-authored skills under skills/, templates/, scripts/,
+Original content of this repository (the self-authored skills under skills/, templates/, scripts/,
 tests/, docs/ and README/AGENTS) is licensed under the Apache License, Version 2.0 (see LICENSE).
 
 The Suncrow built-in skills snapshot under skills/ is NOT relicensed under Apache-2.0; see section 1.

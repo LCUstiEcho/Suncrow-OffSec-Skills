@@ -1,11 +1,28 @@
+<div align="center">
+
+![Suncrow-OffSec-Skills banner](assets/banner.svg)
+
 # Suncrow-OffSec-Skills
 
-OffSec skills for Suncrow and every skills-compatible agent.
+**OffSec skills for Suncrow and every skills-compatible agent.**
 
-面向 [Suncrow](https://github.com/LCUstiEcho/Suncrow) 与通用 agent（Codex CLI、Claude Code、Cursor 等）的安全技能库。仓库里有两类内容：
+面向 [Suncrow](https://github.com/LCUstiEcho/Suncrow) 与通用 agent（Codex CLI、Claude Code、Cursor 等）的安全技能库
+
+[![skills](https://img.shields.io/badge/skills-17-2ea44f?style=flat-square)](#skill-目录)
+[![categories](https://img.shields.io/badge/categories-10-1f6feb?style=flat-square)](#skill-目录)
+[![original](https://img.shields.io/badge/original-6%20skills-14b8a6?style=flat-square)](#skill-目录)
+[![Suncrow built-in](https://img.shields.io/badge/Suncrow%20built--in-11%20snapshots-8b5cf6?style=flat-square)](#与-suncrow-的联动)
+[![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20AGPL--3.0%20snapshots-dc3545?style=flat-square)](NOTICE)
+[![Agent Skills](https://img.shields.io/badge/standard-agentskills.io-f97316?style=flat-square)](https://agentskills.io/specification)
+
+[与 Suncrow 的联动](#与-suncrow-的联动) · [Skill 目录](#skill-目录) · [安装与使用](#安装与使用) · [新增一个 Skill](#新增一个-skill) · [文档](#文档)
+
+</div>
+
+仓库里有两类内容：
 
 - **Suncrow 内置 skill 快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制到本仓 `skills/<name>/`（快照基线 Suncrow commit `0a2b310`，2026-12-22），保留原文件名、正文与随附脚本 / 参考资料。
-- **本仓自研 skill（4 个）**：面向日常 OffSec 工作流编写，Suncrow 只是可选的优先数据源：`vuln-triage`、`pentest-report`、`llm-app-security-review`、`suncrow-scan-ops`。
+- **本仓自研 skill（6 个）**：面向日常 OffSec 工作流编写，Suncrow 只是可选的优先数据源：`vuln-triage`、`pentest-report`、`llm-app-security-review`、`web-authz-review`、`supply-chain-intake-review`、`suncrow-scan-ops`。
 
 命名以能力为准：只有离开 Suncrow 就不成立的 skill 才带 `suncrow-` 前缀（目前只有 `suncrow-scan-ops`）；其余自研 skill 通用，检测到 Suncrow 时优先使用它的接口与字段，否则使用通用输入（导出的 JSON / CSV / 文本）。内置快照保留主仓原名，不因本仓命名规则重命名。
 格式向 Suncrow 原生 skill 看齐：`skills/<name>/SKILL.md`，frontmatter 只有 `name` + `description`（客户端支持的可选字段如 `allowed-tools`、`mcps` 原样保留）。
@@ -45,7 +62,8 @@ OffSec skills for Suncrow and every skills-compatible agent.
 
 | Skill | 说明 | 来源 |
 |:---|:---|:---|
-| [`playwright-cli`](skills/playwright-cli/SKILL.md) | 用 playwright-cli 做浏览器自动化、页面测试与 Playwright 测试调试（Web 测试的浏览器操作层，不是独立的 Web 漏洞方法论）；附 9 篇按需加载的 references | Suncrow 内置 |
+| [`playwright-cli`](skills/playwright-cli/SKILL.md) | 用 playwright-cli 做浏览器自动化、页面测试与 Playwright 测试调试（Web 测试的浏览器操作层，配合 `web-authz-review` 方法论使用）；附 9 篇按需加载的 references | Suncrow 内置 |
+| [`web-authz-review`](skills/web-authz-review/SKILL.md) | 通用 Web 授权评审方法论：访问控制（水平 / 垂直 / 上下文 / 跨租户）、会话与令牌生命周期、浏览器端逻辑、上传与渲染、业务逻辑边界；双账号 + 无害 canary 证明越界 | 本仓 |
 
 ### API 安全
 
@@ -64,6 +82,7 @@ OffSec skills for Suncrow and every skills-compatible agent.
 | Skill | 说明 | 来源 |
 |:---|:---|:---|
 | [`third-party-code-review`](skills/third-party-code-review/SKILL.md) | 使用任何第三方代码（公开 exploit / PoC、GitHub 原始文件、gist、克隆仓库、pip/npm/go 包、管道脚本）前必须执行的审批门禁、预审要点与 SHA-256 黑名单 | Suncrow 内置 |
+| [`supply-chain-intake-review`](skills/supply-chain-intake-review/SKILL.md) | 第三方制品引入前尽调：包名所有权与仿冒、依赖混淆、版本 / 哈希固定、维护者与发布来源、安装期脚本、许可兼容、隔离与 SBOM 要求；四档准入结论 | 本仓 |
 
 ### 二进制与逆向 Binary
 
@@ -82,7 +101,7 @@ OffSec skills for Suncrow and every skills-compatible agent.
 
 ### 规划中类目（尚未落地 skill）
 
-`recon`、`web`、`api`、`code-audit`、`supply-chain`、`binary` 6 个类目已由 Suncrow 内置快照落地；其中 `web` 目前只有浏览器自动化（`playwright-cli`），仍缺通用 Web 授权评审方法论。下面 6 个类目还没有任何内置或自研 skill；未来新增类目的**规划目录名（均未创建）**见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2.1，覆盖范围与边界见 §3.2，**整个仓库的真实完整目录**见 §2。
+已落地 10 个类目共 17 个 skill（11 个 Suncrow 内置快照 + 6 个本仓自研）：`recon`、`web`、`api`、`code-audit`、`supply-chain`、`binary` 由内置快照打底，其中 `web` 与 `supply-chain` 已补上通用自研方法论（`web-authz-review`、`supply-chain-intake-review`）；`ops`、`vuln`、`report`、`llm-security` 由本仓自研（`ops` 另有内置 `scopesentry`）。下面 6 个类目还没有任何内置或自研 skill；未来新增类目的**规划目录名（均未创建）**见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2.1，覆盖范围与边界见 §3.2，**整个仓库的真实完整目录**见 §2。
 
 | 类目 | 覆盖范围 | 候选 skill（示例，落地前查重并确认命名） | 优先级 |
 |:---|:---|:---|:---:|
@@ -148,12 +167,13 @@ Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
 
 ```text
 Suncrow-OffSec-Skills/
-├─ skills/        # 扁平的 skill 发现根（15 个 skill，一个目录 = 一个 skill，只放 skill 目录）
+├─ skills/        # 扁平的 skill 发现根（17 个 skill，一个目录 = 一个 skill，只放 skill 目录）
 ├─ templates/     # 新 skill 模板
 ├─ scripts/       # 仓库校验器
 ├─ tests/         # 校验器测试
 ├─ docs/          # 结构、上游登记、评估方案
 ├─ licenses/      # 内置快照随附的 Suncrow AGPL-3.0 全文与 NOTICE 副本
+├─ assets/        # README 横幅等展示资源（banner.svg）
 ├─ .github/       # CI（validator + tests）
 └─ README.md  AGENTS.md  LICENSE  NOTICE  .gitignore  .gitattributes
 ```
@@ -177,7 +197,7 @@ New-Item -ItemType Junction -Path "$HOME\.codex\skills\pentest-report" `
 
 agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载；正文与 `references/` 在命中后按需读取。所以 `description` 要写清「做什么 + 什么时候用」，必要时加一句「不适用于什么」；不要让两个 skill 抢同一类任务。
 
-`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 安装前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 15 个。
+`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 安装前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 17 个。
 
 ## Skill 约定
 
@@ -195,7 +215,7 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 
 ## 新增一个 Skill
 
-1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 15 个 skill（含 11 个 Suncrow 内置快照）查重。
+1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 17 个 skill（含 11 个 Suncrow 内置快照）查重。
 2. 在 `skills/` 下新建 `skills/<kebab-name>/`，复制 [`templates/SKILL.md`](templates/SKILL.md) 为 `skills/<name>/SKILL.md` 并填写。
 3. 在根 `README.md` 的「Skill 目录」对应类别下登记该 skill。
 4. 运行校验与测试：

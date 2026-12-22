@@ -39,8 +39,8 @@ is copied here.
 - Repo C: do not copy its content. Only methodology ideas (cite-or-abstain evidence rules, lazy-loaded
   references, authorization boundary) were used; they are restated in our own words.
 - The 11 Suncrow built-in skills are already present verbatim in this repository's `skills/` (section 1).
-  Before adding a hunting-oriented skill, deduplicate against all 15 directories under `skills/`, not only
-  the four self-authored ones. Do not copy the same built-in a second time under a new name.
+  Before adding a hunting-oriented skill, deduplicate against all 17 directories under `skills/`, not only
+  the self-authored ones. Do not copy the same built-in a second time under a new name.
 - Placement of anything absorbed from A/B/C: rewrite it as an original skill and put it directly under
   `skills/<name>/` (flat, capability-based neutral name, registered in the matching README category).
   No `vendor/`, `third_party/` or `upstream/` directories and no submodules. Provenance goes to the skill
@@ -56,7 +56,7 @@ is copied here.
 |:---|:---|:---|
 | A | Topic ideas only: report structure, severity rubric, recon checklist directions | `skills/pentest-report/references/report-structure.md`, `skills/vuln-triage/references/triage-rubric.md` (self-written) |
 | B | SKILL.md authoring conventions and validation ideas (name == dir, description length, broken-link check, description collision check) | `templates/SKILL.md`, `scripts/validate_skills.py`, `tests/`, README 「Skill 约定」; no executable skill taken |
-| C | Methodology only: cite-or-abstain evidence, assumption vs confirmed, authorization boundary, lazy-loaded `references/` | 「Evidence and uncertainty」 sections of the four self-authored skills; `skills/llm-app-security-review/references/test-matrix.md`, `severity-report.md` |
+| C | Methodology only: cite-or-abstain evidence, assumption vs confirmed, authorization boundary, lazy-loaded `references/` | 「Evidence and uncertainty」 sections of the self-authored skills; `skills/llm-app-security-review/references/test-matrix.md`, `severity-report.md` |
 
 ## 5. Review log
 
@@ -65,3 +65,4 @@ is copied here.
 | 2026-12-22 | Codex | Initial evaluation of A, B, C; decisions recorded in `docs/upstream-evaluation-and-absorption-plan.md`. |
 | 2026-12-22 | Codex | Landed dual-track layout: flat `skills/`, native-style frontmatter (`name` + `description` only), neutral names `vuln-triage` / `pentest-report` / `llm-app-security-review`, Suncrow-only `suncrow-scan-ops`; Apache-2.0 for original content. |
 | 2026-12-22 | Codex | Synced Suncrow built-in skills snapshot `0a2b310` (11 skills / 30 files, SHA-256 and Git blob hashes identical) into `skills/<name>/`; added `.gitattributes` for four CRLF snapshot files; removed `skills/README.md` so `skills/` can be used directly as `SUNCROW_SKILL_DIR`; documented Suncrow linkage in `README.md`; added snapshot license/provenance to `NOTICE`; validator now ignores markdown links inside code blocks / inline code (`playwright-cli` example output). |
+| 2026-12-22 | Codex | Landed first P1 self-authored batch (original wording, no third-party text copied): `web-authz-review` (web authorization review methodology: access control, sessions, browser-side logic, uploads, business logic) and `supply-chain-intake-review` (pre-intake due diligence for packages, images, models, datasets, CI actions). Repo now 17 skills (11 snapshot + 6 self-authored); README hero (banner, badges, quick links) and `assets/banner.svg` added. |

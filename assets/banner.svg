@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 300" width="1280" height="300" role="img" aria-labelledby="banner-title banner-desc">
+  <title id="banner-title">Suncrow-OffSec-Skills</title>
+  <desc id="banner-desc">OffSec skills for Suncrow and every skills-compatible agent</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#070d19"/>
+      <stop offset="0.55" stop-color="#0b1826"/>
+      <stop offset="1" stop-color="#0a1f1c"/>
+    </linearGradient>
+    <radialGradient id="glow-a" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(180 40) rotate(35) scale(420 300)">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-b" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1110 270) rotate(-30) scale(400 300)">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#2dd4bf" stop-opacity="0.8"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#94a3b8" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+    <clipPath id="card">
+      <rect x="0" y="0" width="1280" height="300" rx="30"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#card)">
+    <rect width="1280" height="300" fill="url(#bg)"/>
+    <rect width="1280" height="300" fill="url(#grid)"/>
+    <rect width="1280" height="300" fill="url(#glow-a)"/>
+    <rect width="1280" height="300" fill="url(#glow-b)"/>
+
+    <!-- circuit traces: left -->
+    <g fill="none" stroke="#2dd4bf" stroke-opacity="0.34" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 214 H96 L128 182 H196"/>
+      <path d="M40 118 H120 L150 88 H204"/>
+      <path d="M0 262 H64 L92 234 H150 L176 260 H232"/>
+      <path d="M96 214 V146 L118 124 V100"/>
+    </g>
+    <g fill="#0b1826" stroke="#2dd4bf" stroke-opacity="0.85" stroke-width="1.8">
+      <circle cx="196" cy="182" r="5"/>
+      <circle cx="204" cy="88" r="5"/>
+      <circle cx="232" cy="260" r="5"/>
+      <circle cx="118" cy="100" r="4"/>
+    </g>
+    <g fill="#2dd4bf" fill-opacity="0.9">
+      <circle cx="196" cy="182" r="2"/>
+      <circle cx="204" cy="88" r="2"/>
+      <circle cx="232" cy="260" r="2"/>
+    </g>
+
+    <!-- circuit traces: right -->
+    <g fill="none" stroke="#60a5fa" stroke-opacity="0.34" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M1280 86 H1184 L1152 118 H1084"/>
+      <path d="M1240 182 H1160 L1130 212 H1076"/>
+      <path d="M1280 38 H1216 L1188 66 H1130 L1104 40 H1048"/>
+      <path d="M1184 86 V154 L1162 176 V200"/>
+    </g>
+    <g fill="#0b1826" stroke="#60a5fa" stroke-opacity="0.85" stroke-width="1.8">
+      <circle cx="1084" cy="118" r="5"/>
+      <circle cx="1076" cy="212" r="5"/>
+      <circle cx="1048" cy="40" r="5"/>
+      <circle cx="1162" cy="200" r="4"/>
+    </g>
+    <g fill="#60a5fa" fill-opacity="0.9">
+      <circle cx="1084" cy="118" r="2"/>
+      <circle cx="1076" cy="212" r="2"/>
+      <circle cx="1048" cy="40" r="2"/>
+    </g>
+
+    <!-- label pill -->
+    <g>
+      <rect x="516" y="40" width="248" height="34" rx="17" fill="#0f2a2a" fill-opacity="0.72" stroke="#2dd4bf" stroke-opacity="0.55" stroke-width="1.4"/>
+      <circle cx="542" cy="57" r="3.5" fill="#2dd4bf"/>
+      <text x="644" y="62" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="3.2" fill="#99f6e4">OFFSEC SKILL LIBRARY</text>
+    </g>
+
+    <!-- wordmark -->
+    <text x="640" y="164" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="700" letter-spacing="-0.5" fill="#ffffff">Suncrow-OffSec-Skills</text>
+
+    <!-- divider -->
+    <rect x="420" y="190" width="440" height="2" rx="1" fill="url(#rule)"/>
+
+    <!-- subtitle -->
+    <text x="640" y="228" text-anchor="middle" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" fill="#cbd5e1">OffSec skills for Suncrow and every skills-compatible agent</text>
+
+    <!-- url -->
+    <text x="640" y="268" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="18" fill="#5eead4">github.com/LCUstiEcho/Suncrow-OffSec-Skills</text>
+  </g>
+</svg>

@@ -15,10 +15,9 @@
 - **一个 skill 只做一类任务**：常驻指令放 `SKILL.md`，长资料放 `references/`；`scripts/`、`assets/` 仅按需存在。
 - **第三方上游只作参考源**：A / B / C 三个上游吸收的内容按本仓规范重写成自有 skill 后直接落入本结构，不建上游目录（见 §5）；**Suncrow 内置快照是唯一原样复制的来源**，不按第三方吸收规则重写。
 
-## 2. 整个仓库完整目录（已落地 + 规划类目）
+## 2. 整个仓库完整目录
 
-> 图例：`[类目]` 行是**文档分组，不是真实目录**；`[规划 Pn]` / `未创建` 的条目是候选方向，尚未建目录；其余条目均为仓库中真实存在的文件 / 目录。
-> 当前实际落地 15 个 skill（11 个 Suncrow 内置快照 + 4 个本仓自研）；另有 6 个规划类目与 3 个自研 backlog 方向已设计进下图。
+下面是从仓库根开始的完整目录树，**只列仓库中真实存在的目录和文件**。`skills/` 保持原生扁平：`skills/` 的直接子目录只有已落地的 15 个 skill，行尾 `[类目]` 只是注释，**不是目录名**；`skills/` 下没有 `ops/`、`cloud/` 之类的类目目录。规划中但尚未创建的类目与候选 skill 见 §3.2（均未创建，不在真实目录里）。
 
 ```text
 Suncrow-OffSec-Skills/
@@ -44,114 +43,78 @@ Suncrow-OffSec-Skills/
 │  └─ SKILL.md                              # 新 skill 模板（原生风格 frontmatter）
 ├─ tests/
 │  └─ test_validate_skills.py               # 21 个 unittest（含「仓库自身必须通过」）
-└─ skills/                                  # 扁平发现根：真实只含 <name>/SKILL.md；下方 [类目] 只是文档分组
-   ├─ [ops] 运维 Ops                        # 已落地 2 · 本仓 1 + 内置 1
-   │  ├─ scopesentry/                       # 已落地 · Suncrow 内置快照（ScopeSentry MCP）
-   │  │  └─ SKILL.md
-   │  └─ suncrow-scan-ops/                  # 已落地 · 本仓自研，Suncrow 专属（唯一带 suncrow- 前缀）
-   │     ├─ SKILL.md
-   │     └─ references/
-   │        ├─ deploy-contract.md
-   │        └─ troubleshooting.md
-   ├─ [recon] 侦察 Recon                    # 已落地 2 + 规划 1
-   │  ├─ api-recon/                         # 已落地 · Suncrow 内置快照
-   │  │  ├─ SKILL.md
-   │  │  ├─ reference.md                    # grep 配方、config 模板、参数逆向、site_map 模板等
-   │  │  ├─ scripts/
-   │  │  │  ├─ build_perm_tree.py
-   │  │  │  ├─ extract_route_map.py
-   │  │  │  ├─ harvest_static.py
-   │  │  │  ├─ package-lock.json            # npm 依赖清单（未复制 node_modules）
-   │  │  │  ├─ package.json
-   │  │  │  ├─ preload.js
-   │  │  │  ├─ runtime_harvest.js
-   │  │  │  └─ spider_mpa.py
-   │  │  └─ wordlists/
-   │  │     └─ api.txt
-   │  ├─ bbot-recon/                        # 已落地 · Suncrow 内置快照
-   │  │  └─ SKILL.md
-   │  └─ recon-asset-intake/                # [规划 P2] Suncrow 侧资产流转；未创建
-   ├─ [vuln] 漏洞研判 Vuln                  # 已落地 1 · 本仓自研
-   │  └─ vuln-triage/                       # 本仓自研，通用，Suncrow 优先
-   │     ├─ SKILL.md
-   │     └─ references/
-   │        ├─ suncrow-finding-model.md     # 「Suncrow 模式」数据源：FindingDTO / 枚举 / PoE / 端点
-   │        └─ triage-rubric.md             # 通用判定矩阵、定级与处置映射
-   ├─ [report] 报告 Report                  # 已落地 1 · 本仓自研
-   │  └─ pentest-report/                    # 本仓自研，通用，Suncrow 优先
-   │     ├─ SKILL.md
-   │     └─ references/
-   │        ├─ report-structure.md          # 通用交付版式、字段映射、统计口径
-   │        └─ suncrow-report-pipeline.md   # 「Suncrow 模式」：/api/report 渲染规则、导出、流量端点
-   ├─ [web] Web 安全                        # 已落地 1（工具层）+ 规划 1
-   │  ├─ playwright-cli/                    # 已落地 · Suncrow 内置快照（浏览器自动化）
-   │  │  ├─ SKILL.md
-   │  │  └─ references/
-   │  │     ├─ element-attributes.md
-   │  │     ├─ playwright-tests.md
-   │  │     ├─ request-mocking.md
-   │  │     ├─ running-code.md
-   │  │     ├─ session-management.md
-   │  │     ├─ storage-state.md
-   │  │     ├─ test-generation.md
-   │  │     ├─ tracing.md
-   │  │     └─ video-recording.md
-   │  └─ web-authz-review/                  # [规划 P1] 通用 Web 授权评审方法论；未创建
-   ├─ [api] API 安全                        # 已落地 1 · 内置快照
-   │  └─ api-security/                      # Suncrow 内置快照（api-recon 的测试对手盘）
-   │     └─ SKILL.md
-   ├─ [code-audit] 代码审计 Code Audit      # 已落地 1 · 内置快照
-   │  └─ codeaudit/                         # Suncrow 内置快照
-   │     └─ SKILL.md
-   ├─ [supply-chain] 供应链安全 Supply Chain   # 已落地 1 + 规划 1
-   │  ├─ third-party-code-review/           # 已落地 · Suncrow 内置快照（代码引入门禁）
-   │  │  └─ SKILL.md
-   │  └─ supply-chain-intake-review/        # [规划 P1] 包 / 模型 / 数据来源审计；未创建
-   ├─ [binary] 二进制与逆向 Binary          # 已落地 4 · 均为内置快照
-   │  ├─ edr-bypass-re/                     # Suncrow 内置快照（授权边界见正文）
-   │  │  └─ SKILL.md
-   │  ├─ ghidra/                            # Suncrow 内置快照（Ghidra sidecar）
-   │  │  └─ SKILL.md
-   │  ├─ patch-diff/                        # Suncrow 内置快照
-   │  │  └─ SKILL.md
-   │  └─ rea/                               # Suncrow 内置快照（rea MCP）
-   │     └─ SKILL.md
-   ├─ [llm-security] LLM / Agent 安全        # 已落地 1 · 本仓自研
-   │  └─ llm-app-security-review/           # 本仓自研，通用
-   │     ├─ SKILL.md
-   │     └─ references/
-   │        ├─ severity-report.md           # 证据分级、定级口径、报告与复测模板
-   │        └─ test-matrix.md               # 六维度检查表（无害 canary 测试设计）
-   ├─ [cloud] 云与云原生                    # 规划 P1 · 尚无 skill
-   │  ├─ cloud-iam-review/                  # [规划 P1] 未创建
-   │  ├─ cloud-storage-review/              # [规划 P1] 未创建
-   │  ├─ cloud-container-review/            # [规划 P1] 未创建
-   │  └─ cloud-iac-review/                  # [规划 P1] 未创建
-   ├─ [network] 网络与内网                  # 规划 P2 · 尚无 skill
-   │  ├─ network-service-review/            # [规划 P2] 未创建
-   │  └─ network-internal-review/           # [规划 P2] 未创建
-   ├─ [identity] 身份与目录服务             # 规划 P2 · 尚无 skill
-   │  ├─ identity-ad-review/                # [规划 P2] 未创建
-   │  └─ identity-sso-review/               # [规划 P2] 未创建
-   ├─ [mobile] 移动与客户端                 # 规划 P2 · 尚无 skill
-   │  ├─ mobile-android-review/             # [规划 P2] 未创建
-   │  ├─ mobile-ios-review/                 # [规划 P2] 未创建
-   │  └─ client-storage-review/             # [规划 P2] 未创建
-   ├─ [crypto] 密码学与密钥                 # 规划 P2 · 尚无 skill
-   │  ├─ crypto-jwt-review/                 # [规划 P2] 未创建
-   │  ├─ crypto-tls-review/                 # [规划 P2] 未创建
-   │  └─ crypto-secrets-review/             # [规划 P2] 未创建
-   └─ [hardware] 硬件 / IoT / OT            # 规划 P2 · 尚无 skill
-      ├─ hardware-firmware-review/          # [规划 P2] 未创建
-      ├─ iot-device-review/                 # [规划 P2] 未创建
-      └─ ot-network-review/                 # [规划 P2] 未创建
+└─ skills/                                  # 扁平发现根：真实只含 15 个 <name>/ 目录，没有类目目录
+   ├─ api-recon/                            # [recon]
+   │  ├─ SKILL.md
+   │  ├─ reference.md                       # grep 配方、config 模板、参数逆向、site_map 模板等
+   │  ├─ scripts/
+   │  │  ├─ build_perm_tree.py
+   │  │  ├─ extract_route_map.py
+   │  │  ├─ harvest_static.py
+   │  │  ├─ package-lock.json               # npm 依赖清单（未复制 node_modules）
+   │  │  ├─ package.json
+   │  │  ├─ preload.js
+   │  │  ├─ runtime_harvest.js
+   │  │  └─ spider_mpa.py
+   │  └─ wordlists/
+   │     └─ api.txt
+   ├─ api-security/                         # [api]
+   │  └─ SKILL.md
+   ├─ bbot-recon/                           # [recon]
+   │  └─ SKILL.md
+   ├─ codeaudit/                            # [code-audit]
+   │  └─ SKILL.md
+   ├─ edr-bypass-re/                        # [binary]
+   │  └─ SKILL.md
+   ├─ ghidra/                               # [binary]
+   │  └─ SKILL.md
+   ├─ llm-app-security-review/              # [llm-security] 本仓自研，通用
+   │  ├─ SKILL.md
+   │  └─ references/
+   │     ├─ severity-report.md              # 证据分级、定级口径、报告与复测模板
+   │     └─ test-matrix.md                  # 六维度检查表（无害 canary 测试设计）
+   ├─ patch-diff/                           # [binary]
+   │  └─ SKILL.md
+   ├─ pentest-report/                       # [report] 本仓自研，通用，Suncrow 优先
+   │  ├─ SKILL.md
+   │  └─ references/
+   │     ├─ report-structure.md             # 通用交付版式、字段映射、统计口径
+   │     └─ suncrow-report-pipeline.md      # 「Suncrow 模式」：/api/report 渲染规则、导出、流量端点
+   ├─ playwright-cli/                       # [web]
+   │  ├─ SKILL.md
+   │  └─ references/
+   │     ├─ element-attributes.md
+   │     ├─ playwright-tests.md
+   │     ├─ request-mocking.md
+   │     ├─ running-code.md
+   │     ├─ session-management.md
+   │     ├─ storage-state.md
+   │     ├─ test-generation.md
+   │     ├─ tracing.md
+   │     └─ video-recording.md
+   ├─ rea/                                  # [binary]
+   │  └─ SKILL.md
+   ├─ scopesentry/                          # [ops]
+   │  └─ SKILL.md
+   ├─ suncrow-scan-ops/                     # [ops] 本仓自研，Suncrow 专属（唯一带 suncrow- 前缀）
+   │  ├─ SKILL.md
+   │  └─ references/
+   │     ├─ deploy-contract.md
+   │     └─ troubleshooting.md
+   ├─ third-party-code-review/              # [supply-chain]
+   │  └─ SKILL.md
+   └─ vuln-triage/                          # [vuln] 本仓自研，通用，Suncrow 优先
+      ├─ SKILL.md
+      └─ references/
+         ├─ suncrow-finding-model.md        # 「Suncrow 模式」数据源：FindingDTO / 枚举 / PoE / 端点
+         └─ triage-rubric.md                # 通用判定矩阵、定级与处置映射
 ```
 
 说明：
 
-- **真实目录仍是扁平的**：`skills/` 下的直接子目录只有已落地的 15 个 skill（11 个 Suncrow 内置快照 + 4 个本仓自研）；图中 `[ops]` 等类目行只是文档分组，**没有对应目录**，`[规划]` 条目也**没有创建**。新增 skill 时直接建 `skills/<name>/SKILL.md`，不建类目目录或占位目录。
+- **`[类目]` 只是行尾注释，不是目录**：`skills/` 下只有上面 15 个真实 skill 目录（11 个 Suncrow 内置快照 + 4 个本仓自研）；其中除 `llm-app-security-review`、`pentest-report`、`suncrow-scan-ops`、`vuln-triage` 是本仓自研外，其余 11 个均为 Suncrow 内置快照（原样复制，保留原名与内部布局）。新增 skill 时直接在 `skills/` 下建 `<name>/SKILL.md`，不建类目目录或占位目录。
+- 规划中的 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）与 3 个自研 backlog 方向（`recon-asset-intake`、`web-authz-review`、`supply-chain-intake-review`）**都没有创建**，不在上面的目录树里；候选名、优先级与边界见 §3.2。
 - `skills/` 下**没有 `skills/README.md`**：Suncrow 的加载器会读取 skill 根目录下的顶层 `.md` 文件作为候选（`server/pathconfine.go` `loadSkillsConfined`），因此本目录要保持干净，才能把本仓 `skills/` 直接当作 `SUNCROW_SKILL_DIR` 使用。
-- 内置快照目录内部保留主仓原样（例如 `api-recon` 的单数 `reference.md`、`scripts/`、`wordlists/` 与 `playwright-cli/references/` 的 9 篇文档）；不为迎合本仓自研约定而改动。
 - 快照保真：11 个目录 / 30 个文件与 Suncrow `0a2b310` 逐文件 SHA-256 一致，暂存后的 Git blob 哈希也 30/30 一致；`.gitattributes` 对上游以 CRLF 存储的 4 个文件（`api-recon/reference.md` 与 3 个 scripts 文件）禁用换行转换，避免 Windows 的 `core.autocrlf` 改写快照。
 
 ## 3. 类目设计
@@ -171,9 +134,9 @@ Suncrow-OffSec-Skills/
 | `binary` | 二进制与逆向 Binary | 二进制静态逆向、补丁 diff 恢复漏洞、EDR 遥测分析与对策评估 | `ghidra`、`rea`、`patch-diff`、`edr-bypass-re`（均为内置快照） |
 | `llm-security` | LLM / Agent 安全 | 授权评审 LLM 应用 / Agent | `llm-app-security-review`（本仓） |
 
-### 3.2 规划中类目与仍缺的方法论方向
+### 3.2 规划中类目与仍缺的方法论方向（未创建，非目录）
 
-整仓完整目录（已落地 + 规划类目）见 §2；其中已落地 10 个类目（15 个 skill：11 个 Suncrow 内置快照 + 4 个本仓自研），规划中 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）；另有 3 个「已有快照、仍缺方法论」的自研 backlog（`recon-asset-intake`、`web-authz-review`、`supply-chain-intake-review`）挂在对应类目下。`api` / `code-audit` / `binary` 现有内置快照已覆盖主要流程，暂不预设自研补充方向。下面只列覆盖范围、候选命名与边界，不再重复画目录树。
+以下类目与候选 skill **均尚未创建，不是目录，也不会创建占位目录**；已落地的真实目录见 §2。其中已落地 10 个类目（15 个 skill：11 个 Suncrow 内置快照 + 4 个本仓自研），规划中 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）；另有 3 个「已有快照、仍缺方法论」的自研 backlog（`recon-asset-intake`、`web-authz-review`、`supply-chain-intake-review`）挂在对应类目下。`api` / `code-audit` / `binary` 现有内置快照已覆盖主要流程，暂不预设自研补充方向。下面只列覆盖范围、候选命名与边界。
 
 **A. 尚无任何 skill 的类目（6 个）**
 

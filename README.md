@@ -82,7 +82,7 @@ OffSec skills for Suncrow and every skills-compatible agent.
 
 ### 规划中类目（尚未落地 skill）
 
-`recon`、`web`、`api`、`code-audit`、`supply-chain`、`binary` 6 个类目已由 Suncrow 内置快照落地；其中 `web` 目前只有浏览器自动化（`playwright-cli`），仍缺通用 Web 授权评审方法论。下面 6 个类目还没有任何内置或自研 skill；包含全部已落地与规划类目的**整仓完整目录**见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2。
+`recon`、`web`、`api`、`code-audit`、`supply-chain`、`binary` 6 个类目已由 Suncrow 内置快照落地；其中 `web` 目前只有浏览器自动化（`playwright-cli`），仍缺通用 Web 授权评审方法论。下面 6 个类目还没有任何内置或自研 skill；这些规划类目与候选名均未创建、不是目录，详见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §3.2；**整个仓库的真实完整目录**见同文档 §2。
 
 | 类目 | 覆盖范围 | 候选 skill（示例，落地前查重并确认命名） | 优先级 |
 |:---|:---|:---|:---:|
@@ -144,7 +144,7 @@ Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
 
 ## 仓库结构
 
-整个仓库的完整目录树（含已落地与规划类目）、命名与内部约定见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2。顶部概览：
+整个仓库的真实完整目录树见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §2，规划中类目与候选名见 §3.2。顶部概览：
 
 ```text
 Suncrow-OffSec-Skills/

@@ -14,7 +14,7 @@ Layout follows Suncrow's native skills and the agentskills convention: `skills/<
 
 ## Before changing anything
 
-- Read `README.md` and `docs/upstream-evaluation-and-absorption-plan.md`.
+- Read `README.md`, `docs/STRUCTURE.md` and `docs/upstream-evaluation-and-absorption-plan.md`.
 - For Suncrow-specific facts, read the current Suncrow main repo (`D:\LC-CodeStudio\Suncrow`), not memory.
 
 ## Change rules

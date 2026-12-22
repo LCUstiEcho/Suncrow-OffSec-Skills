@@ -35,10 +35,18 @@ OffSec skills for Suncrow and every skills-compatible agent.
 |:---|:---|
 | [`llm-app-security-review`](skills/llm-app-security-review/SKILL.md) | 授权评审 LLM 应用 / Agent：提示注入、RAG 与记忆、工具/MCP 权限、数据泄露、供应链、成本滥用、人工审批 |
 
-### 规划中（尚未落地）
+### 规划中类目（尚未落地 skill）
 
-`recon`（侦察与资产）、`web`、`api`、`code-audit`、`supply-chain`、`cloud`。
-新增前先对照 Suncrow 主仓内置的 11 个 hunting skills：`api-recon`、`api-security`、`bbot-recon`、`codeaudit`、`edr-bypass-re`、`ghidra`、`patch-diff`、`playwright-cli`、`rea`、`scopesentry`、`third-party-code-review`；重复的方向只在主仓维护，不在本仓重复造。
+| 类目 | 覆盖范围 | 候选 skill（示例，落地前查重并确认命名） |
+|:---|:---|:---|
+| `recon` 侦察 | 授权范围内的资产发现与攻击面梳理 | `recon-attack-surface` |
+| `web` Web 安全 | Web 授权评审：访问控制、会话、输入、上传、业务逻辑 | `web-authz-review` |
+| `api` API 安全 | REST / GraphQL / WebSocket 的授权、认证与输入评审 | `api-authz-review` |
+| `code-audit` 代码审计 | 白盒数据流、危险 sink、变更评审 | `codeaudit-dataflow-review` |
+| `supply-chain` 供应链 | 依赖、包名、插件、模型与数据集来源 | `supply-chain-intake-review` |
+| `cloud` 云安全 | 云 IAM、存储暴露、托管服务配置、容器工作负载 | `cloud-iam-review` |
+
+候选名只是方向示例；`skills/` 保持扁平、不建占位目录。各类目的设计、与主仓内置 11 个 hunting skills 的查重结论见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md)；重复的方向只在主仓维护，不在本仓重复造。
 
 ### 上游吸收的 skill 怎么放
 
@@ -51,50 +59,20 @@ OffSec skills for Suncrow and every skills-compatible agent.
 
 ## 仓库结构
 
+完整目录树、规划类目、命名与内部约定见 [`docs/STRUCTURE.md`](docs/STRUCTURE.md)。顶部概览：
+
 ```text
 Suncrow-OffSec-Skills/
-├─ README.md
-├─ LICENSE                       # Apache-2.0
-├─ NOTICE                        # 第三方参考来源声明
-├─ AGENTS.md                     # 维护本仓的 agent 约定
-├─ skills/                       # 发现根：扁平，一个目录一个 skill
-│  ├─ suncrow-scan-ops/
-│  │  ├─ SKILL.md
-│  │  └─ references/
-│  │     ├─ deploy-contract.md
-│  │     └─ troubleshooting.md
-│  ├─ vuln-triage/
-│  │  ├─ SKILL.md
-│  │  └─ references/
-│  │     ├─ suncrow-finding-model.md
-│  │     └─ triage-rubric.md
-│  ├─ pentest-report/
-│  │  ├─ SKILL.md
-│  │  └─ references/
-│  │     ├─ suncrow-report-pipeline.md
-│  │     └─ report-structure.md
-│  └─ llm-app-security-review/
-│     ├─ SKILL.md
-│     └─ references/
-│        ├─ test-matrix.md
-│        └─ severity-report.md
-├─ templates/
-│  └─ SKILL.md                   # 新 skill 模板（原生风格）
-├─ scripts/
-│  └─ validate_skills.py
-├─ tests/
-│  └─ test_validate_skills.py
-├─ docs/
-│  ├─ UPSTREAM.md
-│  └─ upstream-evaluation-and-absorption-plan.md
-└─ .github/workflows/validate.yml
+├─ skills/        # 扁平的 skill 发现根（一个目录 = 一个 skill）
+├─ templates/     # 新 skill 模板
+├─ scripts/       # 仓库校验器
+├─ tests/         # 校验器测试
+├─ docs/          # 结构、上游登记、评估方案
+├─ .github/       # CI（validator + tests）
+└─ README.md  AGENTS.md  LICENSE  NOTICE  .gitignore
 ```
 
-每个 skill 内部只放需要的资源目录，不建空目录：
-
-- `references/`：按需加载的字段表、检查表、排错树
-- `scripts/`：仅在确实需要可执行脚本时添加（必须验证过）
-- `assets/`：模板等随 skill 产出的文件
+每个 skill 内部只放需要的资源目录，不建空目录：`references/`、`scripts/`（仅验证过的脚本）、`assets/`。
 
 ## 安装与使用
 
@@ -144,6 +122,7 @@ python -m unittest discover -s tests -p "test_*.py"
 
 ## 文档
 
+- [`docs/STRUCTURE.md`](docs/STRUCTURE.md)：完整目录结构、类目设计（含规划中类目）、命名与内部约定、新增 skill 落点。
 - [`docs/upstream-evaluation-and-absorption-plan.md`](docs/upstream-evaluation-and-absorption-plan.md)：三个上游安全 skill 仓库的评估结论、双轨定位与吸收方案（含落地状态）。
 - [`docs/UPSTREAM.md`](docs/UPSTREAM.md)：上游快照、许可与复核记录。
 - [`NOTICE`](NOTICE)：第三方参考来源与许可声明。

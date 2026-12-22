@@ -50,7 +50,7 @@ New-Item -ItemType Junction -Path "$HOME\.codex\skills\suncrow-scan-triage" -Tar
 
 ## 文档
 
-- [`docs/upstream-evaluation-and-absorption-plan.md`](docs/upstream-evaluation-and-absorption-plan.md)：上游安全 skill 仓库（Hi-FullHouse/CyberSecurity-Skills、mukul975/Anthropic-Cybersecurity-Skills）评估结论与吸收方案。
+- [`docs/upstream-evaluation-and-absorption-plan.md`](docs/upstream-evaluation-and-absorption-plan.md)：上游安全 skill 仓库（Hi-FullHouse/CyberSecurity-Skills、mukul975/Anthropic-Cybersecurity-Skills、Pa55w0rd/secknowledge-skill）评估结论与吸收方案。
 
 ## 相关链接
 

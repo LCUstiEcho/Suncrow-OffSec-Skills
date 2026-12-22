@@ -17,7 +17,7 @@
 
 ## 2. 整个仓库完整目录
 
-下面是从仓库根开始的完整目录树，**只列仓库中真实存在的目录和文件**。`skills/` 保持原生扁平：`skills/` 的直接子目录只有已落地的 15 个 skill，行尾 `[类目]` 只是注释，**不是目录名**；`skills/` 下没有 `ops/`、`cloud/` 之类的类目目录。规划中但尚未创建的类目与候选 skill 见 §3.2（均未创建，不在真实目录里）。
+下面是从仓库根开始的完整目录树，**只列仓库中真实存在的目录和文件**。`skills/` 保持原生扁平：`skills/` 的直接子目录只有已落地的 15 个 skill，行尾 `[类目]` 只是注释，**不是目录名**；`skills/` 下没有 `ops/`、`cloud/` 之类的类目目录。未来新增类目的目录设计见 §2.1（均未创建，不在真实目录里）。
 
 ```text
 Suncrow-OffSec-Skills/
@@ -117,6 +117,40 @@ Suncrow-OffSec-Skills/
 - `skills/` 下**没有 `skills/README.md`**：Suncrow 的加载器会读取 skill 根目录下的顶层 `.md` 文件作为候选（`server/pathconfine.go` `loadSkillsConfined`），因此本目录要保持干净，才能把本仓 `skills/` 直接当作 `SUNCROW_SKILL_DIR` 使用。
 - 快照保真：11 个目录 / 30 个文件与 Suncrow `0a2b310` 逐文件 SHA-256 一致，暂存后的 Git blob 哈希也 30/30 一致；`.gitattributes` 对上游以 CRLF 存储的 4 个文件（`api-recon/reference.md` 与 3 个 scripts 文件）禁用换行转换，避免 Windows 的 `core.autocrlf` 改写快照。
 
+### 2.1 未来新增类目目录设计（规划，均未创建）
+
+下面列出未来新增类目时**要创建的 skill 目录名**：全部是规划稿，**目前没有创建这些目录，也没有占位目录**。落地时直接创建 `skills/<name>/SKILL.md`，与现有 15 个 skill 同级（扁平，`skills/` 下不建 `cloud/`、`network/` 之类的类目目录）；行尾 `[类目]` 是所属类目的注释，落地后照此登记到 README。
+
+```text
+skills/                                    # 规划稿：以下目录均未创建；落地后直接位于 skills/ 下一层
+├─ recon-asset-intake/                     # [recon] P2 · Suncrow 侧侦察结果导入任务 / 资产面
+├─ web-authz-review/                       # [web] P1 · 通用 Web 授权评审方法论
+├─ supply-chain-intake-review/             # [supply-chain] P1 · 包 / 模型 / 数据来源审计
+├─ cloud-iam-review/                       # [cloud] P1
+├─ cloud-storage-review/                   # [cloud] P1
+├─ cloud-container-review/                 # [cloud] P1
+├─ cloud-iac-review/                       # [cloud] P1
+├─ network-service-review/                 # [network] P2
+├─ network-internal-review/                # [network] P2
+├─ identity-ad-review/                     # [identity] P2
+├─ identity-sso-review/                    # [identity] P2
+├─ mobile-android-review/                  # [mobile] P2
+├─ mobile-ios-review/                      # [mobile] P2
+├─ client-storage-review/                  # [mobile] P2
+├─ crypto-jwt-review/                      # [crypto] P2
+├─ crypto-tls-review/                      # [crypto] P2
+├─ crypto-secrets-review/                  # [crypto] P2
+├─ hardware-firmware-review/               # [hardware] P2
+├─ iot-device-review/                      # [hardware] P2
+└─ ot-network-review/                      # [hardware] P2
+```
+
+说明：
+
+- 每个规划目录落地时按 §4.2 建内部结构：`SKILL.md` 必填，`references/` / `scripts/` / `assets/` 按需，不建空目录。
+- 规划中但还没有候选目录名的 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）均已在上表给出至少 2 个候选目录名；`api` / `code-audit` / `binary` 现有内置快照已覆盖主要流程，暂不预设自研补充目录。
+- 上表只是设计清单，`skills/` 下真实存在的仍只有 §2 的 15 个目录；候选名的覆盖范围、优先级与边界见 §3.2。
+
 ## 3. 类目设计
 
 ### 3.1 已落地类目（10 个）
@@ -136,7 +170,7 @@ Suncrow-OffSec-Skills/
 
 ### 3.2 规划中类目与仍缺的方法论方向（未创建，非目录）
 
-以下类目与候选 skill **均尚未创建，不是目录，也不会创建占位目录**；已落地的真实目录见 §2。其中已落地 10 个类目（15 个 skill：11 个 Suncrow 内置快照 + 4 个本仓自研），规划中 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）；另有 3 个「已有快照、仍缺方法论」的自研 backlog（`recon-asset-intake`、`web-authz-review`、`supply-chain-intake-review`）挂在对应类目下。`api` / `code-audit` / `binary` 现有内置快照已覆盖主要流程，暂不预设自研补充方向。下面只列覆盖范围、候选命名与边界。
+以下类目与候选 skill **均尚未创建，也不会创建占位目录**；目录名设计见 §2.1，已落地的真实目录见 §2。其中已落地 10 个类目（15 个 skill：11 个 Suncrow 内置快照 + 4 个本仓自研），规划中 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）；另有 3 个「已有快照、仍缺方法论」的自研 backlog（`recon-asset-intake`、`web-authz-review`、`supply-chain-intake-review`）挂在对应类目下。`api` / `code-audit` / `binary` 现有内置快照已覆盖主要流程，暂不预设自研补充方向。下面只列覆盖范围、候选命名与边界。
 
 **A. 尚无任何 skill 的类目（6 个）**
 

@@ -26,7 +26,7 @@
 - B 为 818 个扁平目录，没有官方子域目录；§4 的主题簇是**按名称归并**的阅读辅助，不是上游官方分类，也不做 818 行逐条映射。
 - A 的 39 个域为上游仓库的目录名；C 的 48 个文件已逐条列出（§5）。
 - 判定只描述**本仓当前**覆盖；未覆盖不等于上游内容不好，很多属于定位不同（见 ⛔）。
-- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；`check_serverless_config.py` 补齐 `RULES` 注册表与 `--list-rules`，33/33 自研脚本契约一致；同时新增 30 个内置快照文件的 SHA-256 完整性测试。当前 **33/33 自研 skill 均有脚本**，共 204 个单测。
+- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；`check_serverless_config.py` 补齐 `RULES` 注册表与 `--list-rules`，33/33 自研脚本契约一致；同时新增 30 个内置快照文件的 SHA-256 完整性测试。后续继续补强邮件认证、客户端存储与 SSO checker 的规则完整性、owner 作用域与解析边界。当前 **33/33 自研 skill 均有脚本**，共 212 个单测。
 
 ## 2. 总量对照
 
@@ -205,7 +205,7 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 | `scripts/validate_skills.py`、`tests/test_serverless_config_checker.py`、`tests/test_validate_skills.py` | 护栏与测试 | 自研 skill 此前 0 个脚本，也没有「可执行验证路径」准入 | 校验器新增「`skills/` 下 `.py` 文件必须通过 `ast.parse`」；脚本单测 15 个；校验器单测 +2（共 26 个） |
 | 其余 31 个自研 skill 的 `scripts/*.py` + `tests/test_*.py`（可执行层第二批） | 可执行层全量覆盖 | 只有 `cloud-serverless-review` 有脚本，其余 31 个自研 skill 只有方法论 / 检查表 / 配方 | 每个自研 skill 新增 1 个纯离线、只读检查脚本（`--json` / `--fail-on` / `--list-rules`，退出码 `0/1/2`）与配套单测（31 个新测试文件 / 140 个用例）；`vuln-triage`、`pentest-report`、`recon-asset-intake` 另各补 1 份 `references/verification-and-remediation.md`；`tests/checker_test_support.py` 统一按路径加载脚本（不向 `skills/` 写 `__pycache__`）；31 个 `SKILL.md` 增补「可执行检查（离线脚本）」小节（`cloud-serverless-review` 原已有），使 32/32 自研 skill 均有可执行验证路径 |
 
-验证（截至第四批补强 + 无线完整性补强 + 规则登记护栏 + serverless 契约对齐）：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 204 tests OK（32 校验器 + 16 serverless + 140 第二批脚本单测 + 14 无线脚本单测 + 2 快照完整性）。全部 33 个离线脚本只在 `tests/` 的仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实无线环境 / AP / BLE 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。
+验证（截至第四批补强 + 无线完整性补强 + 规则登记护栏 + serverless 契约对齐 + checker 精度补强）：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 212 tests OK（32 校验器 + 16 serverless + 148 其余离线脚本单测 + 14 无线脚本单测 + 2 快照完整性）。全部 33 个离线脚本只在 `tests/` 的仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实无线环境 / AP / BLE 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。
 与上游的关系仍为 **reference only**：A / B / C 均未复制正文或脚本，C 的许可明确前不得复用其正文。
 
 ### 6.1 2026-12-23 参考层补强与校验护栏（第三批）
@@ -249,6 +249,18 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 | `tests/test_serverless_config_checker.py`、`skills/cloud-serverless-review/SKILL.md` | 单测 + 文档 | 无 `--list-rules` 用例与用法说明 | +1 个用例（`--list-rules` 返回 0，逐条匹配 `RULES` 的默认严重度）；serverless 单测 15 → 16，总数 203 → 204；SKILL.md 可执行检查小节补用法与 `SLS-ROUTE-NOAUTH` 双严重度说明 |
 
 验证：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 204 tests OK（32 校验器 + 16 serverless + 140 其余离线脚本 + 14 无线 + 2 快照完整性）；`--list-rules` 输出 14 条规则；33/33 自研脚本现在都支持 `--json` / `--fail-on` / `--list-rules`。
+
+### 6.5 2026-12-23 checker 规则完整性与解析精度补强
+
+| 落点 | 类型 | 补的缺口 | 内容 |
+|:---|:---|:---|:---|
+| `skills/email-auth-review/scripts/check_email_dns.py` | 规则完整性 | 10 条规则漏掉同一 owner 多条 SPF / DMARC、无效 DMARC 标签、`sp=none`、SPF `redirect` 与 `all` 冲突和 DKIM `t=y`；所有记录混在一起还会把不同 owner 误判为重复 | 规则 10 → 16：新增 `EMAIL-SPF-MULTIPLE`、`EMAIL-DMARC-MULTIPLE`、`EMAIL-DMARC-INVALID`、`EMAIL-DMARC-SUBDOMAIN-NONE`、`EMAIL-SPF-REDIRECT-IGNORED`、`EMAIL-DKIM-TEST-MODE`；多条记录按 owner 分组；支持 nested TXT 字符串列表按分段拼接；`rua=` 为空按缺失处理；单测 5 → 11 |
+| `skills/client-storage-review/scripts/check_client_storage.py` | 去误报 | `SharedPreferences` / `getString(...)` 读取与 secret 词同屏时会被误报成明文写入 | 存储写 API 只保留真实写操作（`putString`、Web Storage、`AsyncStorage`、`UserDefaults.standard.set` 等）；单测 4 → 5 |
+| `skills/identity-sso-review/scripts/check_idp_metadata.py` | 防漏报 / 防误报 | OAuth / OIDC 字段只按数组解析，字符串 `grant_types`、`code_challenge_methods_supported: "S256"` 与 `response_types: ["code token"]` 会被误判或漏报 | 统一接受标量 / 数组；PKCE 字符串按方法名判断；响应类型按空格拆成 token 组件识别隐式流；单测 6 → 7 |
+
+验证：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 212 tests OK（32 校验器 + 16 serverless + 148 其余离线脚本 + 14 无线 + 2 快照完整性）；三组定向测试 23/23 通过。脚本仍只在仓库夹具上离线实跑，未在真实域、真实 App、真实 IdP / SP 上实跑；输出始终是启发式候选，不替代实际 DNS / 运行时证据。
+
+能力边界：本批没有删除或削弱任何既有方法论、检查表、规则严重度、脚本能力或 11 个 Suncrow 内置快照；只修复漏报 / 误报并补充离线验证。没有新增 payload、投递、凭据采集或主动攻击流程。
 
 ## 7. 候选 backlog（有价值、本轮未做）
 

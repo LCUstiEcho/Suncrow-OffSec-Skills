@@ -117,6 +117,24 @@ class CheckIdpMetadataTests(unittest.TestCase):
             rules, {"SSO-OAUTH-WILDCARD-REDIRECT", "SSO-OAUTH-PLAINTEXT-REDIRECT", "SSO-OAUTH-IMPLICIT"}
         )
 
+    def test_scalar_and_combined_oauth_fields_are_parsed(self) -> None:
+        path = self.write(
+            "clients.json",
+            json.dumps(
+                {
+                    "id_token_signing_alg_values_supported": ["RS256"],
+                    "code_challenge_methods_supported": "S256",
+                    "redirect_uris": "https://app.example.test/cb",
+                    "grant_types": "authorization_code",
+                    "response_types": ["code token"],
+                }
+            ),
+        )
+        code, out, _ = run_checker(CHECKER, ["--input", str(path), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertEqual(rules, {"SSO-OAUTH-IMPLICIT"})
+
     def test_unrecognised_or_broken_returns_2(self) -> None:
         path = self.write("unrelated.json", json.dumps({"hello": "world"}))
         code, out, _ = run_checker(CHECKER, ["--input", str(path), "--json"])

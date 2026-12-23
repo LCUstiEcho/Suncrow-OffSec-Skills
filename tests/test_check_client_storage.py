@@ -54,6 +54,16 @@ class CheckClientStorageTests(unittest.TestCase):
         self.assertEqual(rules.count("STORAGE-PLAINTEXT-TOKEN"), 2)
         self.assertEqual(rules.count("STORAGE-LOG-SECRET"), 1)
 
+    def test_shared_preferences_read_is_not_mistaken_for_a_write(self) -> None:
+        path = self.write(
+            "Auth.kt",
+            'val prefs = getSharedPreferences("auth", Context.MODE_PRIVATE)\n'
+            'val password = prefs.getString("password", null)\n',
+        )
+        code, out, _ = run_checker(CHECKER, ["--path", str(path), "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["summary"]["findings"], 0)
+
     def test_insecure_keychain_and_webview_debug(self) -> None:
         path = self.write(
             "App.kt",

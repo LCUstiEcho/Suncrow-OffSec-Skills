@@ -81,6 +81,74 @@ class CheckEmailDnsTests(unittest.TestCase):
         rules = {item["rule"] for item in json.loads(out)["findings"]}
         self.assertEqual(rules, {"EMAIL-SPF-MISSING", "EMAIL-DMARC-MISSING", "EMAIL-DKIM-MISSING"})
 
+    def test_multiple_spf_and_dmarc_records_are_flagged(self) -> None:
+        path = self.write(
+            {
+                "spf": ["v=spf1 -all", "v=spf1 include:mail.example.test -all"],
+                "dmarc": [
+                    "v=DMARC1; p=reject; rua=mailto:dmarc@example.test",
+                    "v=DMARC1; p=none; rua=mailto:dmarc@example.test",
+                ],
+            }
+        )
+        code, out, _ = run_checker(CHECKER, ["--records", str(path), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertIn("EMAIL-SPF-MULTIPLE", rules)
+        self.assertIn("EMAIL-DMARC-MULTIPLE", rules)
+
+    def test_records_for_different_owners_are_not_mistaken_for_duplicates(self) -> None:
+        path = self.write(
+            {
+                "records": {
+                    "example.com": {"txt": ["v=spf1 -all"]},
+                    "news.example.com": {"txt": ["v=spf1 include:mail.example.test -all"]},
+                    "_dmarc.example.com": {"txt": ["v=DMARC1; p=reject; rua=mailto:d@example.test"]},
+                    "_dmarc.news.example.com": {
+                        "txt": ["v=DMARC1; p=quarantine; rua=mailto:d@example.test"]
+                    },
+                }
+            }
+        )
+        code, out, _ = run_checker(CHECKER, ["--records", str(path), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertNotIn("EMAIL-SPF-MULTIPLE", rules)
+        self.assertNotIn("EMAIL-DMARC-MULTIPLE", rules)
+
+    def test_spf_redirect_is_ignored_when_all_is_present(self) -> None:
+        path = self.write({"spf": "v=spf1 redirect=_spf.example.test -all"})
+        code, out, _ = run_checker(CHECKER, ["--records", str(path), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertIn("EMAIL-SPF-REDIRECT-IGNORED", rules)
+
+    def test_invalid_dmarc_policy_and_tags_are_flagged(self) -> None:
+        path = self.write({"dmarc": "v=DMARC1; p=block; sp=deny; pct=150; adkim=x"})
+        code, out, _ = run_checker(CHECKER, ["--records", str(path), "--json"])
+        self.assertEqual(code, 0)
+        findings = json.loads(out)["findings"]
+        invalid = [item for item in findings if item["rule"] == "EMAIL-DMARC-INVALID"]
+        self.assertEqual(len(invalid), 1)
+        self.assertIn("invalid p", invalid[0]["message"])
+        self.assertIn("pct is outside 0..100", invalid[0]["message"])
+
+    def test_enforced_dmarc_with_sp_none_is_flagged(self) -> None:
+        path = self.write(
+            {"dmarc": "v=DMARC1; p=reject; sp=none; rua=mailto:dmarc@example.test"}
+        )
+        code, out, _ = run_checker(CHECKER, ["--records", str(path), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertIn("EMAIL-DMARC-SUBDOMAIN-NONE", rules)
+
+    def test_dkim_testing_mode_is_flagged(self) -> None:
+        path = self.write({"dkim": {"s1": "v=DKIM1; k=rsa; t=y; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8A"}})
+        code, out, _ = run_checker(CHECKER, ["--records", str(path), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertIn("EMAIL-DKIM-TEST-MODE", rules)
+
     def test_unrecognised_or_broken_returns_2(self) -> None:
         path = self.write({"hello": "world"})
         code, out, _ = run_checker(CHECKER, ["--records", str(path), "--json"])

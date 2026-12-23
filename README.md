@@ -43,7 +43,7 @@
 - **证据优先，授权边界清晰**：每个自研 skill 都带 `Evidence and Uncertainty`、验证清单与按需加载的 `references/`；结论区分「已确认（证据: …）」与「假设（待验证）」，只做授权测试与无害 canary 证明。
 - **方法 + 可执行验证**：33 个自研 skill 全部附带自写的离线只读检查脚本与单测（`scripts/` + `tests/`，如 `cloud-serverless-review/scripts/check_serverless_config.py`、`web-injection-review/scripts/check_source_sinks.py`、`wireless-security-review/scripts/check_wireless_posture.py`、`vuln-triage/scripts/triage_findings.py`），`web-authz-review` 另附竞态 / 状态机可执行验证配方；脚本只做离线只读检查，不联网、不调用云 API、不执行模板、不修改输入，输出只是**启发式候选**而非结论，**不替代**真实动态验证（动态执行仍由 Suncrow 的 host tools / MCP / browser 或通用 agent 的 shell / 执行 skill 承担）。
 - **来源与许可可追溯**：第三方上游 A / B / C 只作参考源，不复制正文、脚本或 payload；Suncrow 内置快照是唯一原样复制的内容，许可与署名见 [`NOTICE`](NOTICE)；覆盖判定见 [`docs/COVERAGE.md`](docs/COVERAGE.md)。
-- **已与 Suncrow 联动**：此前 31 个自研 skill 已合入 Suncrow 主仓 `skills/`（最近一次历史同步 Suncrow commit `bc20d0ae`，含 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`；此前 27 个为 `c7709e55`）。2026-12-23 已将当前 **44 个 skill 目录 / 151 个文件**（11 个内置快照 + 33 个自研）同步到 Suncrow 工作区 `skills/`，两侧逐文件 SHA-256 一致；`cloud-serverless-review`、`wireless-security-review`、33 个自研 skill 的离线脚本 / `SKILL.md` 可执行检查小节与 4 篇深度 reference 均已进入主仓。该批已通过本仓 commit `7f06f11` 与 Suncrow commit `ab48b526` 提交并推送；此后的 Wi-Fi / BLE 完整性规则与规则登记护栏已通过本仓 commit `865aa0c` 与 Suncrow commit `5a2ed325` 提交并推送。
+- **已与 Suncrow 联动**：此前 31 个自研 skill 已合入 Suncrow 主仓 `skills/`（最近一次历史同步 Suncrow commit `bc20d0ae`，含 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`；此前 27 个为 `c7709e55`）。2026-12-23 已将当前 **44 个 skill 目录 / 151 个文件**（11 个内置快照 + 33 个自研）同步到 Suncrow 工作区 `skills/`，两侧逐文件 SHA-256 一致；`cloud-serverless-review`、`wireless-security-review`、33 个自研 skill 的离线脚本 / `SKILL.md` 可执行检查小节与 4 篇深度 reference 均已进入主仓。该批已通过本仓 commit `7f06f11` 与 Suncrow commit `ab48b526` 提交并推送；此后的 Wi-Fi / BLE 完整性规则与规则登记护栏已通过本仓 commit `865aa0c` 与 Suncrow commit `5a2ed325` 提交并推送，serverless 规则表契约对齐已通过本仓 commit `714dc65` 与 Suncrow commit `3a7890b9` 提交并推送。
 
 ## Skill 目录
 
@@ -63,7 +63,7 @@
 |:---|:---|:---|
 | [`api-recon`](skills/api-recon/SKILL.md) | 授权范围内从前端与静态资源收集 API 端点、路由、参数与 UI 触发点；只做 API / 参数面侦察，不做漏洞利用；附脚本模板与词表 | Suncrow 内置 |
 | [`bbot-recon`](skills/bbot-recon/SKILL.md) | 按项目策略门禁运行 bbot（被动 / 主动模块）：子域枚举、接管面、归档 URL、参数挖掘、IP/ASN 富化 | Suncrow 内置 |
-| [`email-auth-review`](skills/email-auth-review/SKILL.md) | 邮件域认证姿态只读评审：SPF 查询限额、DKIM selector 与公钥卫生、DMARC 策略 / 对齐 / 报告 / 子域覆盖，及 MTA-STS / TLS-RPT 等相关控制；只做 DNS 查询，不发信、不伪造 | 本仓 |
+| [`email-auth-review`](skills/email-auth-review/SKILL.md) | 邮件域认证姿态只读评审：SPF 查询限额、DKIM selector 与公钥卫生、DMARC 策略 / 对齐 / 报告 / 子域覆盖，及 MTA-STS / TLS-RPT 等相关控制；离线 checker 覆盖多条记录、无效 DMARC 标签、`sp=none`、SPF `redirect` / `all` 冲突与 DKIM 测试模式；只做 DNS 查询，不发信、不伪造 | 本仓 |
 | [`recon-asset-intake`](skills/recon-asset-intake/SKILL.md) | 侦察结果归一化与导入：字段映射、去重、边界过滤；对照 Suncrow 资产库（只读 MCP / REST）给出已存在 / 新增候选 / 范围外 / 归属待定；写操作需操作员批准 | 本仓 |
 
 ### 漏洞研判 Vuln
@@ -209,7 +209,7 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 
 ## 与 Suncrow 的联动
 
-本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致；`tests/test_snapshot_fidelity.py` 对 30 个文件逐字节锁定 SHA-256）。**2026-12-22 已把本仓当时的 27 个自研 skill 合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）**；随后新增的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review` 与 `web-authz-review` / `web-injection-review` / `web-edge-review` 的分工修订经过校验后也已合入（Suncrow commit `bc20d0ae`；该次同步时两侧 42 个 skill 目录、105 个文件 SHA-256 一致）。主仓 11 个内置 skill 未被改动。**2026-12-23 已把当前 44 个 skill 目录、151 个文件同步到 Suncrow 工作区 `skills/`：33 个自研 skill 与 11 个内置快照逐文件 SHA-256 一致，目标仓 44 个 `SKILL.md` 的 frontmatter / name / description 校验全部通过；此次仅改动主仓 `skills/`，未触碰其中已有的文档与临时文件；该批已通过本仓 commit `7f06f11` 与 Suncrow commit `ab48b526` 提交并推送，此后的 Wi-Fi / BLE 完整性规则与规则登记护栏已通过本仓 commit `865aa0c` 与 Suncrow commit `5a2ed325` 提交并推送。** 两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
+本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致；`tests/test_snapshot_fidelity.py` 对 30 个文件逐字节锁定 SHA-256）。**2026-12-22 已把本仓当时的 27 个自研 skill 合入 Suncrow 主仓 `skills/`（Suncrow commit `c7709e55`）**；随后新增的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review` 与 `web-authz-review` / `web-injection-review` / `web-edge-review` 的分工修订经过校验后也已合入（Suncrow commit `bc20d0ae`；该次同步时两侧 42 个 skill 目录、105 个文件 SHA-256 一致）。主仓 11 个内置 skill 未被改动。**2026-12-23 已把当前 44 个 skill 目录、151 个文件同步到 Suncrow 工作区 `skills/`：33 个自研 skill 与 11 个内置快照逐文件 SHA-256 一致，目标仓 44 个 `SKILL.md` 的 frontmatter / name / description 校验全部通过；此次仅改动主仓 `skills/`，未触碰其中已有的文档与临时文件；该批已通过本仓 commit `7f06f11` 与 Suncrow commit `ab48b526` 提交并推送，此后的 Wi-Fi / BLE 完整性规则与规则登记护栏已通过本仓 commit `865aa0c` 与 Suncrow commit `5a2ed325` 提交并推送，serverless 规则表契约对齐已通过本仓 commit `714dc65` 与 Suncrow commit `3a7890b9` 提交并推送。** 两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
 
 **Suncrow 如何发现 skill（已对照主仓代码）**
 

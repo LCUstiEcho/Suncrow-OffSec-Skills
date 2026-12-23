@@ -59,7 +59,7 @@
 ### 0.3 验证状态（诚实记录）
 
 - 仓库校验：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；
-  `python -m unittest discover -s tests -p "test_*.py"` → 204 tests OK（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 140 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照完整性单测）。
+  `python -m unittest discover -s tests -p "test_*.py"` → 212 tests OK（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 148 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照完整性单测）。
 - 可执行层第一批：`check_serverless_config.py` 在 `tests/test_serverless_config_checker.py` 的夹具模板上离线实跑通过（16 个单测），**未在真实云账号实跑**；`web-authz-review/references/race-and-state-review.md` 的 curl / playwright-cli 配方为示例命令，**未在真实目标实跑**。
 - 可执行层第二批：其余 31 个自研 skill 各新增 1 个离线只读检查脚本与单测（共 31 个测试文件 / 140 个用例），只在仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实 OT / IoT 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。详见 §0.6。
 - 参考层第三批：4 篇自写 reference（CSP / WAF 策略评审、后量子迁移就绪度、HSM / 密钥硬件、LLM 红队工具评测）为方法论文档，**未做实验验证、未在真实环境实跑**；validator 新增「脚本须被本 skill 文档点名 + 自研脚本须被 tests 引用」两条约束（校验器单测 26 → 30）。详见 §0.7。
@@ -238,6 +238,23 @@
 **验证**：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 204 tests OK（32 校验器 + 16 serverless + 140 其余离线脚本 + 14 无线 + 2 内置快照完整性）；`--list-rules` 输出 14 条规则。现在 33/33 自研脚本都支持 `--json` / `--fail-on` / `--list-rules`。
 
 **文档同步**：`docs/COVERAGE.md`（§6.4）、`docs/STRUCTURE.md`、`docs/UPSTREAM.md`、`AGENTS.md` 与本文件；脚本与 SKILL.md 改动已同步到 Suncrow 工作区 `skills/`。
+
+### 0.11 checker 规则完整性与解析精度补强（2026-12-23）
+
+**问题**：继续审计 33 个自研离线 checker 时发现，邮件认证脚本会漏掉多条 SPF / DMARC、无效 DMARC 标签、`sp=none`、SPF `redirect` 与 `all` 冲突和 DKIM 测试模式，且把不同 owner 的合法记录混在一起计数；客户端存储脚本把 `SharedPreferences` 读取误当成写入；SSO 脚本在标量 OAuth 字段与空格分隔响应类型上存在漏报 / 误报。
+
+**落点**：
+
+- `skills/email-auth-review/scripts/check_email_dns.py`：规则 10 → 16。新增同一 owner 多条 SPF / DMARC、DMARC 无效策略 / pct / 对齐标签、`sp=none`、SPF `redirect` 与 `all` 冲突、DKIM `t=y`；多条记录改为按 owner 分组；nested TXT 字符串列表按 RFC 分段方式拼接；`rua=` 空值按缺失处理。单测 5 → 11。
+- `skills/client-storage-review/scripts/check_client_storage.py`：移除过于宽泛的 bare `SharedPreferences` 写 API 匹配，保留真实写入路径，避免读取密钥时误报。单测 4 → 5。
+- `skills/identity-sso-review/scripts/check_idp_metadata.py`：统一接受标量 / 数组字段；`code_challenge_methods_supported: "S256"` 不再误报；`response_types: ["code token"]` 等空格分隔值按 token 组件识别隐式流。单测 6 → 7。
+- `skills/email-auth-review/SKILL.md`、`skills/client-storage-review/SKILL.md`、`skills/identity-sso-review/SKILL.md` 与脚本 docstring 同步说明新规则和输入边界。
+
+**渗透能力有没有削弱**：没有。全部是离线只读 checker 的漏报 / 误报修复与规则补充；未删除既有规则、严重度、方法论或快照，也未新增 payload、投递、凭据采集或主动攻击流程。
+
+**验证**：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 212 tests OK（32 校验器 + 16 serverless + 148 其余离线脚本 + 14 无线 + 2 内置快照完整性）；三组定向测试 23/23 通过。脚本只在仓库夹具上离线实跑，**未在真实域、真实 App、真实 IdP / SP 上实跑**；输出仍是启发式候选。
+
+**文档同步**：`README.md`、`README_EN.md`、`docs/STRUCTURE.md`、`docs/COVERAGE.md`（§6.5）、`docs/UPSTREAM.md`、`AGENTS.md` 与本文件；改动同步到 Suncrow 工作区 `skills/`。
 
 ## 1. 结论摘要
 

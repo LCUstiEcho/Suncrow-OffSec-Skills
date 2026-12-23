@@ -10,6 +10,8 @@ Checks each ``skills/<name>/SKILL.md`` against the native-style conventions docu
 - files in ``references/`` are mentioned by at least one skill Markdown file (warning only).
 - no obvious secret patterns in text files under a skill.
 - Python files under a skill directory parse as Python source (``ast.parse``).
+- every Python script under ``skills/<name>/scripts/`` is named in that skill's Markdown, and every
+  self-authored script is named by at least one ``tests/test_*.py`` file (unit-test coverage).
 - descriptions of different skills are not near-duplicates (routing hygiene).
 - README.md and README_EN.md link every skill and do not link a non-existent one.
 - relative links in both READMEs, AGENTS.md and docs/*.md resolve.
@@ -55,6 +57,24 @@ MD_LINK_RE = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
 REF_MENTION_RE = re.compile(r"references/[A-Za-z0-9._/-]+\.(?:md|json|ya?ml|txt|py|sh|ps1)")
 TEXT_SUFFIXES = {".md", ".txt", ".json", ".yaml", ".yml", ".py", ".sh", ".ps1"}
 README_FILES = ("README.md", "README_EN.md")
+
+# Skills copied verbatim from the Suncrow main repository (docs/UPSTREAM.md §1). Their scripts are upstream
+# files kept byte-identical, so they are exempt from the self-authored unit-test requirement.
+SNAPSHOT_SKILLS = frozenset(
+    {
+        "api-recon",
+        "api-security",
+        "bbot-recon",
+        "codeaudit",
+        "edr-bypass-re",
+        "ghidra",
+        "patch-diff",
+        "playwright-cli",
+        "rea",
+        "scopesentry",
+        "third-party-code-review",
+    }
+)
 
 
 @dataclass
@@ -198,6 +218,31 @@ def _check_python_scripts(result: Result, where: str, skill_dir: Path) -> None:
             result.error(where, f"python syntax error in {rel}: {exc.msg} (line {exc.lineno})")
 
 
+def _check_script_coverage(result: Result, where: str, skill_dir: Path, root: Path) -> None:
+    """Every script must be documented in its skill; self-authored scripts need a unit test."""
+    scripts_dir = skill_dir / "scripts"
+    if not scripts_dir.is_dir():
+        return
+    scripts = sorted(p for p in scripts_dir.rglob("*.py") if p.is_file())
+    if not scripts:
+        return
+    docs = [p.read_text(encoding="utf-8") for p in skill_dir.rglob("*.md")]
+    tests_dir = root / "tests"
+    test_texts = (
+        [p.read_text(encoding="utf-8") for p in sorted(tests_dir.glob("test_*.py"))]
+        if tests_dir.is_dir()
+        else []
+    )
+    for script in scripts:
+        rel = script.relative_to(skill_dir).as_posix()
+        if not any(script.name in text for text in docs):
+            result.error(where, f"script is not documented in any skill markdown: {rel}")
+        if skill_dir.name in SNAPSHOT_SKILLS:
+            continue
+        if not any(script.name in text for text in test_texts):
+            result.error(where, f"self-authored script has no unit test under tests/: {rel}")
+
+
 def _readme_index_check(result: Result, root: Path, skill_names: list[str]) -> None:
     for filename in README_FILES:
         readme = root / filename
@@ -275,6 +320,7 @@ def validate_repo(root: Path) -> Result:
         _check_reference_usage(result, where, skill_dir)
         _scan_secrets(result, where, skill_dir)
         _check_python_scripts(result, where, skill_dir)
+        _check_script_coverage(result, where, skill_dir, root)
 
     for i in range(len(descriptions)):
         for j in range(i + 1, len(descriptions)):

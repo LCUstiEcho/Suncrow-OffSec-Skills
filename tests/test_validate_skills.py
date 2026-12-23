@@ -237,11 +237,8 @@ class ValidateSkillsTests(unittest.TestCase):
         )
 
     def test_valid_python_script_passes(self) -> None:
-        skill_dir = make_skill(self.root)
-        (skill_dir / "scripts").mkdir()
-        (skill_dir / "scripts" / "helper.py").write_text(
-            '"""Helper."""\n\n\ndef run() -> int:\n    return 0\n', encoding="utf-8"
-        )
+        make_skill(self.root)
+        self.add_script(filename="helper.py", documented=True, tested=True)
         self.write_readme(["example-skill"])
         result = vs.validate_repo(self.root)
         self.assertEqual(result.errors, [])
@@ -253,6 +250,57 @@ class ValidateSkillsTests(unittest.TestCase):
         (self.root / "docs" / "guide.md").write_text("# Guide\n\nSee [missing](../missing.md).\n", encoding="utf-8")
         result = vs.validate_repo(self.root)
         self.assertTrue(any(e.startswith("docs/guide.md: broken relative link") for e in result.errors))
+
+    def add_script(
+        self, name: str = "example-skill", filename: str = "check_thing.py", *, documented: bool, tested: bool
+    ) -> None:
+        skill_dir = self.root / "skills" / name
+        (skill_dir / "scripts").mkdir(parents=True, exist_ok=True)
+        (skill_dir / "scripts" / filename).write_text('"""Helper."""\n', encoding="utf-8")
+        if documented:
+            skill_md = skill_dir / "SKILL.md"
+            skill_md.write_text(
+                skill_md.read_text(encoding="utf-8") + f"\nSee `scripts/{filename}` for the offline check.\n",
+                encoding="utf-8",
+            )
+        if tested:
+            tests_dir = self.root / "tests"
+            tests_dir.mkdir(exist_ok=True)
+            (tests_dir / "test_example.py").write_text(f'"""Covers {filename}."""\n', encoding="utf-8")
+
+    def test_documented_and_tested_script_passes(self) -> None:
+        make_skill(self.root)
+        self.add_script(documented=True, tested=True)
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertEqual(result.errors, [])
+
+    def test_script_must_be_documented_in_skill_markdown(self) -> None:
+        make_skill(self.root)
+        self.add_script(documented=False, tested=True)
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertIn(
+            "skills/example-skill: script is not documented in any skill markdown: scripts/check_thing.py",
+            result.errors,
+        )
+
+    def test_self_authored_script_needs_unit_test(self) -> None:
+        make_skill(self.root)
+        self.add_script(documented=True, tested=False)
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertIn(
+            "skills/example-skill: self-authored script has no unit test under tests/: scripts/check_thing.py",
+            result.errors,
+        )
+
+    def test_snapshot_script_is_exempt_from_unit_test(self) -> None:
+        make_skill(self.root, "api-recon")
+        self.add_script("api-recon", documented=True, tested=False)
+        self.write_readme(["api-recon"])
+        result = vs.validate_repo(self.root)
+        self.assertEqual(result.errors, [])
 
     def test_repository_itself_is_valid(self) -> None:
         result = vs.validate_repo(REPO_ROOT)
@@ -304,6 +352,7 @@ class ValidateSkillsTests(unittest.TestCase):
                 "web-injection-review",
                 "web-ssrf-review",
                 "web-xss-review",
+                "wireless-security-review",
             ],
         )
 

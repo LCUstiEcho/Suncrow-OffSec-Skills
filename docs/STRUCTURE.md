@@ -1,6 +1,6 @@
 # 仓库结构与类目设计
 
-> 更新：2026-12-22
+> 更新：2026-12-23
 > 本文是目录结构、类目划分与新增落点的说明文档；[`README.md`](../README.md)（简体中文，默认）与 [`README_EN.md`](../README_EN.md)（English）只保留概览、类目索引以及与 Suncrow 的联动方式。
 
 ## 1. 设计原则
@@ -9,7 +9,7 @@
 - **类目用于组织与检索，不是目录层级**：在中英文 README 按类目分节登记；本文定义类目词表与规划。`skills/` 不因类目增加而嵌套。
 - **一个库、两类来源**：面向 Suncrow 的 skill 与任何 skills 兼容 agent 可用的通用 skill 放在同一个 `skills/` 扁平根里。来源只有两类：
   - **Suncrow 内置快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制（基线 Suncrow commit `0a2b310`，2026-12-22），保留原名、正文、脚本与参考资料；
-  - **本仓自研（32 个）**：按本仓规范编写，Suncrow 只是可选的优先数据源。
+  - **本仓自研（33 个）**：按本仓规范编写，Suncrow 只是可选的优先数据源。
 - **命名以能力为准**：本仓自研 skill 用 `<域>-<能力>`，小写 kebab-case；只有离开 Suncrow 就不成立的自研 skill 才带 `suncrow-` 前缀。内置快照保留主仓原名（`ghidra`、`rea`、`codeaudit`、`scopesentry` 等），不因命名规则重命名。
 - **frontmatter 原生风格**：只有 `name` + `description`（可选客户端支持的字段如 `allowed-tools`、`mcps`）；类目在 README，Suncrow 基线 / 验证状态 / 来源在正文「维护信息」。
 - **一个 skill 只做一类任务**：常驻指令放 `SKILL.md`，长资料放 `references/`；`scripts/`、`assets/` 仅按需存在。
@@ -17,7 +17,7 @@
 
 ## 2. 整个仓库完整目录
 
-下面是从仓库根开始的完整目录树，**只列仓库中真实存在的目录和文件**。`skills/` 保持原生扁平：`skills/` 的直接子目录只有已落地的 43 个 skill，行尾 `[类目]` 只是注释，**不是目录名**；`skills/` 下没有 `ops/`、`cloud/` 之类的类目目录。规划说明见 §2.1。
+下面是从仓库根开始的完整目录树，**只列仓库中真实存在的目录和文件**。`skills/` 保持原生扁平：`skills/` 的直接子目录只有已落地的 44 个 skill，行尾 `[类目]` 只是注释，**不是目录名**；`skills/` 下没有 `ops/`、`cloud/` 之类的类目目录。规划说明见 §2.1。
 
 ```text
 Suncrow-OffSec-Skills/
@@ -45,10 +45,44 @@ Suncrow-OffSec-Skills/
 │  └─ validate_skills.py                    # 校验器（结构 + 链接 + reference 使用 + secret + Python 脚本语法 + 描述相似度）
 ├─ templates/
 │  └─ SKILL.md                              # 新 skill 模板（原生风格 frontmatter）
-├─ tests/
-│  ├─ test_serverless_config_checker.py     # 15 个 unittest：cloud-serverless-review 离线检查脚本
-│  └─ test_validate_skills.py               # 26 个 unittest（含「仓库自身必须通过」）
-└─ skills/                                  # 扁平发现根：真实只含 43 个 <name>/ 目录，没有类目目录
+├─ tests/                                   # 198 个 unittest：30 校验器 + 15 serverless + 140 离线脚本 + 11 无线 + 2 快照
+│  ├─ checker_test_support.py               # 测试辅助：按路径加载 skills/*/scripts/*.py（非测试模块）
+│  ├─ test_build_report.py                  # 5 个：pentest-report
+│  ├─ test_check_ad_export.py               # 4 个：identity-ad-review
+│  ├─ test_check_android_manifest.py        # 4 个：mobile-android-review
+│  ├─ test_check_artifacts.py               # 4 个：supply-chain-intake-review
+│  ├─ test_check_authz_matrix.py            # 4 个：web-authz-review
+│  ├─ test_check_client_storage.py          # 4 个：client-storage-review
+│  ├─ test_check_deploy_config.py           # 4 个：suncrow-scan-ops
+│  ├─ test_check_edge_config.py             # 4 个：web-edge-review
+│  ├─ test_check_email_dns.py               # 5 个：email-auth-review
+│  ├─ test_check_firmware_manifest.py       # 3 个：hardware-firmware-review
+│  ├─ test_check_iac_exposure.py            # 5 个：cloud-iac-review
+│  ├─ test_check_iam_policies.py            # 5 个：cloud-iam-review
+│  ├─ test_check_idp_metadata.py            # 6 个：identity-sso-review
+│  ├─ test_check_ios_plist.py               # 5 个：mobile-ios-review
+│  ├─ test_check_iot_config.py              # 3 个：iot-device-review
+│  ├─ test_check_jwt_config.py              # 5 个：crypto-jwt-review
+│  ├─ test_check_k8s_workloads.py           # 5 个：cloud-container-review
+│  ├─ test_check_llm_config.py              # 4 个：llm-app-security-review
+│  ├─ test_check_ot_zones.py                # 4 个：ot-network-review
+│  ├─ test_check_path_join.py               # 4 个：web-file-access-review
+│  ├─ test_check_secret_hygiene.py          # 5 个：crypto-secrets-review
+│  ├─ test_check_segmentation_rules.py      # 4 个：network-internal-review
+│  ├─ test_check_service_exposure.py        # 5 个：network-service-review
+│  ├─ test_check_source_sinks.py            # 4 个：web-injection-review
+│  ├─ test_check_storage_config.py          # 5 个：cloud-storage-review
+│  ├─ test_check_tls_config.py              # 5 个：crypto-tls-review
+│  ├─ test_check_url_allowlist.py           # 3 个：web-ssrf-review
+│  ├─ test_check_wireless_posture.py        # 11 个：wireless-security-review
+│  ├─ test_check_workflows.py               # 5 个：cicd-pipeline-review
+│  ├─ test_check_xss_sinks.py               # 3 个：web-xss-review
+│  ├─ test_normalize_assets.py              # 6 个：recon-asset-intake
+│  ├─ test_serverless_config_checker.py     # 15 个：cloud-serverless-review
+│  ├─ test_snapshot_fidelity.py             # 2 个：11 个内置快照 / 30 个文件的 SHA-256 锁定
+│  ├─ test_triage_findings.py               # 8 个：vuln-triage
+│  └─ test_validate_skills.py               # 30 个（含「仓库自身必须通过」）
+└─ skills/                                  # 扁平发现根：真实只含 44 个 <name>/ 目录，没有类目目录
    ├─ api-recon/                            # [recon]
    │  ├─ SKILL.md
    │  ├─ reference.md                       # grep 配方、config 模板、参数逆向、site_map 模板等
@@ -69,24 +103,34 @@ Suncrow-OffSec-Skills/
    │  └─ SKILL.md
    ├─ cicd-pipeline-review/                 # [devsecops] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ cicd-review-checklist.md        # 触发器边界、权限令牌、表达式注入、第三方 action、OIDC、runner、制品缓存检查表
+   │  ├─ references/
+   │  │  └─ cicd-review-checklist.md        # 触发器边界、权限令牌、表达式注入、第三方 action、OIDC、runner、制品缓存检查表
+   │  └─ scripts/
+   │     └─ check_workflows.py              # 离线只读检查（GitHub Actions / GitLab CI 工作流配置）
    ├─ client-storage-review/                # [mobile] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ client-storage-checklist.md     # 各平台存储位置、保护属性与泄漏面检查表
+   │  ├─ references/
+   │  │  └─ client-storage-checklist.md     # 各平台存储位置、保护属性与泄漏面检查表
+   │  └─ scripts/
+   │     └─ check_client_storage.py         # 离线只读检查（本地客户端存储配置 / 源码线索）
    ├─ cloud-container-review/               # [cloud] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ container-review-checklist.md   # 镜像、Pod 安全上下文、RBAC、网络与准入检查表
+   │  ├─ references/
+   │  │  └─ container-review-checklist.md   # 镜像、Pod 安全上下文、RBAC、网络与准入检查表
+   │  └─ scripts/
+   │     └─ check_k8s_workloads.py          # 离线只读检查（Kubernetes 工作负载清单）
    ├─ cloud-iac-review/                     # [cloud] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ iac-review-checklist.md         # 变量、网络、身份、存储、模块与状态检查表
+   │  ├─ references/
+   │  │  └─ iac-review-checklist.md         # 变量、网络、身份、存储、模块与状态检查表
+   │  └─ scripts/
+   │     └─ check_iac_exposure.py           # 离线只读检查（Terraform 等 IaC 配置暴露面）
    ├─ cloud-iam-review/                     # [cloud] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ iam-review-checklist.md         # 身份类型、策略检查、高风险组合与矩阵模板
+   │  ├─ references/
+   │  │  └─ iam-review-checklist.md         # 身份类型、策略检查、高风险组合与矩阵模板
+   │  └─ scripts/
+   │     └─ check_iam_policies.py           # 离线只读检查（IAM / 角色策略 JSON / YAML）
    ├─ cloud-serverless-review/              # [cloud] 本仓自研，通用
    │  ├─ SKILL.md
    │  ├─ references/
@@ -96,80 +140,116 @@ Suncrow-OffSec-Skills/
    │     └─ check_serverless_config.py      # 离线模板检查脚本（SAM / CloudFormation / serverless.yml，含单测）
    ├─ cloud-storage-review/                 # [cloud] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ storage-review-checklist.md     # 公共访问、共享链接、加密、韧性与审计检查表
+   │  ├─ references/
+   │  │  └─ storage-review-checklist.md     # 公共访问、共享链接、加密、韧性与审计检查表
+   │  └─ scripts/
+   │     └─ check_storage_config.py         # 离线只读检查（对象存储 / 共享存储配置）
    ├─ codeaudit/                            # [code-audit]
    │  └─ SKILL.md
    ├─ crypto-jwt-review/                    # [crypto] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ jwt-review-checklist.md         # 算法、密钥、声明、生命周期与自有令牌验证表
+   │  ├─ references/
+   │  │  └─ jwt-review-checklist.md         # 算法、密钥、声明、生命周期与自有令牌验证表
+   │  └─ scripts/
+   │     └─ check_jwt_config.py             # 离线只读检查（JWT 校验配置 / 源码线索）
    ├─ crypto-secrets-review/                # [crypto] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ secrets-review-checklist.md     # 密钥台账、存放、访问、轮换与泄漏面检查表
+   │  ├─ references/
+   │  │  ├─ hsm-key-hardware-review.md      # HSM / KMS / TPM：合规级别、密钥层级、职责分离、备份恢复、轮换销毁、审计与失败语义
+   │  │  └─ secrets-review-checklist.md     # 密钥台账、存放、访问、轮换与泄漏面检查表
+   │  └─ scripts/
+   │     └─ check_secret_hygiene.py         # 离线只读检查（仓库 / 配置中的密钥卫生线索）
    ├─ crypto-tls-review/                    # [crypto] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ tls-review-checklist.md         # 协议套件、证书链、传输加固与运维检查表
+   │  ├─ references/
+   │  │  ├─ pq-migration-review.md          # 后量子迁移就绪度：密码资产盘点、密码敏捷性、无害核对与迁移路线
+   │  │  └─ tls-review-checklist.md         # 协议套件、证书链、传输加固与运维检查表
+   │  └─ scripts/
+   │     └─ check_tls_config.py             # 离线只读检查（TLS / 证书 / 代理配置）
    ├─ edr-bypass-re/                        # [binary]
    │  └─ SKILL.md
    ├─ email-auth-review/                    # [recon] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ email-auth-checklist.md         # SPF / DKIM / DMARC 记录字段、对齐、子域覆盖与相关控制检查表
-   │     └─ verification-and-remediation.md # 只读采集、证据分级、优先级口径与分阶段修复模板
+   │  ├─ references/
+   │  │  ├─ email-auth-checklist.md         # SPF / DKIM / DMARC 记录字段、对齐、子域覆盖与相关控制检查表
+   │  │  └─ verification-and-remediation.md # 只读采集、证据分级、优先级口径与分阶段修复模板
+   │  └─ scripts/
+   │     └─ check_email_dns.py              # 离线只读检查（本地采集的 SPF / DKIM / DMARC / MTA-STS 记录）
    ├─ ghidra/                               # [binary]
    │  └─ SKILL.md
    ├─ hardware-firmware-review/             # [hardware] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ firmware-review-checklist.md    # 镜像、启动与更新、凭据、服务与组件检查表
+   │  ├─ references/
+   │  │  └─ firmware-review-checklist.md    # 镜像、启动与更新、凭据、服务与组件检查表
+   │  └─ scripts/
+   │     └─ check_firmware_manifest.py      # 离线只读检查（固件清单 / 镜像元数据）
    ├─ identity-ad-review/                   # [identity] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ ad-review-checklist.md          # 特权组、ACL、GPO、Kerberos 委派、AD CS 检查表
+   │  ├─ references/
+   │  │  └─ ad-review-checklist.md          # 特权组、ACL、GPO、Kerberos 委派、AD CS 检查表
+   │  └─ scripts/
+   │     └─ check_ad_export.py              # 离线只读检查（导出的 AD 对象 / 权限快照）
    ├─ identity-sso-review/                  # [identity] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ sso-review-checklist.md         # MFA 策略、OAuth 客户端、SAML、会话与预配检查表
+   │  ├─ references/
+   │  │  └─ sso-review-checklist.md         # MFA 策略、OAuth 客户端、SAML、会话与预配检查表
+   │  └─ scripts/
+   │     └─ check_idp_metadata.py           # 离线只读检查（IdP / OAuth / SAML 元数据）
    ├─ iot-device-review/                    # [hardware] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ iot-review-checklist.md         # 设备身份、配网、协议、云绑定与退役检查表
+   │  ├─ references/
+   │  │  └─ iot-review-checklist.md         # 设备身份、配网、协议、云绑定与退役检查表
+   │  └─ scripts/
+   │     └─ check_iot_config.py             # 离线只读检查（IoT 设备 / 云绑定配置）
    ├─ llm-app-security-review/              # [llm-security] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ agentic-mcp-checklist.md        # Agentic AI / MCP 专项：工具供应链、身份委托、记忆、多 Agent、运行时、审计
-   │     ├─ severity-report.md              # 证据分级、定级口径、报告与复测模板
-   │     └─ test-matrix.md                  # 六维度检查表（无害 canary 测试设计）
+   │  ├─ references/
+   │  │  ├─ agentic-mcp-checklist.md        # Agentic AI / MCP 专项：工具供应链、身份委托、记忆、多 Agent、运行时、审计
+   │  │  ├─ redteam-tooling-evaluation.md   # LLM 红队 / 评测工具选型与使用评审（不含安装命令）
+   │  │  ├─ severity-report.md              # 证据分级、定级口径、报告与复测模板
+   │  │  └─ test-matrix.md                  # 六维度检查表（无害 canary 测试设计）
+   │  └─ scripts/
+   │     └─ check_llm_config.py             # 离线只读检查（LLM 应用 / Agent 配置与提示模板线索）
    ├─ mobile-android-review/                # [mobile] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ android-review-checklist.md     # 清单与组件、WebView、网络、存储与 SDK 检查表
+   │  ├─ references/
+   │  │  └─ android-review-checklist.md     # 清单与组件、WebView、网络、存储与 SDK 检查表
+   │  └─ scripts/
+   │     └─ check_android_manifest.py       # 离线只读检查（AndroidManifest.xml）
    ├─ mobile-ios-review/                    # [mobile] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ ios-review-checklist.md         # plist / entitlements、深链、WKWebView、Keychain 检查表
+   │  ├─ references/
+   │  │  └─ ios-review-checklist.md         # plist / entitlements、深链、WKWebView、Keychain 检查表
+   │  └─ scripts/
+   │     └─ check_ios_plist.py              # 离线只读检查（Info.plist / entitlements）
    ├─ network-internal-review/              # [network] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ internal-segmentation-checklist.md  # 安全域、规则、路由与可达矩阵模板
+   │  ├─ references/
+   │  │  └─ internal-segmentation-checklist.md  # 安全域、规则、路由与可达矩阵模板
+   │  └─ scripts/
+   │     └─ check_segmentation_rules.py     # 离线只读检查（防火墙 / 安全组 / 分段规则）
    ├─ network-service-review/               # [network] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ service-review-checklist.md     # 通用检查项与按服务类别的暴露 / 配置检查表
+   │  ├─ references/
+   │  │  └─ service-review-checklist.md     # 通用检查项与按服务类别的暴露 / 配置检查表
+   │  └─ scripts/
+   │     └─ check_service_exposure.py       # 离线只读检查（服务清单 / 端口暴露）
    ├─ ot-network-review/                    # [hardware] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     └─ ot-review-checklist.md          # 安全计划、区域通道、资产协议、工程站与恢复检查表
+   │  ├─ references/
+   │  │  └─ ot-review-checklist.md          # 安全计划、区域通道、资产协议、工程站与恢复检查表
+   │  └─ scripts/
+   │     └─ check_ot_zones.py               # 离线只读检查（OT 区域 / 通道配置）
    ├─ patch-diff/                           # [binary]
    │  └─ SKILL.md
    ├─ pentest-report/                       # [report] 本仓自研，通用，Suncrow 优先
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ report-structure.md             # 通用交付版式、字段映射、统计口径
-   │     └─ suncrow-report-pipeline.md      # 「Suncrow 模式」：/api/report 渲染规则、导出、流量端点
+   │  ├─ references/
+   │  │  ├─ report-structure.md             # 通用交付版式、字段映射、统计口径
+   │  │  ├─ suncrow-report-pipeline.md      # 「Suncrow 模式」：/api/report 渲染规则、导出、流量端点
+   │  │  └─ verification-and-remediation.md # 离线草稿脚本的规则表、缺口复核与回归步骤
+   │  └─ scripts/
+   │     └─ build_report.py                 # 离线只读：由本地导出的 findings 渲染 Markdown 草稿并列出缺口
    ├─ playwright-cli/                       # [web]
    │  ├─ SKILL.md
    │  └─ references/
@@ -186,72 +266,101 @@ Suncrow-OffSec-Skills/
    │  └─ SKILL.md
    ├─ recon-asset-intake/                   # [recon] 本仓自研，通用，Suncrow 优先
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ normalization-and-intake.md     # 字段映射、去重键、边界过滤与 intake 表模板
-   │     └─ suncrow-asset-intake.md         # 「Suncrow 模式」：只读资产 MCP / REST 参数与写入边界
+   │  ├─ references/
+   │  │  ├─ normalization-and-intake.md     # 字段映射、去重键、边界过滤与 intake 表模板
+   │  │  ├─ suncrow-asset-intake.md         # 「Suncrow 模式」：只读资产 MCP / REST 参数与写入边界
+   │  │  └─ verification-and-remediation.md # 离线归一化脚本的规则表、候选复核与回归步骤
+   │  └─ scripts/
+   │     └─ normalize_assets.py             # 离线只读：本地资产清单归一化、去重、范围核对
    ├─ scopesentry/                          # [ops]
    │  └─ SKILL.md
    ├─ suncrow-scan-ops/                     # [ops] 本仓自研，Suncrow 专属（唯一带 suncrow- 前缀）
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ deploy-contract.md
-   │     └─ troubleshooting.md
+   │  ├─ references/
+   │  │  ├─ deploy-contract.md
+   │  │  └─ troubleshooting.md
+   │  └─ scripts/
+   │     └─ check_deploy_config.py          # 离线只读检查（部署配置 / compose 契约线索）
    ├─ supply-chain-intake-review/           # [supply-chain] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ intake-checklist.md             # 通用 / 包 / 镜像 / 模型 / 数据集 / CI 与扩展检查表
-   │     └─ provenance-license.md           # 来源信号、许可兼容性、四档准入结论与记录模板
+   │  ├─ references/
+   │  │  ├─ intake-checklist.md             # 通用 / 包 / 镜像 / 模型 / 数据集 / CI 与扩展检查表
+   │  │  └─ provenance-license.md           # 来源信号、许可兼容性、四档准入结论与记录模板
+   │  └─ scripts/
+   │     └─ check_artifacts.py              # 离线只读检查（制品清单元数据 / 来源与许可线索）
    ├─ third-party-code-review/              # [supply-chain]
    │  └─ SKILL.md
    ├─ vuln-triage/                          # [vuln] 本仓自研，通用，Suncrow 优先
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ suncrow-finding-model.md        # 「Suncrow 模式」数据源：FindingDTO / 枚举 / PoE / 端点
-   │     └─ triage-rubric.md                # 通用判定矩阵、定级与处置映射
+   │  ├─ references/
+   │  │  ├─ suncrow-finding-model.md        # 「Suncrow 模式」数据源：FindingDTO / 枚举 / PoE / 端点
+   │  │  ├─ triage-rubric.md                # 通用判定矩阵、定级与处置映射
+   │  │  └─ verification-and-remediation.md # 离线脚本的规则表、候选复核与回归步骤
+   │  └─ scripts/
+   │     └─ triage_findings.py              # 离线只读：本地导出 findings 的字段 / 去重 / 证据缺口核对
    ├─ web-authz-review/                     # [web] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ evidence-report.md              # 权限矩阵、证据分级、定级口径、发现与复测模板
-   │     ├─ race-and-state-review.md        # 状态机建模、竞态类别、无害并发验证配方、证据判定与根因修复
-   │     └─ test-matrix.md                  # 六维度授权评测检查表（双账号 + 无害 canary）
+   │  ├─ references/
+   │  │  ├─ evidence-report.md              # 权限矩阵、证据分级、定级口径、发现与复测模板
+   │  │  ├─ race-and-state-review.md        # 状态机建模、竞态类别、无害并发验证配方、证据判定与根因修复
+   │  │  └─ test-matrix.md                  # 六维度授权评测检查表（双账号 + 无害 canary）
+   │  └─ scripts/
+   │     └─ check_authz_matrix.py           # 离线只读检查（授权矩阵 / 测试矩阵）
    ├─ web-edge-review/                      # [web] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ cache-review-checklist.md       # 缓存键、投毒 / 欺骗、敏感响应隔离与清理检查表
-   │     └─ edge-protocol-checklist.md      # 请求分帧、规范化、HPP、Host / 转发头与走私边界
+   │  ├─ references/
+   │  │  ├─ cache-review-checklist.md       # 缓存键、投毒 / 欺骗、敏感响应隔离与清理检查表
+   │  │  └─ edge-protocol-checklist.md      # 请求分帧、规范化、HPP、Host / 转发头与走私边界
+   │  └─ scripts/
+   │     └─ check_edge_config.py            # 离线只读检查（反向代理 / CDN / 缓存配置）
    ├─ web-file-access-review/               # [web] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ file-access-checklist.md        # 路径解码 / 规范化、遍历、包含、归档解压、静态服务与文件处理检查表
-   │     └─ verification-and-remediation.md # 自建 canary 验证、证据分级、定级口径与修复回归模板
+   │  ├─ references/
+   │  │  ├─ file-access-checklist.md        # 路径解码 / 规范化、遍历、包含、归档解压、静态服务与文件处理检查表
+   │  │  └─ verification-and-remediation.md # 自建 canary 验证、证据分级、定级口径与修复回归模板
+   │  └─ scripts/
+   │     └─ check_path_join.py              # 离线只读检查（源码中的路径拼接 / 文件访问 sink）
    ├─ web-injection-review/                 # [web] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ injection-checklist.md          # 按类别的注入检查表（SQL / NoSQL / 命令 / 模板 / 表达式 / LDAP / XPath / XXE / 反序列化 / 头 / 二次）
-   │     └─ verification-and-evidence.md    # 探针分级、误报排除、定级口径、发现与复测模板
+   │  ├─ references/
+   │  │  ├─ injection-checklist.md          # 按类别的注入检查表（SQL / NoSQL / 命令 / 模板 / 表达式 / LDAP / XPath / XXE / 反序列化 / 头 / 二次）
+   │  │  └─ verification-and-evidence.md    # 探针分级、误报排除、定级口径、发现与复测模板
+   │  └─ scripts/
+   │     └─ check_source_sinks.py           # 离线只读检查（源码危险 sink 文本扫描，不带 payload）
    ├─ web-ssrf-review/                      # [web] 本仓自研，通用
    │  ├─ SKILL.md
-   │  └─ references/
-   │     ├─ ssrf-checklist.md               # URL 输入面、目标 / scheme / IP / DNS / 重定向 / egress 检查表
-   │     └─ verification-and-remediation.md # canary 验证、证据分级、定级与修复回归模板
-   └─ web-xss-review/                       # [web] 本仓自研，通用
+   │  ├─ references/
+   │  │  ├─ ssrf-checklist.md               # URL 输入面、目标 / scheme / IP / DNS / 重定向 / egress 检查表
+   │  │  └─ verification-and-remediation.md # canary 验证、证据分级、定级与修复回归模板
+   │  └─ scripts/
+   │     └─ check_url_allowlist.py          # 离线只读检查（出站 URL / 允许列表配置）
+   ├─ web-xss-review/                       # [web] 本仓自研，通用
+   │  ├─ SKILL.md
+   │  ├─ references/
+   │  │  ├─ csp-and-waf-review.md           # CSP 逐指令与信任来源、Trusted Types、WAF 覆盖与“假覆盖”信号、无害自查与修复
+   │  │  └─ xss-checklist.md                # 渲染上下文、类型、DOM source/sink、CSP、净化器、框架对照与误报
+   │  └─ scripts/
+   │     └─ check_xss_sinks.py              # 离线只读检查（源码 XSS sink / 渲染上下文线索）
+   └─ wireless-security-review/             # [network] 本仓自研，通用
       ├─ SKILL.md
-      └─ references/
-         └─ xss-checklist.md                # 渲染上下文、类型、DOM source/sink、CSP、净化器、框架对照与误报
+      ├─ references/
+      │  └─ wireless-review-checklist.md    # Wi-Fi / BLE 配置、信任边界、采集证据与修复检查表
+      └─ scripts/
+         └─ check_wireless_posture.py       # 离线只读检查（本地 Wi-Fi / BLE 姿态导出物的候选）
 ```
 
 说明：
 
-- **`[类目]` 只是行尾注释，不是目录**：`skills/` 下只有上面 43 个真实 skill 目录（11 个 Suncrow 内置快照 + 32 个本仓自研）。内置快照为 `api-recon`、`api-security`、`bbot-recon`、`codeaudit`、`edr-bypass-re`、`ghidra`、`patch-diff`、`playwright-cli`、`rea`、`scopesentry`、`third-party-code-review`（原样复制，保留原名与内部布局）；其余 32 个为本仓自研，均在 README 标注来源 `本仓`。新增 skill 时直接在 `skills/` 下建 `<name>/SKILL.md`，不建类目目录或占位目录。
-- 原规划的 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）与 18 个自研目录，连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，**已全部落地**并出现在上面的真实目录树里；2026-12-22 按上游主题覆盖复盘又补齐 3 个自研 skill（`web-injection-review`、`web-xss-review`、`cicd-pipeline-review`，并新增 `devsecops` 类目），持续复盘再追加 `web-edge-review` 与 `web-ssrf-review`；2026-12-23 可执行层第一批补 `cloud-serverless-review`（带离线检查脚本与单测）并给 `web-authz-review` 增补竞态 / 状态机 reference；不存在未创建的占位目录。类目登记见 §3.1，后续扩展方向与候选 backlog 见 §3.2 与 [`COVERAGE.md`](COVERAGE.md) §7。
+- **`[类目]` 只是行尾注释，不是目录**：`skills/` 下只有上面 44 个真实 skill 目录（11 个 Suncrow 内置快照 + 33 个本仓自研）。内置快照为 `api-recon`、`api-security`、`bbot-recon`、`codeaudit`、`edr-bypass-re`、`ghidra`、`patch-diff`、`playwright-cli`、`rea`、`scopesentry`、`third-party-code-review`（原样复制，保留原名与内部布局）；其余 33 个为本仓自研，均在 README 标注来源 `本仓`。新增 skill 时直接在 `skills/` 下建 `<name>/SKILL.md`，不建类目目录或占位目录。
+- 原规划的 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）与 18 个自研目录，连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，**已全部落地**并出现在上面的真实目录树里；2026-12-22 按上游主题覆盖复盘又补齐 3 个自研 skill（`web-injection-review`、`web-xss-review`、`cicd-pipeline-review`，并新增 `devsecops` 类目），持续复盘再追加 `web-edge-review` 与 `web-ssrf-review`；2026-12-23 可执行层第一批补 `cloud-serverless-review`（带离线检查脚本与单测）并给 `web-authz-review` 增补竞态 / 状态机 reference，第二批为其余 31 个自研 skill 全部补齐离线只读检查脚本与单测，第三批补 4 篇深度 reference，第四批补无线安全评审 `wireless-security-review` 与离线姿态检查脚本（33/33 自研 skill 均有脚本）；不存在未创建的占位目录。类目登记见 §3.1，后续扩展方向与候选 backlog 见 §3.2 与 [`COVERAGE.md`](COVERAGE.md) §7。
 - `skills/` 下**没有 `skills/README.md`**：Suncrow 的加载器会读取 skill 根目录下的顶层 `.md` 文件作为候选（`server/pathconfine.go` `loadSkillsConfined`），因此本目录要保持干净，才能把本仓 `skills/` 直接当作 `SUNCROW_SKILL_DIR` 使用。
-- 快照保真：11 个目录 / 30 个文件与 Suncrow `0a2b310` 逐文件 SHA-256 一致，暂存后的 Git blob 哈希也 30/30 一致；`.gitattributes` 对上游以 CRLF 存储的 4 个文件（`api-recon/reference.md` 与 3 个 scripts 文件）禁用换行转换，避免 Windows 的 `core.autocrlf` 改写快照。
+- 快照保真：11 个目录 / 30 个文件与 Suncrow `0a2b310` 逐文件 SHA-256 一致，暂存后的 Git blob 哈希也 30/30 一致；`tests/test_snapshot_fidelity.py` 锁定 30 个文件的 SHA-256 与文件集合，任何意外删改都会失败。`.gitattributes` 对上游以 CRLF 存储的 4 个文件（`api-recon/reference.md` 与 3 个 scripts 文件）禁用换行转换，避免 Windows 的 `core.autocrlf` 改写快照。
 
 ### 2.1 规划目录状态（已全部落地）
 
-截至 2026-12-23，原规划的 18 个目录已全部落地：`recon-asset-intake`（recon）；`cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review`、`cloud-serverless-review`（cloud）；`network-service-review`、`network-internal-review`（network）；`identity-ad-review`、`identity-sso-review`（identity）；`mobile-android-review`、`mobile-ios-review`、`client-storage-review`（mobile）；`crypto-jwt-review`、`crypto-tls-review`、`crypto-secrets-review`（crypto）；`hardware-firmware-review`、`iot-device-review`、`ot-network-review`（hardware）。连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，覆盖复盘后补齐的 `web-injection-review`、`web-xss-review`、`cicd-pipeline-review`（`devsecops` 类目），持续复盘追加的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`，以及可执行层第一批的 `cloud-serverless-review`，本仓自研共 32 个，加上 11 个内置快照合计 43 个 skill、17 个类目。
+截至 2026-12-23，原规划的 18 个目录已全部落地：`recon-asset-intake`（recon）；`cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review`、`cloud-serverless-review`（cloud）；`network-service-review`、`network-internal-review`、`wireless-security-review`（network）；`identity-ad-review`、`identity-sso-review`（identity）；`mobile-android-review`、`mobile-ios-review`、`client-storage-review`（mobile）；`crypto-jwt-review`、`crypto-tls-review`、`crypto-secrets-review`（crypto）；`hardware-firmware-review`、`iot-device-review`、`ot-network-review`（hardware）。连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，覆盖复盘后补齐的 `web-injection-review`、`web-xss-review`、`cicd-pipeline-review`（`devsecops` 类目），持续复盘追加的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`，以及第四批的 `wireless-security-review`，本仓自研共 33 个，加上 11 个内置快照合计 44 个 skill、17 个类目。
 
-当前**没有未创建的规划目录，也不预留占位目录**：`skills/` 下每个目录都有 `SKILL.md` 与按需的 `references/`、`scripts/`，真实清单见 §2，类目归属见 §3.1。后续新增 skill 或类目时，先在 §3.2 记录方向与边界，落地时才在 `skills/` 下建 `<name>/SKILL.md`（扁平，与现有 43 个同级，不建类目目录），并同步中英文 README、校验器测试与各处计数。
+当前**没有未创建的规划目录，也不预留占位目录**：`skills/` 下每个目录都有 `SKILL.md` 与按需的 `references/`、`scripts/`，真实清单见 §2，类目归属见 §3.1。后续新增 skill 或类目时，先在 §3.2 记录方向与边界，落地时才在 `skills/` 下建 `<name>/SKILL.md`（扁平，与现有 44 个同级，不建类目目录），并同步中英文 README、校验器测试与各处计数。
 
 ## 3. 类目设计
 
@@ -279,14 +388,14 @@ Suncrow-OffSec-Skills/
 
 ### 3.2 后续扩展方向（不建目录，仅记录）
 
-原规划的 6 个类目与 18 个自研目录已全部落地（见 §2.1 与 §3.1）；2026-12-22 覆盖复盘又补齐 3 个自研 skill 与 1 个新类目 `devsecops`，持续复盘再追加 `web-edge-review`、`web-ssrf-review`、`web-file-access-review` 与 `email-auth-review`，2026-12-23 可执行层第一批补 `cloud-serverless-review`：当前 17 个类目、43 个 skill（11 个 Suncrow 内置快照 + 32 个本仓自研）。本节保留为**未来扩展的评估框架**：只记录方向与边界，不预建目录、不写占位 skill；上游主题级的覆盖判定、候选 backlog 与有意不做清单见 [`COVERAGE.md`](COVERAGE.md)。
+原规划的 6 个类目与 18 个自研目录已全部落地（见 §2.1 与 §3.1）；2026-12-22 覆盖复盘又补齐 3 个自研 skill 与 1 个新类目 `devsecops`，持续复盘再追加 `web-edge-review`、`web-ssrf-review`、`web-file-access-review` 与 `email-auth-review`，2026-12-23 可执行层第一批补 `cloud-serverless-review`，第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测，第三批补参考层深度评审，第四批补无线安全评审：当前 17 个类目、44 个 skill（11 个 Suncrow 内置快照 + 33 个本仓自研，33/33 自研 skill 均有脚本）。本节保留为**未来扩展的评估框架**：只记录方向与边界，不预建目录、不写占位 skill；上游主题级的覆盖判定、候选 backlog 与有意不做清单见 [`COVERAGE.md`](COVERAGE.md)。
 
 **A. 已有类目内暂不预设的方向（先查重，出现明确场景再评估）**
 
 | 方向 | 现有覆盖 | 何时再补 |
 |:---|:---|:---|
 | `api` / `code-audit` / `binary` | `api-security`、`codeaudit`、`ghidra`、`rea`、`patch-diff`、`edr-bypass-re` | 现有内置快照已覆盖主要流程；除非出现明确场景与证据化补充，不重复造 |
-| `cloud` / `network` / `identity` / `mobile` / `crypto` / `hardware` | 见 §3.1（每类 2–5 个本仓自研 skill） | 只在出现新的明确任务场景、且与现有 skill 边界清晰时新增；先对照 43 个目录查重 |
+| `cloud` / `network` / `identity` / `mobile` / `crypto` / `hardware` | 见 §3.1（每类 2–5 个本仓自研 skill） | 只在出现新的明确任务场景、且与现有 skill 边界清晰时新增；先对照 44 个目录查重 |
 | `recon` / `web` / `api` / `devsecops` 等的自研补充 | 已落地 `recon-asset-intake`、`email-auth-review`、`web-authz-review`、`web-edge-review`、`web-file-access-review`、`web-injection-review`、`web-ssrf-review`、`web-xss-review`、`cicd-pipeline-review`、`api-security` 等 | 同上；同一能力只保留一个 skill，优先改进现有 skill；候选见 [`COVERAGE.md`](COVERAGE.md) §7（如 CSP / WAF 绕过、无线安全评审等） |
 
 **B. 新类目评估（仅在出现真实需求时）**
@@ -297,7 +406,7 @@ Suncrow-OffSec-Skills/
 
 - **收**：有明确任务场景、可写清工作流与验证方式、与 Suncrow 或通用 OffSec 需求直接相关的主题。
 - **收（内置快照）**：Suncrow 主仓 `skills/` 已有的内置 skill，整目录同步进来，不算新增自研 skill。
-- **不收（与现有重复）**：与 `skills/` 现有 43 个 skill（11 个内置快照 + 32 个自研）功能重复的方向；重复时先复用或改进现有 skill，不再起新名。
+- **不收（与现有重复）**：与 `skills/` 现有 44 个 skill（11 个内置快照 + 33 个自研）功能重复的方向；重复时先复用或改进现有 skill，不再起新名。
 - **不收（新增武器化 payload 为主）**：本仓不再新增 C2 / 红队基础设施搭建、持久化、钓鱼基础设施、webshell、凭据 dump 工具链等以攻击实操 payload 为主的自研 skill —— 不设此类目。主仓已内置的 `edr-bypass-re` 作为原样快照保留，其正文自带授权边界与隔离实验要求；它的存在不改变本仓「不新增武器化 payload」的收录原则。
 - **不收（纯防御 / 合规百科）**：SOC、威胁狩猎、取证 / IR、检测工程、GRC / 合规 —— 目前没有具体 Suncrow 任务场景时不设类目；将来若出现具体场景，按「新增类目」流程单独评估。
 - **不收（其它）**：社工话术、物理入侵、纯理论课程 / 考试题解。
@@ -341,8 +450,9 @@ Suncrow-OffSec-Skills/
 | `assets/banner.svg` | README 顶部横幅（自绘 SVG，无第三方素材） |
 | `templates/SKILL.md` | 新 skill 模板 |
 | `scripts/validate_skills.py` | 结构校验器（见 §6） |
-| `tests/test_validate_skills.py` | 校验器单测（含「仓库自身必须通过」） |
-| `tests/test_serverless_config_checker.py` | `cloud-serverless-review` 离线检查脚本的 15 个单测 |
+| `tests/test_validate_skills.py` | 校验器单测（含「仓库自身必须通过」，30 个） |
+| `tests/checker_test_support.py` | 测试辅助：按文件路径加载 `skills/*/scripts/*.py`（非测试模块，不产生 `__pycache__` 写入 `skills/`） |
+| `tests/test_*.py`（其余 32 个脚本单测文件） | 33 个自研 skill 的离线只读脚本单测 + 内置快照完整性护栏，共 198 个 unittest（30 校验器 + 15 serverless + 140 + 11 无线 + 2 快照）；逐个文件与用例数见 §2 目录树 |
 | `docs/STRUCTURE.md` | 本文 |
 | `docs/UPSTREAM.md` | Suncrow 内置快照登记 + 第三方上游登记、吸收落点、复核日志 |
 | `docs/upstream-evaluation-and-absorption-plan.md` | A/B/C 上游评估与吸收方案（v2 落地版） |
@@ -376,13 +486,14 @@ Suncrow-OffSec-Skills/
 - `references/` 下的每个文件都被至少一个 skill Markdown 提及（只警告，不失败）；
 - 文本文件中无常见密钥模式（AWS key、GitHub token、`sk-`、Slack token、私钥块）；
 - skill 目录下（含 `scripts/`）的 `.py` 文件必须能通过 `ast.parse` 语法解析（快照 `api-recon` 的脚本同样受检）；
+- `skills/<name>/scripts/` 下的每个 `.py` 脚本都必须在本 skill 的 Markdown 中被点名；除 11 个 Suncrow 内置快照（`SNAPSHOT_SKILLS`）外，每个自研脚本还必须被至少一个 `tests/test_*.py` 引用（单测覆盖）；
 - 不同 skill 的 `description` 过于相似时报错 / 警告（路由卫生）；
 - `README.md` 与 `README_EN.md` 都链接了每个 skill，且不链接不存在的 skill；
 - 两份 README、`AGENTS.md`、`docs/*.md` 中的相对链接都指向真实文件。
 
 ## 7. 新增一个 skill（落点清单）
 
-1. **查重**：`skills/` 现有 43 个 skill（含 11 个 Suncrow 内置快照）、本仓自研 skill、第三方上游评估结论，以及 [`COVERAGE.md`](COVERAGE.md) 的覆盖矩阵与候选 backlog。
+1. **查重**：`skills/` 现有 44 个 skill（含 11 个 Suncrow 内置快照）、本仓自研 skill、第三方上游评估结论，以及 [`COVERAGE.md`](COVERAGE.md) 的覆盖矩阵与候选 backlog。
 2. **定类目**：已有类目或新增类目（§3）。
 3. **建目录**：`skills/<kebab-name>/SKILL.md`（从 `templates/SKILL.md` 复制填写）；按需建 `references/`（或 `scripts/`、`assets/`）。
 4. **可执行验证路径**：能离线检查的写 `scripts/`（纯离线、只读，`tests/` 有单测，`SKILL.md` 写明命令与退出码），否则在 `references/` 给出可复现的检查配方（写明依赖的工具 / 执行 skill）；这是准入条件，只有清单的新 skill 不吸收。
@@ -428,8 +539,8 @@ Suncrow-OffSec-Skills/
 
 1. **当前主干结构是对的，不需要改成类目目录**：Anthropic 官方与 superpowers 都采用扁平 `skills/<name>/`；OpenAI、Trail of Bits 的多层目录是插件市场 / 信任分级打包，不是单个 skill 库的分类法，而且 Suncrow 的 `loadSkillsConfined` 只扫 `skills/` 一层，嵌套会直接加载不到。
 2. **规划类目不建空目录**：对照项目也只给真实存在的 skill 建目录；规划名放 §2.1 / §3.2 作为设计清单即可，落地时才创建 `skills/<name>/SKILL.md`，避免校验器报 `SKILL.md is missing` 与发现层噪声。
-3. **Suncrow 规模上限是名称索引，不是目录层数**：`agent/deferred.go` 的 `SkillIndexBlock` 上限 `1200` 字节（`skillIndexMax`）。当前 43 个名字按 `SkillIndexBlock` 的拼接方式（名字 + `, ` 分隔符）共 802 字节，全部可显示，距上限还有 398 字节（按当前名字平均长度约可再容纳 21 个）；增长到约 65 个长名字时才可能截断为 `(+N more, all listed in the Skill tool)`（仍可通过 Skill 工具取全量）。另一处限制来自 `norma/skill`（`BaaRai/Norma v0.4.14`，已用真实 `skill.LoadDir` 在 Kali 上实测）：`Skill` 工具提示的 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500`；此前 42 个 skill 对同一 agent 全部可见的实测中，只有字母序前 17 个带描述、其余仅显示名字；现为 43 个且未重测，预算只会更紧。Suncrow 默认仅给 `pentest` / `worker` 播种 `api-recon`，其余 skill 按 agent 手动开启，因此实际应按 agent 控制开启数量（见 README「与 Suncrow 的联动」）。
+3. **Suncrow 规模上限是名称索引，不是目录层数**：`agent/deferred.go` 的 `SkillIndexBlock` 上限 `1200` 字节（`skillIndexMax`）。当前 44 个名字按 `SkillIndexBlock` 的拼接方式（名字 + `, ` 分隔符）共 828 字节，全部可显示，距上限还有 372 字节（按当前名字平均长度约可再容纳 19 个）；增长到约 63 个长名字时才可能截断为 `(+N more, all listed in the Skill tool)`（仍可通过 Skill 工具取全量）。另一处限制来自 `norma/skill`（`BaaRai/Norma v0.4.14`，已用真实 `skill.LoadDir` 在 Kali 上实测）：`Skill` 工具提示的 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500`；此前 42 个 skill 对同一 agent 全部可见的实测中，只有字母序前 17 个带描述、其余仅显示名字；现为 44 个且未重测，预算只会更紧。Suncrow 默认仅给 `pentest` / `worker` 播种 `api-recon`，其余 skill 按 agent 手动开启，因此实际应按 agent 控制开启数量（见 README「与 Suncrow 的联动」）。
 4. **值得后续补的不是目录，而是分发与质量层**：
    - 分发：若以后需要一键安装到 Claude Code / Codex / Cursor，可像 superpowers / Trail of Bits 那样在仓库根加客户端插件 manifest 作为外层包装，`skills/` 保持扁平不变。
    - 许可随行：Anthropic / OpenAI 在每个 skill 内放 `LICENSE.txt`，方便单个 skill 单独复制；我们为保持 Suncrow 快照与主仓 30/30 字节一致，把 AGPL 全文与 Suncrow NOTICE 放在 `licenses/` + `NOTICE`。单独复制某个内置快照目录时，需同时附带 `licenses/AGPL-3.0.txt` 与 `licenses/Suncrow-NOTICE.txt`；如果以后不再要求快照字节一致，可再考虑在快照内加许可文件。
-   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 41 个单测（26 个校验器单测 + 15 个 `cloud-serverless-review` 脚本单测）+ CI，evals 属可选增强。
+   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 198 个单测（30 个校验器单测 + 15 个 `cloud-serverless-review` 脚本单测 + 140 个其余离线脚本单测 + 11 个无线脚本单测 + 2 个内置快照 SHA-256 完整性单测）+ CI，evals 属可选增强。

@@ -356,6 +356,7 @@ class ValidateSkillsTests(unittest.TestCase):
                 "edr-bypass-re",
                 "email-auth-review",
                 "ghidra",
+                "graphql-security-review",
                 "hardware-firmware-review",
                 "identity-ad-review",
                 "identity-sso-review",

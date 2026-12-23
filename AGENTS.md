@@ -11,10 +11,10 @@ The unified `skills/` root holds two kinds of content:
   `edr-bypass-re`, `ghidra`, `patch-diff`, `playwright-cli`, `rea`, `scopesentry`, `third-party-code-review`),
   copied from the Suncrow main repo `skills/` at commit `0a2b310` (2026-12-22). Keep them byte-identical; do not
   edit them here.
-- 35 self-authored skills across 19 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
+- 36 self-authored skills across 19 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
   `web-authz-review`, `web-edge-review`, `web-file-access-review`, `web-injection-review`, `web-ssrf-review`,
   `web-xss-review`, `wireless-security-review`, `email-auth-review`, `database-security-review`, `dns-security-review`,
-  `cicd-pipeline-review`, `cloud-iam-review`,
+  `graphql-security-review`, `cicd-pipeline-review`, `cloud-iam-review`,
   `cloud-serverless-review`, `ot-network-review`). Named by capability: only skills that
   cannot exist without Suncrow carry the `suncrow-` prefix (currently `suncrow-scan-ops`); the rest are
   portable and use Suncrow, when present, as their preferred data source.
@@ -60,8 +60,8 @@ and contains only skill directories; categories live in README.
     call cloud APIs, execute templates, or require network access. `scripts/validate_skills.py` parses every
     `.py` file under `skills/`, requires every script to be named in its skill's Markdown, and requires every
     self-authored script to be referenced by a `tests/test_*.py` file (the 11 `SNAPSHOT_SKILLS` are exempt).
-    Current state: 35/35 self-authored skills carry an offline read-only `scripts/` checker with a unit test
-    under `tests/` (240 tests in total). A passing fixture
+    Current state: 36/36 self-authored skills carry an offline read-only `scripts/` checker with a unit test
+    under `tests/` (255 tests in total). A passing fixture
     test is not a real-target run — never describe it as one.
 
 ## Commands

@@ -9,7 +9,7 @@
 - **类目用于组织与检索，不是目录层级**：在中英文 README 按类目分节登记；本文定义类目词表与规划。`skills/` 不因类目增加而嵌套。
 - **一个库、两类来源**：面向 Suncrow 的 skill 与任何 skills 兼容 agent 可用的通用 skill 放在同一个 `skills/` 扁平根里。来源只有两类：
   - **Suncrow 内置快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制（基线 Suncrow commit `0a2b310`，2026-12-22），保留原名、正文、脚本与参考资料；
-  - **本仓自研（35 个）**：按本仓规范编写，Suncrow 只是可选的优先数据源。
+  - **本仓自研（36 个）**：按本仓规范编写，Suncrow 只是可选的优先数据源。
 - **命名以能力为准**：本仓自研 skill 用 `<域>-<能力>`，小写 kebab-case；只有离开 Suncrow 就不成立的自研 skill 才带 `suncrow-` 前缀。内置快照保留主仓原名（`ghidra`、`rea`、`codeaudit`、`scopesentry` 等），不因命名规则重命名。
 - **frontmatter 原生风格**：只有 `name` + `description`（可选客户端支持的字段如 `allowed-tools`、`mcps`）；类目在 README，Suncrow 基线 / 验证状态 / 来源在正文「维护信息」。
 - **一个 skill 只做一类任务**：常驻指令放 `SKILL.md`，长资料放 `references/`；`scripts/`、`assets/` 仅按需存在。
@@ -17,7 +17,7 @@
 
 ## 2. 整个仓库完整目录
 
-下面是从仓库根开始的完整目录树，**只列仓库中真实存在的目录和文件**。`skills/` 保持原生扁平：`skills/` 的直接子目录只有已落地的 46 个 skill，行尾 `[类目]` 只是注释，**不是目录名**；`skills/` 下没有 `ops/`、`cloud/` 之类的类目目录。规划说明见 §2.1。
+下面是从仓库根开始的完整目录树，**只列仓库中真实存在的目录和文件**。`skills/` 保持原生扁平：`skills/` 的直接子目录只有已落地的 47 个 skill，行尾 `[类目]` 只是注释，**不是目录名**；`skills/` 下没有 `ops/`、`cloud/` 之类的类目目录。规划说明见 §2.1。
 
 ```text
 Suncrow-OffSec-Skills/
@@ -45,7 +45,7 @@ Suncrow-OffSec-Skills/
 │  └─ validate_skills.py                    # 校验器（结构 + 链接 + reference 使用 + secret + Python 脚本语法 + 描述相似度）
 ├─ templates/
 │  └─ SKILL.md                              # 新 skill 模板（原生风格 frontmatter）
-├─ tests/                                   # 240 个 unittest：32 校验器 + 16 serverless + 176 离线脚本 + 14 无线 + 2 快照
+├─ tests/                                   # 255 个 unittest：32 校验器 + 16 serverless + 191 离线脚本 + 14 无线 + 2 快照
 │  ├─ checker_test_support.py               # 测试辅助：按路径加载 skills/*/scripts/*.py（非测试模块）
 │  ├─ test_build_report.py                  # 5 个：pentest-report
 │  ├─ test_check_ad_export.py               # 4 个：identity-ad-review
@@ -59,6 +59,7 @@ Suncrow-OffSec-Skills/
 │  ├─ test_check_edge_config.py             # 4 个：web-edge-review
 │  ├─ test_check_email_dns.py               # 11 个：email-auth-review
 │  ├─ test_check_firmware_manifest.py       # 3 个：hardware-firmware-review
+│  ├─ test_check_graphql_posture.py         # 15 个：graphql-security-review
 │  ├─ test_check_iac_exposure.py            # 5 个：cloud-iac-review
 │  ├─ test_check_iam_policies.py            # 5 个：cloud-iam-review
 │  ├─ test_check_idp_metadata.py            # 7 个：identity-sso-review
@@ -84,7 +85,7 @@ Suncrow-OffSec-Skills/
 │  ├─ test_snapshot_fidelity.py             # 2 个：11 个内置快照 / 30 个文件的 SHA-256 锁定
 │  ├─ test_triage_findings.py               # 8 个：vuln-triage
 │  └─ test_validate_skills.py               # 32 个（含「仓库自身必须通过」）
-└─ skills/                                  # 扁平发现根：真实只含 46 个 <name>/ 目录，没有类目目录
+└─ skills/                                  # 扁平发现根：真实只含 47 个 <name>/ 目录，没有类目目录
    ├─ api-recon/                            # [recon]
    │  ├─ SKILL.md
    │  ├─ reference.md                       # grep 配方、config 模板、参数逆向、site_map 模板等
@@ -193,6 +194,13 @@ Suncrow-OffSec-Skills/
    │     └─ check_email_dns.py              # 离线只读检查（本地采集的 SPF / DKIM / DMARC / MTA-STS 记录）
    ├─ ghidra/                               # [binary]
    │  └─ SKILL.md
+   ├─ graphql-security-review/              # [api] 本仓自研，通用
+   │  ├─ SKILL.md
+   │  ├─ references/
+   │  │  ├─ graphql-review-checklist.md     # schema、授权、查询成本、传输、订阅、上传与治理检查表
+   │  │  └─ verification-and-remediation.md # 证据格式、最小 JSON、优先级、修复与回归模板
+   │  └─ scripts/
+   │     └─ check_graphql_posture.py        # 离线只读检查（本地姿态导出 / SDL，29 条规则）
    ├─ hardware-firmware-review/             # [hardware] 本仓自研，通用
    │  ├─ SKILL.md
    │  ├─ references/
@@ -367,16 +375,16 @@ Suncrow-OffSec-Skills/
 
 说明：
 
-- **`[类目]` 只是行尾注释，不是目录**：`skills/` 下只有上面 46 个真实 skill 目录（11 个 Suncrow 内置快照 + 35 个本仓自研）。内置快照为 `api-recon`、`api-security`、`bbot-recon`、`codeaudit`、`edr-bypass-re`、`ghidra`、`patch-diff`、`playwright-cli`、`rea`、`scopesentry`、`third-party-code-review`（原样复制，保留原名与内部布局）；其余 35 个为本仓自研，均在 README 标注来源 `本仓`。新增 skill 时直接在 `skills/` 下建 `<name>/SKILL.md`，不建类目目录或占位目录。
-- 原规划的 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）与 18 个自研目录，连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，**已全部落地**并出现在上面的真实目录树里；2026-12-22 按上游主题覆盖复盘又补齐 3 个自研 skill（`web-injection-review`、`web-xss-review`、`cicd-pipeline-review`，并新增 `devsecops` 类目），持续复盘再追加 `web-edge-review` 与 `web-ssrf-review`；2026-12-23 可执行层第一批补 `cloud-serverless-review`（带离线检查脚本与单测）并给 `web-authz-review` 增补竞态 / 状态机 reference，第二批为其余 31 个自研 skill 全部补齐离线只读检查脚本与单测，第三批补 4 篇深度 reference，第四批补无线安全评审 `wireless-security-review` 与离线姿态检查脚本，第五批补数据库安全姿态评审 `database-security-review`（新增 `database` 类目，带 18 条规则的离线姿态检查脚本与单测），第六批补 DNS 与域名安全姿态评审 `dns-security-review`（新增 `dns` 类目，带 22 条规则的离线姿态检查脚本与单测）（35/35 自研 skill 均有脚本）；不存在未创建的占位目录。类目登记见 §3.1，后续扩展方向与候选 backlog 见 §3.2 与 [`COVERAGE.md`](COVERAGE.md) §7。
+- **`[类目]` 只是行尾注释，不是目录**：`skills/` 下只有上面 47 个真实 skill 目录（11 个 Suncrow 内置快照 + 36 个本仓自研）。内置快照为 `api-recon`、`api-security`、`bbot-recon`、`codeaudit`、`edr-bypass-re`、`ghidra`、`patch-diff`、`playwright-cli`、`rea`、`scopesentry`、`third-party-code-review`（原样复制，保留原名与内部布局）；其余 36 个为本仓自研，均在 README 标注来源 `本仓`。新增 skill 时直接在 `skills/` 下建 `<name>/SKILL.md`，不建类目目录或占位目录。
+- 原规划的 6 个类目（`cloud`、`network`、`identity`、`mobile`、`crypto`、`hardware`）与 18 个自研目录，连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，**已全部落地**并出现在上面的真实目录树里；2026-12-22 按上游主题覆盖复盘又补齐 3 个自研 skill（`web-injection-review`、`web-xss-review`、`cicd-pipeline-review`，并新增 `devsecops` 类目），持续复盘再追加 `web-edge-review` 与 `web-ssrf-review`；2026-12-23 可执行层第一批补 `cloud-serverless-review`（带离线检查脚本与单测）并给 `web-authz-review` 增补竞态 / 状态机 reference，第二批为其余 31 个自研 skill 全部补齐离线只读检查脚本与单测，第三批补 4 篇深度 reference，第四批补无线安全评审 `wireless-security-review` 与离线姿态检查脚本，第五批补数据库安全姿态评审 `database-security-review`（新增 `database` 类目，带 18 条规则的离线姿态检查脚本与单测），第六批补 DNS 与域名安全姿态评审 `dns-security-review`（新增 `dns` 类目，带 22 条规则的离线姿态检查脚本与单测），第七批补 GraphQL 安全姿态评审 `graphql-security-review`（归 `api` 类目，带 29 条规则的离线姿态检查脚本与单测）（36/36 自研 skill 均有脚本）；不存在未创建的占位目录。类目登记见 §3.1，后续扩展方向与候选 backlog 见 §3.2 与 [`COVERAGE.md`](COVERAGE.md) §7。
 - `skills/` 下**没有 `skills/README.md`**：Suncrow 的加载器会读取 skill 根目录下的顶层 `.md` 文件作为候选（`server/pathconfine.go` `loadSkillsConfined`），因此本目录要保持干净，才能把本仓 `skills/` 直接当作 `SUNCROW_SKILL_DIR` 使用。
 - 快照保真：11 个目录 / 30 个文件与 Suncrow `0a2b310` 逐文件 SHA-256 一致，暂存后的 Git blob 哈希也 30/30 一致；`tests/test_snapshot_fidelity.py` 锁定 30 个文件的 SHA-256 与文件集合，任何意外删改都会失败。`.gitattributes` 对上游以 CRLF 存储的 4 个文件（`api-recon/reference.md` 与 3 个 scripts 文件）禁用换行转换，避免 Windows 的 `core.autocrlf` 改写快照。
 
 ### 2.1 规划目录状态（已全部落地）
 
-截至 2026-12-23，原规划的 18 个目录已全部落地：`recon-asset-intake`（recon）；`cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review`、`cloud-serverless-review`（cloud）；`network-service-review`、`network-internal-review`、`wireless-security-review`（network）；`identity-ad-review`、`identity-sso-review`（identity）；`mobile-android-review`、`mobile-ios-review`、`client-storage-review`（mobile）；`crypto-jwt-review`、`crypto-tls-review`、`crypto-secrets-review`（crypto）；`hardware-firmware-review`、`iot-device-review`、`ot-network-review`（hardware）。连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，覆盖复盘后补齐的 `web-injection-review`、`web-xss-review`、`cicd-pipeline-review`（`devsecops` 类目），持续复盘追加的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`，第四批的 `wireless-security-review`，第五批新增类目 `database` 的 `database-security-review`，以及第六批新增类目 `dns` 的 `dns-security-review`，本仓自研共 35 个，加上 11 个内置快照合计 46 个 skill、19 个类目。
+截至 2026-12-23，原规划的 18 个目录已全部落地：`recon-asset-intake`（recon）；`cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review`、`cloud-serverless-review`（cloud）；`network-service-review`、`network-internal-review`、`wireless-security-review`（network）；`identity-ad-review`、`identity-sso-review`（identity）；`mobile-android-review`、`mobile-ios-review`、`client-storage-review`（mobile）；`crypto-jwt-review`、`crypto-tls-review`、`crypto-secrets-review`（crypto）；`hardware-firmware-review`、`iot-device-review`、`ot-network-review`（hardware）。连同首批 P1 的 `web-authz-review`、`supply-chain-intake-review`，覆盖复盘后补齐的 `web-injection-review`、`web-xss-review`、`cicd-pipeline-review`（`devsecops` 类目），持续复盘追加的 `web-edge-review`、`web-ssrf-review`、`web-file-access-review`、`email-auth-review`，第四批的 `wireless-security-review`，第五批新增类目 `database` 的 `database-security-review`，第六批新增类目 `dns` 的 `dns-security-review`，以及第七批的 `graphql-security-review`，本仓自研共 36 个，加上 11 个内置快照合计 47 个 skill、19 个类目。
 
-当前**没有未创建的规划目录，也不预留占位目录**：`skills/` 下每个目录都有 `SKILL.md` 与按需的 `references/`、`scripts/`，真实清单见 §2，类目归属见 §3.1。后续新增 skill 或类目时，先在 §3.2 记录方向与边界，落地时才在 `skills/` 下建 `<name>/SKILL.md`（扁平，与现有 46 个同级，不建类目目录），并同步中英文 README、校验器测试与各处计数。
+当前**没有未创建的规划目录，也不预留占位目录**：`skills/` 下每个目录都有 `SKILL.md` 与按需的 `references/`、`scripts/`，真实清单见 §2，类目归属见 §3.1。后续新增 skill 或类目时，先在 §3.2 记录方向与边界，落地时才在 `skills/` 下建 `<name>/SKILL.md`（扁平，与现有 47 个同级，不建类目目录），并同步中英文 README、校验器测试与各处计数。
 
 ## 3. 类目设计
 
@@ -389,7 +397,7 @@ Suncrow-OffSec-Skills/
 | `vuln` | 漏洞研判 Vuln | 证据优先的 finding 研判、去重、定级、处置 | `vuln-triage`（本仓） |
 | `report` | 报告 Report | 由 finding 证据生成可交付报告 | `pentest-report`（本仓） |
 | `web` | Web 安全 | Web 应用的授权评审方法论（含状态机 / 竞态）、边缘协议 / 缓存、SSRF、文件访问 / 包含 / 归档解压、注入类与 XSS 类漏洞评审 + 浏览器自动化操作层 | `playwright-cli`（内置快照）、`web-authz-review`、`web-edge-review`、`web-file-access-review`、`web-injection-review`、`web-ssrf-review`、`web-xss-review`（本仓） |
-| `api` | API 安全 | REST / GraphQL / WebSocket / SOAP 的授权、认证、输入与业务逻辑攻防测试 | `api-security`（内置快照） |
+| `api` | API 安全 | REST / GraphQL / WebSocket / SOAP 的授权、认证、输入与业务逻辑攻防测试，以及 GraphQL schema / 配置姿态评审 | `api-security`（内置快照）、`graphql-security-review`（本仓） |
 | `code-audit` | 代码审计 Code Audit | 白盒源码审计：可控输入正向追踪到危险 sink、对抗性验证、PoC 与影响 | `codeaudit`（内置快照） |
 | `supply-chain` | 供应链安全 Supply Chain | 第三方代码引入门禁 + 包 / 镜像 / 模型 / 数据集的引入前尽调 | `third-party-code-review`（内置快照）、`supply-chain-intake-review`（本仓） |
 | `devsecops` | CI/CD 与 DevSecOps | 自有仓库 CI/CD 管线与 runner 的信任边界、令牌、第三方 action、OIDC、制品与缓存评审 | `cicd-pipeline-review`（本仓） |
@@ -406,15 +414,15 @@ Suncrow-OffSec-Skills/
 
 ### 3.2 后续扩展方向（不建目录，仅记录）
 
-原规划的 6 个类目与 18 个自研目录已全部落地（见 §2.1 与 §3.1）；2026-12-22 覆盖复盘又补齐 3 个自研 skill 与 1 个新类目 `devsecops`，持续复盘再追加 `web-edge-review`、`web-ssrf-review`、`web-file-access-review` 与 `email-auth-review`，2026-12-23 可执行层第一批补 `cloud-serverless-review`，第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测，第三批补参考层深度评审，第四批补无线安全评审，第五批补数据库安全姿态评审 `database-security-review`（新增 `database` 类目），第六批补 DNS 与域名安全姿态评审 `dns-security-review`（新增 `dns` 类目）：当前 19 个类目、46 个 skill（11 个 Suncrow 内置快照 + 35 个本仓自研，35/35 自研 skill 均有脚本）。本节保留为**未来扩展的评估框架**：只记录方向与边界，不预建目录、不写占位 skill；上游主题级的覆盖判定、候选 backlog 与有意不做清单见 [`COVERAGE.md`](COVERAGE.md)。
+原规划的 6 个类目与 18 个自研目录已全部落地（见 §2.1 与 §3.1）；2026-12-22 覆盖复盘又补齐 3 个自研 skill 与 1 个新类目 `devsecops`，持续复盘再追加 `web-edge-review`、`web-ssrf-review`、`web-file-access-review` 与 `email-auth-review`，2026-12-23 可执行层第一批补 `cloud-serverless-review`，第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测，第三批补参考层深度评审，第四批补无线安全评审，第五批补数据库安全姿态评审 `database-security-review`（新增 `database` 类目），第六批补 DNS 与域名安全姿态评审 `dns-security-review`（新增 `dns` 类目），第七批补 GraphQL 安全姿态评审 `graphql-security-review`：当前 19 个类目、47 个 skill（11 个 Suncrow 内置快照 + 36 个本仓自研，36/36 自研 skill 均有脚本）。本节保留为**未来扩展的评估框架**：只记录方向与边界，不预建目录、不写占位 skill；上游主题级的覆盖判定、候选 backlog 与有意不做清单见 [`COVERAGE.md`](COVERAGE.md)。
 
 **A. 已有类目内暂不预设的方向（先查重，出现明确场景再评估）**
 
 | 方向 | 现有覆盖 | 何时再补 |
 |:---|:---|:---|
-| `api` / `code-audit` / `binary` | `api-security`、`codeaudit`、`ghidra`、`rea`、`patch-diff`、`edr-bypass-re` | 现有内置快照已覆盖主要流程；除非出现明确场景与证据化补充，不重复造 |
-| `cloud` / `network` / `dns` / `identity` / `mobile` / `crypto` / `database` / `hardware` | 见 §3.1（每类 1–5 个本仓自研 skill） | 只在出现新的明确任务场景、且与现有 skill 边界清晰时新增；先对照 46 个目录查重 |
-| `recon` / `web` / `api` / `devsecops` 等的自研补充 | 已落地 `recon-asset-intake`、`email-auth-review`、`web-authz-review`、`web-edge-review`、`web-file-access-review`、`web-injection-review`、`web-ssrf-review`、`web-xss-review`、`cicd-pipeline-review`、`api-security` 等 | 同上；同一能力只保留一个 skill，优先改进现有 skill；候选见 [`COVERAGE.md`](COVERAGE.md) §7（如 CSP / WAF 绕过、无线安全评审等） |
+| `api` / `code-audit` / `binary` | `api-security`、`graphql-security-review`、`codeaudit`、`ghidra`、`rea`、`patch-diff`、`edr-bypass-re` | API 动态测试由内置快照承担，GraphQL schema / 配置姿态已由本仓补齐；其余方向除非出现明确场景与证据化补充，不重复造 |
+| `cloud` / `network` / `dns` / `identity` / `mobile` / `crypto` / `database` / `hardware` | 见 §3.1（每类 1–5 个本仓自研 skill） | 只在出现新的明确任务场景、且与现有 skill 边界清晰时新增；先对照 47 个目录查重 |
+| `recon` / `web` / `api` / `devsecops` 等的自研补充 | 已落地 `recon-asset-intake`、`email-auth-review`、`web-authz-review`、`web-edge-review`、`web-file-access-review`、`web-injection-review`、`web-ssrf-review`、`web-xss-review`、`graphql-security-review`、`cicd-pipeline-review`、`api-security` 等 | 同上；同一能力只保留一个 skill，优先改进现有 skill；候选见 [`COVERAGE.md`](COVERAGE.md) §7（如 CSP / WAF 绕过、无线安全评审等） |
 
 **B. 新类目评估（仅在出现真实需求时）**
 
@@ -424,7 +432,7 @@ Suncrow-OffSec-Skills/
 
 - **收**：有明确任务场景、可写清工作流与验证方式、与 Suncrow 或通用 OffSec 需求直接相关的主题。
 - **收（内置快照）**：Suncrow 主仓 `skills/` 已有的内置 skill，整目录同步进来，不算新增自研 skill。
-- **不收（与现有重复）**：与 `skills/` 现有 46 个 skill（11 个内置快照 + 35 个自研）功能重复的方向；重复时先复用或改进现有 skill，不再起新名。
+- **不收（与现有重复）**：与 `skills/` 现有 47 个 skill（11 个内置快照 + 36 个自研）功能重复的方向；重复时先复用或改进现有 skill，不再起新名。
 - **不收（新增武器化 payload 为主）**：本仓不再新增 C2 / 红队基础设施搭建、持久化、钓鱼基础设施、webshell、凭据 dump 工具链等以攻击实操 payload 为主的自研 skill —— 不设此类目。主仓已内置的 `edr-bypass-re` 作为原样快照保留，其正文自带授权边界与隔离实验要求；它的存在不改变本仓「不新增武器化 payload」的收录原则。
 - **不收（纯防御 / 合规百科）**：SOC、威胁狩猎、取证 / IR、检测工程、GRC / 合规 —— 目前没有具体 Suncrow 任务场景时不设类目；将来若出现具体场景，按「新增类目」流程单独评估。
 - **不收（其它）**：社工话术、物理入侵、纯理论课程 / 考试题解。
@@ -470,7 +478,7 @@ Suncrow-OffSec-Skills/
 | `scripts/validate_skills.py` | 结构校验器（见 §6） |
 | `tests/test_validate_skills.py` | 校验器单测（含「仓库自身必须通过」，30 个） |
 | `tests/checker_test_support.py` | 测试辅助：按文件路径加载 `skills/*/scripts/*.py`（非测试模块，不产生 `__pycache__` 写入 `skills/`） |
-| `tests/test_*.py`（其余 34 个脚本单测文件） | 35 个自研 skill 的离线只读脚本单测 + 内置快照完整性护栏，共 240 个 unittest（32 校验器 + 16 serverless + 176 + 14 无线 + 2 快照）；逐个文件与用例数见 §2 目录树 |
+| `tests/test_*.py`（其余 35 个脚本单测文件） | 36 个自研 skill 的离线只读脚本单测 + 内置快照完整性护栏，共 255 个 unittest（32 校验器 + 16 serverless + 191 + 14 无线 + 2 快照）；逐个文件与用例数见 §2 目录树 |
 | `docs/STRUCTURE.md` | 本文 |
 | `docs/UPSTREAM.md` | Suncrow 内置快照登记 + 第三方上游登记、吸收落点、复核日志 |
 | `docs/upstream-evaluation-and-absorption-plan.md` | A/B/C 上游评估与吸收方案（v2 落地版） |
@@ -511,7 +519,7 @@ Suncrow-OffSec-Skills/
 
 ## 7. 新增一个 skill（落点清单）
 
-1. **查重**：`skills/` 现有 46 个 skill（含 11 个 Suncrow 内置快照）、本仓自研 skill、第三方上游评估结论，以及 [`COVERAGE.md`](COVERAGE.md) 的覆盖矩阵与候选 backlog。
+1. **查重**：`skills/` 现有 47 个 skill（含 11 个 Suncrow 内置快照）、本仓自研 skill、第三方上游评估结论，以及 [`COVERAGE.md`](COVERAGE.md) 的覆盖矩阵与候选 backlog。
 2. **定类目**：已有类目或新增类目（§3）。
 3. **建目录**：`skills/<kebab-name>/SKILL.md`（从 `templates/SKILL.md` 复制填写）；按需建 `references/`（或 `scripts/`、`assets/`）。
 4. **可执行验证路径**：能离线检查的写 `scripts/`（纯离线、只读，`tests/` 有单测，`SKILL.md` 写明命令与退出码），否则在 `references/` 给出可复现的检查配方（写明依赖的工具 / 执行 skill）；这是准入条件，只有清单的新 skill 不吸收。
@@ -557,8 +565,8 @@ Suncrow-OffSec-Skills/
 
 1. **当前主干结构是对的，不需要改成类目目录**：Anthropic 官方与 superpowers 都采用扁平 `skills/<name>/`；OpenAI、Trail of Bits 的多层目录是插件市场 / 信任分级打包，不是单个 skill 库的分类法，而且 Suncrow 的 `loadSkillsConfined` 只扫 `skills/` 一层，嵌套会直接加载不到。
 2. **规划类目不建空目录**：对照项目也只给真实存在的 skill 建目录；规划名放 §2.1 / §3.2 作为设计清单即可，落地时才创建 `skills/<name>/SKILL.md`，避免校验器报 `SKILL.md is missing` 与发现层噪声。
-3. **Suncrow 规模上限是名称索引，不是目录层数**：`agent/deferred.go` 的 `SkillIndexBlock` 上限 `1200` 字节（`skillIndexMax`）。此前 44 个名字按 `SkillIndexBlock` 的拼接方式（名字 + `, ` 分隔符）共 828 字节，全部可显示，距上限还有 372 字节；新增 `database-security-review`、`dns-security-review` 后现为 46 个且未重测，余量更紧。增长到约 61 个长名字时才可能截断为 `(+N more, all listed in the Skill tool)`（仍可通过 Skill 工具取全量）。另一处限制来自 `norma/skill`（`BaaRai/Norma v0.4.14`，已用真实 `skill.LoadDir` 在 Kali 上实测）：`Skill` 工具提示的 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500`；此前 42 个 skill 对同一 agent 全部可见的实测中，只有字母序前 17 个带描述、其余仅显示名字；现为 46 个且未重测，预算只会更紧。Suncrow 默认仅给 `pentest` / `worker` 播种 `api-recon`，其余 skill 按 agent 手动开启，因此实际应按 agent 控制开启数量（见 README「与 Suncrow 的联动」）。
+3. **Suncrow 规模上限是名称索引，不是目录层数**：`agent/deferred.go` 的 `SkillIndexBlock` 上限 `1200` 字节（`skillIndexMax`）。此前 44 个名字按 `SkillIndexBlock` 的拼接方式（名字 + `, ` 分隔符）共 828 字节，全部可显示，距上限还有 372 字节；新增 `database-security-review`、`dns-security-review`、`graphql-security-review` 后现为 47 个且未重测，余量更紧。增长到约 61 个长名字时才可能截断为 `(+N more, all listed in the Skill tool)`（仍可通过 Skill 工具取全量）。另一处限制来自 `norma/skill`（`BaaRai/Norma v0.4.14`，已用真实 `skill.LoadDir` 在 Kali 上实测）：`Skill` 工具提示的 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500`；此前 42 个 skill 对同一 agent 全部可见的实测中，只有字母序前 17 个带描述、其余仅显示名字；现为 47 个且未重测，预算只会更紧。Suncrow 默认仅给 `pentest` / `worker` 播种 `api-recon`，其余 skill 按 agent 手动开启，因此实际应按 agent 控制开启数量（见 README「与 Suncrow 的联动」）。
 4. **值得后续补的不是目录，而是分发与质量层**：
    - 分发：若以后需要一键安装到 Claude Code / Codex / Cursor，可像 superpowers / Trail of Bits 那样在仓库根加客户端插件 manifest 作为外层包装，`skills/` 保持扁平不变。
    - 许可随行：Anthropic / OpenAI 在每个 skill 内放 `LICENSE.txt`，方便单个 skill 单独复制；我们为保持 Suncrow 快照与主仓 30/30 字节一致，把 AGPL 全文与 Suncrow NOTICE 放在 `licenses/` + `NOTICE`。单独复制某个内置快照目录时，需同时附带 `licenses/AGPL-3.0.txt` 与 `licenses/Suncrow-NOTICE.txt`；如果以后不再要求快照字节一致，可再考虑在快照内加许可文件。
-   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 240 个单测（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 176 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照 SHA-256 完整性单测）+ CI，evals 属可选增强。
+   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 255 个单测（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 191 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照 SHA-256 完整性单测）+ CI，evals 属可选增强。

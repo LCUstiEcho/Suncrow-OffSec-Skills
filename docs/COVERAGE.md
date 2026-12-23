@@ -1,7 +1,7 @@
 # 上游主题覆盖矩阵（Coverage Matrix）
 
 > 复核日期：2026-12-22；落地状态更新：2026-12-23。上游基线：A `67d35c0`（MIT）、B `87435c9`（Apache-2.0）、C `078de3b`（无 LICENSE 文件）。
-> 本仓规模：**46 个 skill**（11 个 Suncrow 内置快照 + 35 个本仓自研）、**19 个类目**。
+> 本仓规模：**47 个 skill**（11 个 Suncrow 内置快照 + 36 个本仓自研）、**19 个类目**。
 > 相关文档：[`UPSTREAM.md`](UPSTREAM.md)（上游登记与许可）、[`upstream-evaluation-and-absorption-plan.md`](upstream-evaluation-and-absorption-plan.md)（评估与方案）、
 > [`STRUCTURE.md`](STRUCTURE.md)（目录结构与类目）。
 
@@ -26,14 +26,14 @@
 - B 为 818 个扁平目录，没有官方子域目录；§4 的主题簇是**按名称归并**的阅读辅助，不是上游官方分类，也不做 818 行逐条映射。
 - A 的 39 个域为上游仓库的目录名；C 的 48 个文件已逐条列出（§5）。
 - 判定只描述**本仓当前**覆盖；未覆盖不等于上游内容不好，很多属于定位不同（见 ⛔）。
-- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；第五批补数据库安全姿态评审 `database-security-review`（离线只读姿态检查脚本，18 条规则）；第六批补 DNS 与域名安全姿态评审 `dns-security-review`（离线只读姿态检查脚本，22 条规则）；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；`check_serverless_config.py` 补齐 `RULES` 注册表与 `--list-rules`，35/35 自研脚本契约一致；同时新增 30 个内置快照文件的 SHA-256 完整性测试。后续继续补强邮件认证、客户端存储、SSO、secrets、SSRF、注入与文件访问 checker 的规则完整性、owner 作用域与解析边界。当前 **35/35 自研 skill 均有脚本**，共 240 个单测。
+- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；第五批补数据库安全姿态评审 `database-security-review`（离线只读姿态检查脚本，18 条规则）；第六批补 DNS 与域名安全姿态评审 `dns-security-review`（离线只读姿态检查脚本，22 条规则）；第七批补 GraphQL 安全姿态评审 `graphql-security-review`（离线只读姿态 / SDL 检查脚本，29 条规则）；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；`check_serverless_config.py` 补齐 `RULES` 注册表与 `--list-rules`，36/36 自研脚本契约一致；同时新增 30 个内置快照文件的 SHA-256 完整性测试。后续继续补强邮件认证、客户端存储、SSO、secrets、SSRF、注入与文件访问 checker 的规则完整性、owner 作用域与解析边界。当前 **36/36 自研 skill 均有脚本**，共 255 个单测。
 
 ## 2. 总量对照
 
 | 上游 | 规模（基线 commit） | 本仓直接复制 / 改写正文 | 本仓对应 | 结论 |
 |:---|:---|:---|:---|:---|
-| A `Hi-FullHouse/CyberSecurity-Skills` | 39 域 / 195 篇 `.md`，单人 3 天完成、7 个月未更新、2 个文件被 Defender 隔离 | 0 篇（仅选题方向） | 35 个自研 skill 中的域级方法 + 已补齐的 web / CI/CD / 边缘协议 / SSRF / 文件访问 / 邮件域认证 / 无线 / 数据库 / DNS 方向 | 知识清单不进 Agent 发现层；只借目录学与选题 |
-| B `mukul975/Anthropic-Cybersecurity-Skills` | 818 个 skill / 4,484 文件 / 约 9 MB | 0 个可执行 skill（仅 authoring 规范、校验思路、选题方向） | 本仓 `templates/`、`scripts/validate_skills.py`、`tests/`、README 约定 + 自研 skill 的选题与自写脚本（35/35 自研 skill 各有 1 个离线只读检查脚本，如 `cloud-serverless-review/scripts/check_serverless_config.py`、`web-injection-review/scripts/check_source_sinks.py`、`wireless-security-review/scripts/check_wireless_posture.py`、`database-security-review/scripts/check_database_posture.py`、`dns-security-review/scripts/check_dns_posture.py`） | 不整库搬运：818 条描述同时竞争发现层会碰撞 / 误触发；上游脚本与安装命令有真实缺陷与抢注事件（#188） |
+| A `Hi-FullHouse/CyberSecurity-Skills` | 39 域 / 195 篇 `.md`，单人 3 天完成、7 个月未更新、2 个文件被 Defender 隔离 | 0 篇（仅选题方向） | 36 个自研 skill 中的域级方法 + 已补齐的 web / CI/CD / 边缘协议 / SSRF / 文件访问 / 邮件域认证 / 无线 / 数据库 / DNS / GraphQL 方向 | 知识清单不进 Agent 发现层；只借目录学与选题 |
+| B `mukul975/Anthropic-Cybersecurity-Skills` | 818 个 skill / 4,484 文件 / 约 9 MB | 0 个可执行 skill（仅 authoring 规范、校验思路、选题方向） | 本仓 `templates/`、`scripts/validate_skills.py`、`tests/`、README 约定 + 自研 skill 的选题与自写脚本（36/36 自研 skill 各有 1 个离线只读检查脚本，如 `cloud-serverless-review/scripts/check_serverless_config.py`、`web-injection-review/scripts/check_source_sinks.py`、`wireless-security-review/scripts/check_wireless_posture.py`、`database-security-review/scripts/check_database_posture.py`、`dns-security-review/scripts/check_dns_posture.py`、`graphql-security-review/scripts/check_graphql_posture.py`） | 不整库搬运：818 条描述同时竞争发现层会碰撞 / 误触发；上游脚本与安装命令有真实缺陷与抢注事件（#188） |
 | C `Pa55w0rd/secknowledge-skill` | 1 个路由 `SKILL.md` + 48 个 references（12 个 `web-*`、32 个 `ai-*`、4 个方法论 / 元数据） | 0 字节正文（无 LICENSE 文件，只借方法论） | 各 skill 的 Evidence 段、懒加载 references 结构、`llm-app-security-review`；本轮 web / agentic 方向 | 方法论（引用即证据、假设 / 确认分级、授权边界、懒加载）已融入；正文需等上游明确许可后才可能谈复用 |
 
 ## 3. 上游 A：39 个域逐域对照
@@ -73,7 +73,7 @@
 | 31 | SOC 运营 SOC Operations | — | ⛔ | 纯防御，无场景 |
 | 32 | 身份访问管理 IAM | `identity-ad-review`、`identity-sso-review`、`cloud-iam-review`、`crypto-jwt-review` | ✅ | 目录 / 联邦 / 云 IAM / 令牌 |
 | 33 | 容器安全 Container Security | `cloud-container-review` | ✅ | 镜像、Pod 安全上下文、RBAC、网络与准入 |
-| 34 | API 安全 API Security | `api-security`、`api-recon`、`crypto-jwt-review`、`identity-sso-review`、`web-injection-review` | ✅ 🆕 | 协议层测试 + 按类别的注入检查表 |
+| 34 | API 安全 API Security | `api-security`、`graphql-security-review`、`api-recon`、`crypto-jwt-review`、`identity-sso-review`、`web-injection-review` | ✅ 🆕 | 协议层动态测试 + GraphQL schema / 配置姿态（introspection、成本限制、授权、传输、订阅、上传）+ 按类别的注入检查表 |
 | 35 | 密码学与 PKI | `crypto-jwt-review`、`crypto-tls-review`、`crypto-secrets-review` | ✅ | 令牌、TLS / 证书、密钥管理 |
 | 36 | 零信任架构 Zero Trust | `identity-sso-review`（条件访问 / MFA）、`network-internal-review`（分段）、`crypto-tls-review`（mTLS） | 🟡 | 控制点已分散覆盖；零信任成熟度 / 架构治理评估偏防御与咨询，⛔ / 候补 |
 | 37 | 端点安全 Endpoint Security | `edr-bypass-re`（遥测面快照） | 🟡 | 纯防御端点加固 / EDR 部署 / 应用白名单 ⛔ |
@@ -87,7 +87,7 @@ B 是扁平 818 个目录，无官方子域目录；下表按名称归并为主�
 | 主题簇 | 上游代表（示例） | 本仓对应 | 判定 | 说明 |
 |:---|:---|:---|:---|:---|
 | Web 专项：SQLi / NoSQLi / XSS / CSRF / SSRF / XXE / 模板注入 / 命令注入 / 反序列化 / 原型污染 / 请求走私 / HPP / 缓存投毒与欺骗 / Host 头 / 开放重定向 / 点击劫持 / CORS / 路径遍历 / 文件包含 / CSP 绕过 / 竞态 / 类型混淆 | `exploiting-sql-injection-vulnerabilities`、`testing-for-xss-vulnerabilities`、`exploiting-http-request-smuggling`、`performing-web-cache-poisoning-attack`、`performing-directory-traversal-testing` | `web-injection-review`、`web-xss-review`、`web-authz-review`、`web-edge-review`、`web-file-access-review`、`web-ssrf-review`、`api-security` | ✅ / 🆕 | 注入 / XSS / 越权 / SSRF / 文件访问已分 skill；请求走私、HPP、缓存投毒与欺骗由 `web-edge-review` 深化；路径遍历、LFI / RFI 与归档解压由 `web-file-access-review` 深化；竞态 / 状态机（TOCTOU、双花、状态跳步、幂等重放）由 `web-authz-review/references/race-and-state-review.md` 深化（2026-12-23，含 curl / playwright-cli 可执行配方）；CSP / WAF 覆盖评审已由 `web-xss-review/references/csp-and-waf-review.md` 覆盖（2026-12-23，不含 payload 字典） |
-| API 安全：REST / GraphQL / WebSocket / SOAP / JWT / OAuth / BOLA / BFLA / 批量赋值 / 限流 | `testing-api-for-broken-object-level-authorization`、`performing-graphql-security-assessment`、`testing-for-json-web-token-vulnerabilities` | `api-security`、`api-recon`、`crypto-jwt-review`、`identity-sso-review`、`web-injection-review` | ✅ | 内置 `api-security` 覆盖协议层；令牌在 `crypto-jwt-review`、OAuth / OIDC 在 `identity-sso-review` |
+| API 安全：REST / GraphQL / WebSocket / SOAP / JWT / OAuth / BOLA / BFLA / 批量赋值 / 限流 | `testing-api-for-broken-object-level-authorization`、`performing-graphql-security-assessment`、`performing-graphql-introspection-attack`、`performing-graphql-depth-limit-attack`、`testing-for-json-web-token-vulnerabilities` | `api-security`、`graphql-security-review`、`api-recon`、`crypto-jwt-review`、`identity-sso-review`、`web-injection-review` | ✅ 🆕 | 内置 `api-security` 覆盖协议层动态测试；新增 `graphql-security-review` 深入 schema / introspection / playground、depth / complexity / alias / batching、field / object / tenant 授权、CORS / CSRF / GET、subscription、上传与错误配置；令牌在 `crypto-jwt-review`、OAuth / OIDC 在 `identity-sso-review` |
 | 云与容器：AWS / Azure / GCP、K8s、Docker、Terraform、Serverless、IaC | `auditing-aws-s3-bucket-permissions`、`auditing-kubernetes-cluster-rbac`、`auditing-terraform-infrastructure-for-security`、`performing-serverless-function-security-review` | `cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review`、`cloud-serverless-review` | ✅ 🆕 | 按云域与方法分 5 个 skill，不按云厂商 × 服务拆；Serverless / FaaS 由 `cloud-serverless-review` 覆盖（2026-12-23，附离线模板检查脚本与 16 个单测） |
 | 身份与目录：AD / Entra ID / Kerberos / AD CS / BloodHound / NTLM Relay / OAuth / SAML / Okta / PAM / 无密码 | `exploiting-active-directory-certificate-services-esc1`、`performing-kerberoasting-attack`、`implementing-saml-sso-with-okta` | `identity-ad-review`、`identity-sso-review`、`cloud-iam-review`、`crypto-jwt-review`、`llm-app-security-review`（身份维） | ✅ | 配置级评审；Kerberoasting / DCSync 等利用实操 ⛔ |
 | 移动：Android / iOS / Frida / MobSF / 深链 / 证书固定绕过 | `performing-android-app-static-analysis-with-mobsf`、`testing-android-intents-for-vulnerabilities` | `mobile-android-review`、`mobile-ios-review`、`client-storage-review` | ✅ | 静态为主，动态仅在自有设备 + 测试账号 |
@@ -303,6 +303,19 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 
 能力边界：本批未删改任何既有方法论、检查表、规则严重度、脚本能力或 11 个 Suncrow 内置快照；只新增隔离的 DNS 姿态评审与离线候选检查。
 
+### 6.9 2026-12-23 GraphQL 安全姿态评审（第七批）
+
+| 落点 | 类型 | 补的缺口 | 内容 |
+|:---|:---|:---|:---|
+| `skills/graphql-security-review/` | 新 skill（归 `api` 类目） | 此前只在内置 `api-security` 中把 GraphQL 作为 REST / WebSocket / SOAP 并列的一种动态测试协议，`api-recon` 只收集端点；缺少 schema / 配置级的系统性姿态评审，尤其是 introspection 暴露、field / object / tenant 授权、查询成本、batching、订阅、上传与浏览器语义的组合 | `SKILL.md` + `references/graphql-review-checklist.md`（范围与 schema 清单、暴露面、认证授权、多租户、查询成本 / 批处理 / 限流、传输模型中的 HTTP / CORS / CSRF / GET 语义、订阅、上传 / 错误 / 日志、生命周期与关闭条件）+ `references/verification-and-remediation.md`（证据格式、最小 JSON 姿态导出、优先级、根因修复模式、回归矩阵与报告模板）；厂商中立，可评审自建或托管 GraphQL 服务与网关 |
+| `skills/graphql-security-review/scripts/check_graphql_posture.py` + `tests/test_check_graphql_posture.py` | 自研离线只读脚本与单测 | schema / 配置导出物容易人工漏项；SDL 的字段名与 directive 只能提示候选，不能直接断言 resolver 未鉴权 | 解析本地 JSON / JSONL 姿态导出物与 `.graphql` / `.gql` SDL；29 条规则：`GQL-INTROSPECTION-PRODUCTION`、`GQL-PLAYGROUND-PRODUCTION`、`GQL-QUERY-DEPTH-UNBOUNDED`、`GQL-QUERY-COMPLEXITY-UNBOUNDED`、`GQL-COMPLEXITY-LIST-UNWEIGHTED`、`GQL-ALIAS-LIMIT-UNBOUNDED`、`GQL-BATCH-SIZE-UNBOUNDED`、`GQL-RATE-LIMIT-DISABLED`、`GQL-TIMEOUT-UNBOUNDED`、`GQL-PERSISTED-QUERY-OPTIONAL`、`GQL-FIELD-AUTH-MISSING`、`GQL-MUTATION-AUTH-MISSING`、`GQL-OBJECT-AUTH-MISSING`、`GQL-TENANT-ISOLATION-MISSING`、`GQL-SENSITIVE-FIELD-UNGUARDED`、`GQL-CORS-WILDCARD-CREDENTIALS`、`GQL-CSRF-PROTECTION-MISSING`、`GQL-MUTATION-OVER-GET`、`GQL-SUBSCRIPTION-AUTH-MISSING`、`GQL-SUBSCRIPTION-ORIGIN-OPEN`、`GQL-SUBSCRIPTION-CONNECTION-UNBOUNDED`、`GQL-ERROR-DEBUG-PRODUCTION`、`GQL-UPLOAD-UNBOUNDED`、`GQL-SDL-MUTATION-AUTH-UNKNOWN`、`GQL-SDL-SUBSCRIPTION-AUTH-UNKNOWN`、`GQL-SDL-SENSITIVE-FIELD-UNKNOWN`、`GQL-SDL-ADMIN-DEBUG-FIELD`、`GQL-SDL-FLEXIBLE-SCALAR`、`GQL-INCOMPLETE-POSTURE`（缺核心字段时输出 `info` 并列出缺失项）；支持 `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`；15 个单测 |
+
+边界：只做**离线只读**姿态评审；脚本不连接 GraphQL 服务、不发送 introspection、高深度 / 高复杂度 / 大量 alias / 批处理查询，不调用 mutation / subscription，不做 CSRF、WebSocket 跨站、上传绕过或负载探测，不修改 schema / resolver / 网关 / WAF 配置。SDL 模式只依据字段名和已声明 directive 输出候选，不能证明 resolver 未鉴权；缺字段按 `GQL-INCOMPLETE-POSTURE` 标记，不把未导出当安全。选题方向参考 A 的 `GraphQL与微服务API安全-GraphQLMicroserviceAPISecurity.md` 与 B 的 `performing-graphql-security-assessment` / `performing-graphql-introspection-attack` / `performing-graphql-depth-limit-attack`，正文、references 与脚本均为自写，未复制上游正文、payload 或脚本。
+
+验证：`python scripts/validate_skills.py` → 47 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 255 tests OK（32 校验器 + 16 serverless + 191 其余离线脚本 + 14 无线 + 2 快照完整性）；`--list-rules` 输出 29 条规则；定向测试 15/15 通过。脚本仅通过仓库夹具单测，**未在真实 GraphQL 服务 / 端点 / schema registry 上实跑**；输出是启发式候选，必须结合 resolver、middleware、网关与业务上下文人工确认。
+
+能力边界：本批未删改任何既有方法论、检查表、规则严重度、脚本能力或 11 个 Suncrow 内置快照；只新增隔离的 GraphQL 姿态评审与离线候选检查，不把 `api-security` 的动态测试边界改成静态结论。
+
 ## 7. 候选 backlog（有价值、本轮未做）
 
 | 候选 | 来源主题 | 为什么有价值 | 建议优先级 / 触发条件 |
@@ -311,6 +324,7 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 | 无线安全评审（Wi-Fi / BLE） | A：11 无线安全；B：无线渗透、Kismet、蓝牙评估 | 通用 OffSec 域原先空缺 | ✅ 已落地（2026-12-23）：`wireless-security-review`；被动优先的 Wi-Fi / BLE 姿态评审 + 离线 Wi-Fi / BLE 姿态检查，主动攻击与离线破解明确排除 |
 | 数据库安全姿态评审 | A：`数据库安全评估-DatabaseAssessment.md`、`数据库安全与加密-DatabaseSecurityEncryption.md`；B：`implementing-pam-for-database-access` | 引擎级认证、角色、RLS、备份、审计、扩展与复制评审原先空缺 | ✅ 已落地（2026-12-23）：`database-security-review`（`database` 类目）；离线只读姿态检查（18 条规则）+ 9 个单测，不连库、不查询、不导出数据 |
 | DNS 与域名安全姿态评审 | A：`DNS枚举-DNSEnumeration.md`、`子域名探测-SubdomainDiscovery.md`；B：`performing-dns-enumeration-and-zone-transfer`、`implementing-zero-trust-dns-with-nextdns`（仅选题） | 委派 / DNSSEC 链 / 权威与递归策略 / CAA / 悬空记录的姿态评审原先空缺 | ✅ 已落地（2026-12-23）：`dns-security-review`（`dns` 类目）；离线只读姿态检查（22 条规则）+ 12 个单测，不发 DNS 查询、不尝试区域传送、不改记录 |
+| GraphQL schema / 配置安全姿态评审 | A：`GraphQL与微服务API安全-GraphQLMicroserviceAPISecurity.md`；B：`performing-graphql-security-assessment`、`performing-graphql-introspection-attack`、`performing-graphql-depth-limit-attack` | 通用 `api-security` 只有浅层 GraphQL 动态测试提示，缺 schema / 配置级授权、成本和订阅评审 | ✅ 已落地（2026-12-23）：`graphql-security-review`（`api` 类目）；离线只读姿态 / SDL 检查（29 条规则）+ 15 个单测，不发 GraphQL 请求、不调用 mutation / subscription、不改配置 |
 | 后量子迁移、HSM / 密钥硬件评审 | B：`migrating-to-post-quantum-cryptography`、`configuring-hsm-for-key-storage` | `crypto-*` 原先未覆盖 | ✅ 已落地（2026-12-23）：`crypto-tls-review/references/pq-migration-review.md`、`crypto-secrets-review/references/hsm-key-hardware-review.md` |
 | 主机基线加固评审（Linux / Windows / CIS 类） | A：27 操作系统安全、37 端点安全；B：CIS benchmark 加固、应用白名单 | 目前只有零散配置检查 | P3：偏防御，先确认 Suncrow 场景；否则维持 ⛔ |
 | 零信任成熟度 / 架构评估 | A：36 零信任；B：ZTNA / SDP / BeyondCorp 系列 | 控制点已在 `identity-sso-review` / `network-internal-review` / `crypto-tls-review` | P3：更偏架构咨询，暂不新增 |

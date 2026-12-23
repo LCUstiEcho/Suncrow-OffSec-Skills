@@ -26,7 +26,7 @@
 - B 为 818 个扁平目录，没有官方子域目录；§4 的主题簇是**按名称归并**的阅读辅助，不是上游官方分类，也不做 818 行逐条映射。
 - A 的 39 个域为上游仓库的目录名；C 的 48 个文件已逐条列出（§5）。
 - 判定只描述**本仓当前**覆盖；未覆盖不等于上游内容不好，很多属于定位不同（见 ⛔）。
-- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；`check_serverless_config.py` 补齐 `RULES` 注册表与 `--list-rules`，33/33 自研脚本契约一致；同时新增 30 个内置快照文件的 SHA-256 完整性测试。后续继续补强邮件认证、客户端存储与 SSO checker 的规则完整性、owner 作用域与解析边界。当前 **33/33 自研 skill 均有脚本**，共 212 个单测。
+- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；`check_serverless_config.py` 补齐 `RULES` 注册表与 `--list-rules`，33/33 自研脚本契约一致；同时新增 30 个内置快照文件的 SHA-256 完整性测试。后续继续补强邮件认证、客户端存储、SSO、secrets、SSRF、注入与文件访问 checker 的规则完整性、owner 作用域与解析边界。当前 **33/33 自研 skill 均有脚本**，共 219 个单测。
 
 ## 2. 总量对照
 
@@ -205,7 +205,7 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 | `scripts/validate_skills.py`、`tests/test_serverless_config_checker.py`、`tests/test_validate_skills.py` | 护栏与测试 | 自研 skill 此前 0 个脚本，也没有「可执行验证路径」准入 | 校验器新增「`skills/` 下 `.py` 文件必须通过 `ast.parse`」；脚本单测 15 个；校验器单测 +2（共 26 个） |
 | 其余 31 个自研 skill 的 `scripts/*.py` + `tests/test_*.py`（可执行层第二批） | 可执行层全量覆盖 | 只有 `cloud-serverless-review` 有脚本，其余 31 个自研 skill 只有方法论 / 检查表 / 配方 | 每个自研 skill 新增 1 个纯离线、只读检查脚本（`--json` / `--fail-on` / `--list-rules`，退出码 `0/1/2`）与配套单测（31 个新测试文件 / 140 个用例）；`vuln-triage`、`pentest-report`、`recon-asset-intake` 另各补 1 份 `references/verification-and-remediation.md`；`tests/checker_test_support.py` 统一按路径加载脚本（不向 `skills/` 写 `__pycache__`）；31 个 `SKILL.md` 增补「可执行检查（离线脚本）」小节（`cloud-serverless-review` 原已有），使 32/32 自研 skill 均有可执行验证路径 |
 
-验证（截至第四批补强 + 无线完整性补强 + 规则登记护栏 + serverless 契约对齐 + checker 精度补强）：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 212 tests OK（32 校验器 + 16 serverless + 148 其余离线脚本单测 + 14 无线脚本单测 + 2 快照完整性）。全部 33 个离线脚本只在 `tests/` 的仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实无线环境 / AP / BLE 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。
+验证（截至第四批补强 + 无线完整性补强 + 规则登记护栏 + serverless 契约对齐 + checker 精度补强）：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 219 tests OK（32 校验器 + 16 serverless + 155 其余离线脚本单测 + 14 无线脚本单测 + 2 快照完整性）。全部 33 个离线脚本只在 `tests/` 的仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实无线环境 / AP / BLE 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。
 与上游的关系仍为 **reference only**：A / B / C 均未复制正文或脚本，C 的许可明确前不得复用其正文。
 
 ### 6.1 2026-12-23 参考层补强与校验护栏（第三批）
@@ -261,6 +261,19 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 验证：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 212 tests OK（32 校验器 + 16 serverless + 148 其余离线脚本 + 14 无线 + 2 快照完整性）；三组定向测试 23/23 通过。脚本仍只在仓库夹具上离线实跑，未在真实域、真实 App、真实 IdP / SP 上实跑；输出始终是启发式候选，不替代实际 DNS / 运行时证据。
 
 能力边界：本批没有删除或削弱任何既有方法论、检查表、规则严重度、脚本能力或 11 个 Suncrow 内置快照；只修复漏报 / 误报并补充离线验证。没有新增 payload、投递、凭据采集或主动攻击流程。
+
+### 6.6 2026-12-23 跨行调用与常见输入入口再补强
+
+| 落点 | 类型 | 补的缺口 | 内容 |
+|:---|:---|:---|:---|
+| `skills/crypto-secrets-review/scripts/check_secret_hygiene.py` | 去误报 | 只查看最近的 `.gitignore`，父目录已忽略 `.env` 时仍会误报；也不理解相对路径与 `!` 反选 | 沿最近 3 级父目录合并规则，按相对路径处理锚定模式、`**/`、通配符与最近文件的 `!` 反选；单测 5 → 8 |
+| `skills/web-ssrf-review/scripts/check_url_allowlist.py` | 防漏报 | 只匹配单行 fetch，且漏掉 `request.get_json()`、`session` / `client` / `http_client` 调用 | 新增 `request.get_(json|data)`，补充实例 HTTP 客户端和跨行 balanced 调用扫描；单测 3 → 4 |
+| `skills/web-injection-review/scripts/check_source_sinks.py` | 防漏报 / 去误报 | 模板和反序列化只按单行匹配；静态模板误报，跨行 `SafeLoader` 误报，跨行危险调用漏报 | 模板 / 反序列化改为 balanced 调用扫描；静态 `Template("literal")` 不算模板注入，跨行 `SafeLoader` / `CSafeLoader` 放行，跨行 `render_template_string` / `pickle.loads` 正常命中；单测 4 → 6 |
+| `skills/web-file-access-review/scripts/check_path_join.py` | 防漏报 | JSON / data body 作为文件名输入时未被识别 | 输入正则加入 `request.get_json()` / `request.get_data()`；单测 4 → 5 |
+
+验证：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 219 tests OK（32 校验器 + 16 serverless + 155 其余离线脚本 + 14 无线 + 2 快照完整性）；相关定向测试 23/23 通过。脚本仍只在仓库夹具上离线实跑，未在真实目标、真实 App 或真实 IdP 上实跑；输出始终是启发式候选，必须结合上下文人工确认。
+
+能力边界：本批未删除既有规则、降低严重度、修改方法论或触碰 11 个内置快照；只提升离线静态检查的覆盖与准确度，没有新增 payload、主动探测、凭据采集或攻击流程。
 
 ## 7. 候选 backlog（有价值、本轮未做）
 

@@ -82,6 +82,34 @@ class CheckSourceSinksTests(unittest.TestCase):
         rules = [item["rule"] for item in json.loads(out)["findings"]]
         self.assertEqual(rules, ["INJ-SQL-CONCAT"])
 
+    def test_multiline_template_and_deserialization_calls(self) -> None:
+        path = self.write(
+            "views.py",
+            "render_template_string(\n"
+            '    request.get_json()["tpl"],\n'
+            ")\n"
+            "pickle.loads(\n"
+            "    request.data,\n"
+            ")\n",
+        )
+        code, out, _ = run_checker(CHECKER, ["--path", str(path), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertEqual(rules, {"INJ-TEMPLATE-INJECTION", "INJ-UNSAFE-DESERIALIZATION"})
+
+    def test_static_template_and_multiline_safe_yaml_are_not_flagged(self) -> None:
+        path = self.write(
+            "views.py",
+            'Template("Hello {{ name }}").render(name=request.args["name"])\n'
+            "cfg = yaml.load(\n"
+            "    stream,\n"
+            "    Loader=yaml.SafeLoader,\n"
+            ")\n",
+        )
+        code, out, _ = run_checker(CHECKER, ["--path", str(path), "--json"])
+        self.assertEqual(code, 0)
+        self.assertEqual(json.loads(out)["summary"]["findings"], 0)
+
     def test_missing_path_returns_2(self) -> None:
         code, _, _ = run_checker(CHECKER, ["--path", str(self.root / "missing.py")])
         self.assertEqual(code, 2)

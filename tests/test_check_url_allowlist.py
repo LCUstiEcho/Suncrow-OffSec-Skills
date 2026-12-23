@@ -73,6 +73,21 @@ class CheckUrlAllowlistTests(unittest.TestCase):
         self.assertEqual(rules.count("SSRF-STARTSWITH-VALIDATION"), 1)
         self.assertEqual(rules.count("SSRF-BLOCKLIST-ONLY"), 1)
 
+    def test_multiline_session_fetch_with_json_input_is_flagged(self) -> None:
+        path = self.write(
+            "fetcher.py",
+            "def proxy(session):\n"
+            "    return session.get(\n"
+            '        request.get_json()["url"],\n'
+            "        allow_redirects=False,\n"
+            "    )\n",
+        )
+        code, out, _ = run_checker(CHECKER, ["--path", str(path), "--json"])
+        self.assertEqual(code, 0)
+        findings = json.loads(out)["findings"]
+        rules = [item["rule"] for item in findings]
+        self.assertEqual(rules.count("SSRF-FETCH-INPUT"), 1)
+
     def test_missing_path_returns_2(self) -> None:
         code, _, _ = run_checker(CHECKER, ["--path", str(self.root / "missing.py")])
         self.assertEqual(code, 2)

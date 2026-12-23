@@ -78,6 +78,37 @@ class CheckSecretHygieneTests(unittest.TestCase):
         rules = {item["rule"] for item in json.loads(out)["findings"]}
         self.assertNotIn("SECRETS-ENV-UNIGNORED", rules)
 
+    def test_parent_gitignore_rule_is_inherited(self) -> None:
+        self.write("parent/.gitignore", ".env\n")
+        self.write("parent/project/sub/.env", "APP_MODE=dev\n")
+        code, out, _ = run_checker(CHECKER, ["--path", str(self.root / "parent/project/sub"), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertNotIn("SECRETS-ENV-UNIGNORED", rules)
+
+    def test_nearer_gitignore_negation_overrides_parent(self) -> None:
+        self.write("parent/.gitignore", ".env\n")
+        self.write("parent/project/.gitignore", "!.env\n")
+        self.write("parent/project/.env", "APP_MODE=dev\n")
+        code, out, _ = run_checker(CHECKER, ["--path", str(self.root / "parent/project"), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertIn("SECRETS-ENV-UNIGNORED", rules)
+
+    def test_anchored_and_recursive_gitignore_patterns(self) -> None:
+        self.write("parent/.gitignore", "/.env\n")
+        self.write("parent/project/.env", "APP_MODE=dev\n")
+        code, out, _ = run_checker(CHECKER, ["--path", str(self.root / "parent/project"), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertIn("SECRETS-ENV-UNIGNORED", rules)
+
+        self.write("parent/.gitignore", "**/.env\n")
+        code, out, _ = run_checker(CHECKER, ["--path", str(self.root / "parent/project"), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertNotIn("SECRETS-ENV-UNIGNORED", rules)
+
     def test_missing_path_returns_2(self) -> None:
         code, _, _ = run_checker(CHECKER, ["--path", str(self.root / "nope")])
         self.assertEqual(code, 2)

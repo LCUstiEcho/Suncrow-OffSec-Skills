@@ -59,7 +59,7 @@
 ### 0.3 验证状态（诚实记录）
 
 - 仓库校验：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；
-  `python -m unittest discover -s tests -p "test_*.py"` → 212 tests OK（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 148 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照完整性单测）。
+  `python -m unittest discover -s tests -p "test_*.py"` → 219 tests OK（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 155 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照完整性单测）。
 - 可执行层第一批：`check_serverless_config.py` 在 `tests/test_serverless_config_checker.py` 的夹具模板上离线实跑通过（16 个单测），**未在真实云账号实跑**；`web-authz-review/references/race-and-state-review.md` 的 curl / playwright-cli 配方为示例命令，**未在真实目标实跑**。
 - 可执行层第二批：其余 31 个自研 skill 各新增 1 个离线只读检查脚本与单测（共 31 个测试文件 / 140 个用例），只在仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实 OT / IoT 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。详见 §0.6。
 - 参考层第三批：4 篇自写 reference（CSP / WAF 策略评审、后量子迁移就绪度、HSM / 密钥硬件、LLM 红队工具评测）为方法论文档，**未做实验验证、未在真实环境实跑**；validator 新增「脚本须被本 skill 文档点名 + 自研脚本须被 tests 引用」两条约束（校验器单测 26 → 30）。详见 §0.7。
@@ -255,6 +255,23 @@
 **验证**：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 212 tests OK（32 校验器 + 16 serverless + 148 其余离线脚本 + 14 无线 + 2 内置快照完整性）；三组定向测试 23/23 通过。脚本只在仓库夹具上离线实跑，**未在真实域、真实 App、真实 IdP / SP 上实跑**；输出仍是启发式候选。
 
 **文档同步**：`README.md`、`README_EN.md`、`docs/STRUCTURE.md`、`docs/COVERAGE.md`（§6.5）、`docs/UPSTREAM.md`、`AGENTS.md` 与本文件；改动同步到 Suncrow 工作区 `skills/`。
+
+### 0.12 跨行调用与常见输入入口再补强（2026-12-23）
+
+**问题**：继续审计 web / secrets checker 时发现，`.gitignore` 只查最近文件会漏掉父目录规则；SSRF 与文件访问只识别单行 fetch，且漏掉 `request.get_json()`、实例 HTTP 客户端等常见入口；注入脚本对模板 / 反序列化只按单行判断，静态模板与跨行 `SafeLoader` 会误报，跨行危险调用又会漏报。
+
+**落点**：
+
+- `skills/crypto-secrets-review/scripts/check_secret_hygiene.py`：`.env` 忽略状态沿最近 3 级父目录合并规则，支持相对路径、锚定模式、`**/`、通配符与最近 `.gitignore` 的 `!` 反选。单测 5 → 8。
+- `skills/web-ssrf-review/scripts/check_url_allowlist.py`：输入识别加入 `request.get_json()` / `request.get_data()`；fetch 识别补充 `session` / `client` / `http_client` 与跨行 balanced 调用。单测 3 → 4。
+- `skills/web-injection-review/scripts/check_source_sinks.py`：模板与反序列化改为 balanced 调用扫描；静态 `Template("literal")` 与跨行 `SafeLoader` / `CSafeLoader` 不报，跨行 `render_template_string` / `pickle.loads` 会报。单测 4 → 6。
+- `skills/web-file-access-review/scripts/check_path_join.py`：用户输入正则加入 `request.get_json()` / `request.get_data()`。单测 4 → 5。
+
+**渗透能力有没有削弱**：没有。仅提升离线只读静态检查的覆盖与准确度，未删除规则、降低严重度、修改方法论或触碰快照，也未加入 payload、主动探测或凭据采集。
+
+**验证**：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 219 tests OK（32 校验器 + 16 serverless + 155 其余离线脚本 + 14 无线 + 2 内置快照完整性）；相关定向测试 23/23 通过。脚本只在仓库夹具上离线实跑，**未在真实目标 / App / IdP 实跑**；输出仍是启发式候选。
+
+**文档同步**：`docs/COVERAGE.md`（§6.6）、`docs/STRUCTURE.md`、`docs/UPSTREAM.md`、`AGENTS.md` 与本文件；四处 SKILL.md 与脚本同步到 Suncrow 工作区 `skills/`。
 
 ## 1. 结论摘要
 

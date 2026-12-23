@@ -73,6 +73,13 @@ class CheckPathJoinTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["summary"]["findings"], 0)
 
+    def test_json_body_file_input_is_flagged(self) -> None:
+        path = self.write("views.py", 'return open(request.get_json()["file"]).read()\n')
+        code, out, _ = run_checker(CHECKER, ["--path", str(path), "--json"])
+        self.assertEqual(code, 0)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertEqual(rules, {"FA-OPEN-INPUT"})
+
     def test_missing_path_returns_2(self) -> None:
         code, _, _ = run_checker(CHECKER, ["--path", str(self.root / "nope.py")])
         self.assertEqual(code, 2)

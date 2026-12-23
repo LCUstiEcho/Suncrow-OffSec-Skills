@@ -226,6 +226,26 @@ class ValidateSkillsTests(unittest.TestCase):
         result = vs.validate_repo(self.root)
         self.assertTrue(any("possible secret" in e for e in result.errors))
 
+    def test_broken_python_script_reported(self) -> None:
+        skill_dir = make_skill(self.root)
+        (skill_dir / "scripts").mkdir()
+        (skill_dir / "scripts" / "broken.py").write_text("def broken(:\n    pass\n", encoding="utf-8")
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertTrue(
+            any("python syntax error in scripts/broken.py" in e for e in result.errors)
+        )
+
+    def test_valid_python_script_passes(self) -> None:
+        skill_dir = make_skill(self.root)
+        (skill_dir / "scripts").mkdir()
+        (skill_dir / "scripts" / "helper.py").write_text(
+            '"""Helper."""\n\n\ndef run() -> int:\n    return 0\n', encoding="utf-8"
+        )
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertEqual(result.errors, [])
+
     def test_broken_link_in_repo_docs_detected(self) -> None:
         make_skill(self.root)
         self.write_readme(["example-skill"])
@@ -249,6 +269,7 @@ class ValidateSkillsTests(unittest.TestCase):
                 "cloud-container-review",
                 "cloud-iac-review",
                 "cloud-iam-review",
+                "cloud-serverless-review",
                 "cloud-storage-review",
                 "codeaudit",
                 "crypto-jwt-review",

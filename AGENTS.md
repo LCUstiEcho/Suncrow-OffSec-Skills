@@ -11,9 +11,10 @@ The unified `skills/` root holds two kinds of content:
   `edr-bypass-re`, `ghidra`, `patch-diff`, `playwright-cli`, `rea`, `scopesentry`, `third-party-code-review`),
   copied from the Suncrow main repo `skills/` at commit `0a2b310` (2026-12-22). Keep them byte-identical; do not
   edit them here.
-- 31 self-authored skills across 17 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
+- 32 self-authored skills across 17 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
   `web-authz-review`, `web-edge-review`, `web-file-access-review`, `web-injection-review`, `web-ssrf-review`,
-  `web-xss-review`, `email-auth-review`, `cicd-pipeline-review`, `cloud-iam-review`, `ot-network-review`). Named by capability: only skills that
+  `web-xss-review`, `email-auth-review`, `cicd-pipeline-review`, `cloud-iam-review`, `cloud-serverless-review`,
+  `ot-network-review`). Named by capability: only skills that
   cannot exist without Suncrow carry the `suncrow-` prefix (currently `suncrow-scan-ops`); the rest are
   portable and use Suncrow, when present, as their preferred data source.
 
@@ -51,6 +52,12 @@ and contains only skill directories; categories live in README.
 9. Do not write unverified install commands; prefer tools already in the environment and pin versions.
 10. Register every new skill in the matching category section of both `README.md` and `README_EN.md` with its
     source, and apply it to Suncrow per `README.md`「与 Suncrow 的联动」.
+11. Every self-authored skill must ship an executable verification path: a tested offline `scripts/` helper
+    (read-only, with a unittest under `tests/`, run command documented in `SKILL.md`) or a concrete,
+    reproducible recipe in `references/` that names the tool / execution skill it depends on. A skill with only
+    a checklist is not accepted. Script output is heuristic candidates, never a conclusion; scripts must not
+    call cloud APIs, execute templates, or require network access. `scripts/validate_skills.py` parses every
+    `.py` file under `skills/` and fails on syntax errors.
 
 ## Commands
 

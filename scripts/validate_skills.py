@@ -9,6 +9,7 @@ Checks each ``skills/<name>/SKILL.md`` against the native-style conventions docu
   every Markdown file under a skill resolve to real files.
 - files in ``references/`` are mentioned by at least one skill Markdown file (warning only).
 - no obvious secret patterns in text files under a skill.
+- Python files under a skill directory parse as Python source (``ast.parse``).
 - descriptions of different skills are not near-duplicates (routing hygiene).
 - README.md and README_EN.md link every skill and do not link a non-existent one.
 - relative links in both READMEs, AGENTS.md and docs/*.md resolve.
@@ -22,6 +23,7 @@ Exit codes: 0 = no errors, 1 = validation errors, 2 = PyYAML is not installed.
 from __future__ import annotations
 
 import argparse
+import ast
 import difflib
 import re
 import sys
@@ -180,6 +182,22 @@ def _scan_secrets(result: Result, where: str, skill_dir: Path) -> None:
                 result.error(where, f"possible secret ({label}) in {path.relative_to(skill_dir)}")
 
 
+def _check_python_scripts(result: Result, where: str, skill_dir: Path) -> None:
+    for path in sorted(skill_dir.rglob("*.py")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(skill_dir).as_posix()
+        try:
+            source = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            result.error(where, f"python script is not valid UTF-8: {rel}")
+            continue
+        try:
+            ast.parse(source, filename=str(path))
+        except SyntaxError as exc:
+            result.error(where, f"python syntax error in {rel}: {exc.msg} (line {exc.lineno})")
+
+
 def _readme_index_check(result: Result, root: Path, skill_names: list[str]) -> None:
     for filename in README_FILES:
         readme = root / filename
@@ -256,6 +274,7 @@ def validate_repo(root: Path) -> Result:
         _validate_skill_markdown(result, where, skill_dir)
         _check_reference_usage(result, where, skill_dir)
         _scan_secrets(result, where, skill_dir)
+        _check_python_scripts(result, where, skill_dir)
 
     for i in range(len(descriptions)):
         for j in range(i + 1, len(descriptions)):

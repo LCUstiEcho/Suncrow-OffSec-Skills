@@ -45,7 +45,7 @@ Suncrow-OffSec-Skills/
 │  └─ validate_skills.py                    # 校验器（结构 + 链接 + reference 使用 + secret + Python 脚本语法 + 描述相似度）
 ├─ templates/
 │  └─ SKILL.md                              # 新 skill 模板（原生风格 frontmatter）
-├─ tests/                                   # 203 个 unittest：32 校验器 + 15 serverless + 140 离线脚本 + 14 无线 + 2 快照
+├─ tests/                                   # 204 个 unittest：32 校验器 + 16 serverless + 140 离线脚本 + 14 无线 + 2 快照
 │  ├─ checker_test_support.py               # 测试辅助：按路径加载 skills/*/scripts/*.py（非测试模块）
 │  ├─ test_build_report.py                  # 5 个：pentest-report
 │  ├─ test_check_ad_export.py               # 4 个：identity-ad-review
@@ -78,7 +78,7 @@ Suncrow-OffSec-Skills/
 │  ├─ test_check_workflows.py               # 5 个：cicd-pipeline-review
 │  ├─ test_check_xss_sinks.py               # 3 个：web-xss-review
 │  ├─ test_normalize_assets.py              # 6 个：recon-asset-intake
-│  ├─ test_serverless_config_checker.py     # 15 个：cloud-serverless-review
+│  ├─ test_serverless_config_checker.py     # 16 个：cloud-serverless-review
 │  ├─ test_snapshot_fidelity.py             # 2 个：11 个内置快照 / 30 个文件的 SHA-256 锁定
 │  ├─ test_triage_findings.py               # 8 个：vuln-triage
 │  └─ test_validate_skills.py               # 30 个（含「仓库自身必须通过」）
@@ -452,7 +452,7 @@ Suncrow-OffSec-Skills/
 | `scripts/validate_skills.py` | 结构校验器（见 §6） |
 | `tests/test_validate_skills.py` | 校验器单测（含「仓库自身必须通过」，30 个） |
 | `tests/checker_test_support.py` | 测试辅助：按文件路径加载 `skills/*/scripts/*.py`（非测试模块，不产生 `__pycache__` 写入 `skills/`） |
-| `tests/test_*.py`（其余 32 个脚本单测文件） | 33 个自研 skill 的离线只读脚本单测 + 内置快照完整性护栏，共 203 个 unittest（32 校验器 + 15 serverless + 140 + 14 无线 + 2 快照）；逐个文件与用例数见 §2 目录树 |
+| `tests/test_*.py`（其余 32 个脚本单测文件） | 33 个自研 skill 的离线只读脚本单测 + 内置快照完整性护栏，共 204 个 unittest（32 校验器 + 16 serverless + 140 + 14 无线 + 2 快照）；逐个文件与用例数见 §2 目录树 |
 | `docs/STRUCTURE.md` | 本文 |
 | `docs/UPSTREAM.md` | Suncrow 内置快照登记 + 第三方上游登记、吸收落点、复核日志 |
 | `docs/upstream-evaluation-and-absorption-plan.md` | A/B/C 上游评估与吸收方案（v2 落地版） |
@@ -543,4 +543,4 @@ Suncrow-OffSec-Skills/
 4. **值得后续补的不是目录，而是分发与质量层**：
    - 分发：若以后需要一键安装到 Claude Code / Codex / Cursor，可像 superpowers / Trail of Bits 那样在仓库根加客户端插件 manifest 作为外层包装，`skills/` 保持扁平不变。
    - 许可随行：Anthropic / OpenAI 在每个 skill 内放 `LICENSE.txt`，方便单个 skill 单独复制；我们为保持 Suncrow 快照与主仓 30/30 字节一致，把 AGPL 全文与 Suncrow NOTICE 放在 `licenses/` + `NOTICE`。单独复制某个内置快照目录时，需同时附带 `licenses/AGPL-3.0.txt` 与 `licenses/Suncrow-NOTICE.txt`；如果以后不再要求快照字节一致，可再考虑在快照内加许可文件。
-   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 203 个单测（32 个校验器单测 + 15 个 `cloud-serverless-review` 脚本单测 + 140 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照 SHA-256 完整性单测）+ CI，evals 属可选增强。
+   - 质量：可像 Trail of Bits 那样为自研 skill 增加 `evals/` 回归用例（尤其是 `vuln-triage`、`pentest-report`、`llm-app-security-review`），当前已有 validator + 204 个单测（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 140 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照 SHA-256 完整性单测）+ CI，evals 属可选增强。

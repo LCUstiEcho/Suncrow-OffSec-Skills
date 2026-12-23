@@ -5,6 +5,7 @@ from __future__ import annotations
 import importlib.util
 import io
 import json
+import re
 import sys
 import tempfile
 import textwrap
@@ -395,6 +396,15 @@ class ServerlessConfigCheckerTests(unittest.TestCase):
         self.assertEqual(result.errors, [])
         self.assertEqual(len(result.files), 2)
         self.assertEqual(result.findings, [])
+
+    def test_list_rules_prints_every_rule_with_default_severity(self) -> None:
+        buffer = io.StringIO()
+        with redirect_stdout(buffer):
+            code = checker.main(["--list-rules"])
+        self.assertEqual(code, 0)
+        output = buffer.getvalue()
+        for rule, (severity, _description) in checker.RULES.items():
+            self.assertRegex(output, rf"(?m)^{re.escape(rule)}\s+{severity}\b")
 
 
 if __name__ == "__main__":

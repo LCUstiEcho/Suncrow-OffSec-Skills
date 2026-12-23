@@ -46,7 +46,7 @@
 | `skills/cloud-iam-review/`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review` | 通用（与 Suncrow 无关） | 云 IAM、存储、容器工作负载、IaC 评审；各带 `references/*-checklist.md` |
 | `skills/cloud-serverless-review/` | 通用（与 Suncrow 无关） | Serverless / FaaS 评审；`references/serverless-review-checklist.md`、`references/verification-and-remediation.md`、`scripts/check_serverless_config.py`（离线模板检查，15 个单测）；另见 §0.5 |
 | `skills/network-service-review/`、`network-internal-review` | 通用（与 Suncrow 无关） | 网络服务暴露评审、内网分区与东西向可达性；各带 `references/*-checklist.md` |
-| `skills/wireless-security-review/` | 通用（与 Suncrow 无关） | Wi-Fi / BLE 只读姿态评审；`references/wireless-review-checklist.md`、`scripts/check_wireless_posture.py`（离线 Wi-Fi / BLE 姿态检查，11 个单测）；另见 §0.8 |
+| `skills/wireless-security-review/` | 通用（与 Suncrow 无关） | Wi-Fi / BLE 只读姿态评审；`references/wireless-review-checklist.md`、`scripts/check_wireless_posture.py`（离线 Wi-Fi / BLE 姿态检查，含 `WIFI-INCOMPLETE-POSTURE` / `BLE-INCOMPLETE-POSTURE` 完整性规则，14 个单测）；另见 §0.8 |
 | `skills/identity-ad-review/`、`identity-sso-review` | 通用（与 Suncrow 无关） | Active Directory / 混合 Entra ID、SSO / IdP 应用联邦；各带一份检查表 |
 | `skills/mobile-android-review/`、`mobile-ios-review`、`client-storage-review` | 通用（与 Suncrow 无关） | Android / iOS 应用评审、跨平台客户端本地存储；各带一份检查表 |
 | `skills/crypto-jwt-review/`、`crypto-tls-review`、`crypto-secrets-review` | 通用（与 Suncrow 无关） | JWT 与令牌、TLS 与证书、密钥与凭据管理；各带一份检查表 |
@@ -59,11 +59,11 @@
 ### 0.3 验证状态（诚实记录）
 
 - 仓库校验：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；
-  `python -m unittest discover -s tests -p "test_*.py"` → 198 tests OK（30 个校验器单测 + 15 个 `cloud-serverless-review` 脚本单测 + 140 个其余离线脚本单测 + 11 个无线脚本单测 + 2 个内置快照完整性单测）。
+  `python -m unittest discover -s tests -p "test_*.py"` → 203 tests OK（32 个校验器单测 + 15 个 `cloud-serverless-review` 脚本单测 + 140 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照完整性单测）。
 - 可执行层第一批：`check_serverless_config.py` 在 `tests/test_serverless_config_checker.py` 的夹具模板上离线实跑通过（15 个单测），**未在真实云账号实跑**；`web-authz-review/references/race-and-state-review.md` 的 curl / playwright-cli 配方为示例命令，**未在真实目标实跑**。
 - 可执行层第二批：其余 31 个自研 skill 各新增 1 个离线只读检查脚本与单测（共 31 个测试文件 / 140 个用例），只在仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实 OT / IoT 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。详见 §0.6。
 - 参考层第三批：4 篇自写 reference（CSP / WAF 策略评审、后量子迁移就绪度、HSM / 密钥硬件、LLM 红队工具评测）为方法论文档，**未做实验验证、未在真实环境实跑**；validator 新增「脚本须被本 skill 文档点名 + 自研脚本须被 tests 引用」两条约束（校验器单测 26 → 30）。详见 §0.7。
-- 无线安全第四批（含 BLE 可执行补强）：`wireless-security-review` 的 Wi-Fi / BLE 检查表为自研方法论，**未做实验验证**；`check_wireless_posture.py` 只在仓库夹具上离线实跑通过（11 个单测），**未在真实无线环境、真实 AP 或真实 BLE 设备上实跑**，且不扫描射频、不连接 AP / BLE 设备。详见 §0.8。
+- 无线安全第四批（含 Wi-Fi / BLE 可执行补强与完整性规则）：`wireless-security-review` 的 Wi-Fi / BLE 检查表为自研方法论，**未做实验验证**；`check_wireless_posture.py` 只在仓库夹具上离线实跑通过（14 个单测），**未在真实无线环境、真实 AP 或真实 BLE 设备上实跑**，且不扫描射频、不连接 AP / BLE 设备。详见 §0.8。
 - Suncrow 内置快照：2026-12-22 从主仓 `0a2b310` 的 `skills/` 复制 11 个目录 / 30 个文件到本仓 `skills/`，
   逐文件 SHA-256 与源一致（30/30），暂存后的 Git blob 哈希也一致（30/30）；`.gitattributes` 对 4 个上游为 CRLF 的
   文件禁用换行转换以保持字节一致；`tests/test_snapshot_fidelity.py` 锁定 30 个文件的 SHA-256 与文件集合，作为防削弱回归护栏；
@@ -193,17 +193,35 @@
 **落点**：
 
 - `skills/wireless-security-review/`（`network` 类目）：`SKILL.md` + `references/wireless-review-checklist.md`，覆盖 Wi-Fi `WIFI-1…16` 与 BLE `BLE-1…8`，包括 SSID 安全模式、WEP / TKIP、WPA3 过渡、PMF / 802.11w、WPS、企业 802.1X / RADIUS、访客隔离、管理面、BLE 配对 / GATT / 地址隐私 / 更新通道，以及证据、定级与修复复核。
-- `skills/wireless-security-review/scripts/check_wireless_posture.py`：自写、离线、只读解析本地 JSON / JSONL / CSV Wi-Fi 与 BLE 姿态导出物。Wi-Fi 输出 `WIFI-*` 10 条规则；BLE 输出 `BLE-LEGACY-PAIRING`、`BLE-JUST-WORKS`、`BLE-DEFAULT-PIN`、`BLE-STATIC-PIN`、`BLE-GATT-WRITE-UNAUTH`、`BLE-GATT-UNAUTH`、`BLE-STATIC-ADDRESS`、`BLE-SENSITIVE-ADVERT`、`BLE-UNSIGNED-UPDATE`、`BLE-ROLLBACK-UNPROTECTED`；支持 `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`。
-- `tests/test_check_wireless_posture.py`：11 个单测，覆盖 Wi-Fi、BLE、混合包装输入、`--fail-on` 与错误输入；只使用仓库夹具，测试辅助按路径加载脚本，不在 `skills/` 留 `__pycache__`。
+- `skills/wireless-security-review/scripts/check_wireless_posture.py`：自写、离线、只读解析本地 JSON / JSONL / CSV Wi-Fi 与 BLE 姿态导出物。Wi-Fi 输出 `WIFI-*` 11 条规则（含 `WIFI-INCOMPLETE-POSTURE`；`WIFI-WEP` 对纯 WEP 与 WEP/WPA 混合模式均命中）；BLE 输出 `BLE-LEGACY-PAIRING`、`BLE-JUST-WORKS`、`BLE-DEFAULT-PIN`、`BLE-STATIC-PIN`、`BLE-GATT-WRITE-UNAUTH`、`BLE-GATT-UNAUTH`、`BLE-STATIC-ADDRESS`、`BLE-SENSITIVE-ADVERT`、`BLE-UNSIGNED-UPDATE`、`BLE-ROLLBACK-UNPROTECTED`、`BLE-INCOMPLETE-POSTURE`；支持 `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`。
+- **Wi-Fi 完整性补强**：`WIFI-INCOMPLETE-POSTURE`（`info`）在 `security` 缺失 / 未知，或 WPA / WPA2 / WPA3 网络缺 `cipher`、`wps`（WPA2 / WPA3 另缺 `pmf`）时输出，列出缺失字段；显式值（如 `wps: none`、`pmf: disabled`）视为已知，不算缺失；`security` 缺失仍保守地给出 `WIFI-OPEN` 高危候选，同时以完整性提示标明证据不完整。`--fail-on info` 可把完整性纳入门禁。`SKILL.md` 与检查表 §7 已同步说明。同时修复 WEP 混合模式漏报：`WEP/WPA` 现在也会输出 `WIFI-WEP`（高危）。
+- **BLE 完整性补强**：`BLE-INCOMPLETE-POSTURE`（`info`）在 `pairing`、`gatt_auth`、`address_privacy`、`update_signed`、`rollback_protected` 任一字段缺失或为 `unknown` / `n/a` / `?` / `-` / `null` / 空值时输出，列出缺失字段；将「字段未知」保留为未知而不是当作通过，避免不完整导出物的零候选被误读为安全。需要完整性门禁时用 `--fail-on info`。`SKILL.md` 与检查表 §7 已同步说明。
+- `tests/test_check_wireless_posture.py`：14 个单测，覆盖 Wi-Fi、BLE、混合包装输入、`--fail-on`、Wi-Fi 与 BLE 字段缺失 / unknown 完整性告警、WEP 混合模式与错误输入；只使用仓库夹具，测试辅助按路径加载脚本，不在 `skills/` 留 `__pycache__`。
 
 **边界**：默认被动、只读、授权范围内。不扫描射频、不连接 AP / BLE 设备、不发送解除认证 / 去关联帧、不干扰、不注入 / 重放、不伪造 AP、不建立 BLE 连接、不触发配对或 OTA、不采集握手或 PMKID 做离线破解，也不对无关网络做系统性采集或留存；不含 payload、C2、持久化、钓鱼、webshell、凭据 dump、提权或横向工具链。BLE 规则只从本地导出字段推断候选，`Just Works` 等是否构成风险仍需结合其保护的数据 / 操作确认。
 
 **渗透能力有没有削弱**：没有。11 个 Suncrow 内置快照未改动；既有自研 skill 的方法论、检查表、验证配方与脚本没有删除或弱化；本批只是在原有方法之上新增一个隔离的无线姿态评审入口与离线候选检查。动态执行仍由 Suncrow host tools / MCP / browser 或通用 agent 的 shell 与执行 skill 承担；脚本输出是待人工确认的启发式候选，不是结论或替代品。
 
-**验证**：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 198 tests OK（30 校验器 + 15 serverless + 140 其余离线脚本 + 11 无线 + 2 内置快照完整性）。新增检查表未做实验验证，脚本未在真实无线环境 / AP / BLE 设备实跑；不声称已实跑。
+**验证**：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 203 tests OK（32 校验器 + 15 serverless + 140 其余离线脚本 + 14 无线 + 2 内置快照完整性）。新增检查表未做实验验证，脚本未在真实无线环境 / AP / BLE 设备实跑；不声称已实跑。
 
 **文档同步**：`README.md` / `README_EN.md`、`docs/STRUCTURE.md`（完整目录 1:1）、`docs/COVERAGE.md`、`docs/UPSTREAM.md`、`AGENTS.md` 与本文件已更新；`docs/COVERAGE.md` §7 的无线 backlog 标为已落地。
-**仓库状态**：44 个 skill（11 个 Suncrow 内置快照 + 33 个本仓自研，33/33 自研带离线脚本）、17 个类目。2026-12-23 已同步到 Suncrow 工作区 `skills/`：44 个目录 / 151 个文件两侧 SHA-256 全部一致，目标仓 44 个 `SKILL.md` 的 frontmatter / name / description 校验通过；主仓仅 `skills/` 被改动，原有 docs 与临时文件未触碰，尚未在 Suncrow 提交或推送。
+**仓库状态**：44 个 skill（11 个 Suncrow 内置快照 + 33 个本仓自研，33/33 自研带离线脚本）、17 个类目。2026-12-23 已同步到 Suncrow 工作区 `skills/`：44 个目录 / 151 个文件两侧 SHA-256 全部一致，目标仓 44 个 `SKILL.md` 的 frontmatter / name / description 校验通过；主仓仅 `skills/` 被改动，原有 docs 与临时文件未触碰。该批已通过本仓 commit `7f06f11` 与 Suncrow commit `ab48b526` 提交并推送；此后 Wi-Fi / BLE 完整性补强（`WIFI-INCOMPLETE-POSTURE` / `BLE-INCOMPLETE-POSTURE`）与规则登记护栏已同步到两侧工作区，尚待提交。
+
+### 0.9 规则登记一致性护栏（validator，2026-12-23）
+
+**问题**：静态审计 33 个自研脚本时发现，规则可以只在 `Finding("RULE", ...)` 里出现却漏登记在 `RULES` 映射中——`--list-rules` 因此不完整（`mobile-android-review` 的 `ANDROID-NO-APPLICATION`、`crypto-secrets-review` 的 `SECRETS-READ-ERROR` 两例）。文档承诺 `--list-rules` 打印全部规则与默认级别，这类漂移会让用户看不到实际会触发的规则。
+
+**落点**：
+
+- `scripts/validate_skills.py`：新增 `_check_rule_registry`——对定义了 `RULES` 字典的字面量（`ast.Dict`）的自研脚本做 AST 检查，凡以字面量形式传给 `Finding(...)` 的规则 id 必须登记在该 `RULES` 里，否则报 error（含脚本相对路径与行号）；动态规则名（如 `Finding(rule, ...)`）不在此列；11 个内置快照豁免；未定义 `RULES` 的首批脚本 `check_serverless_config.py` 不受影响。
+- `tests/test_validate_skills.py`：+2 个用例（未登记报错、已登记 + 动态规则名通过），校验器单测 30 → 32。
+- `skills/mobile-android-review/scripts/check_android_manifest.py`：把 `ANDROID-NO-APPLICATION`（low）登记进 `RULES`；`skills/crypto-secrets-review/scripts/check_secret_hygiene.py`：把 `SECRETS-READ-ERROR`（info）登记进 `RULES`。两处只补规则表，检测逻辑与严重度不变。
+
+**渗透能力有没有削弱**：没有。只补规则登记与护栏，没有删改任何检测逻辑、严重度、方法论或快照。
+
+**验证**：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 203 tests OK（32 校验器 + 15 serverless + 140 其余离线脚本 + 14 无线 + 2 内置快照完整性）；两个脚本的 `--list-rules` 已包含新登记的规则。
+
+**文档同步**：`docs/COVERAGE.md`（§6.3）、`docs/STRUCTURE.md`、`docs/UPSTREAM.md`、`AGENTS.md` 与本文件；脚本改动已同步到 Suncrow 工作区 `skills/`。
 
 ## 1. 结论摘要
 

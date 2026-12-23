@@ -12,6 +12,8 @@ Checks each ``skills/<name>/SKILL.md`` against the native-style conventions docu
 - Python files under a skill directory parse as Python source (``ast.parse``).
 - every Python script under ``skills/<name>/scripts/`` is named in that skill's Markdown, and every
   self-authored script is named by at least one ``tests/test_*.py`` file (unit-test coverage).
+- literal rule ids passed to ``Finding(...)`` in a self-authored script that defines a ``RULES`` mapping
+  must be registered in that mapping (so ``--list-rules`` stays complete).
 - descriptions of different skills are not near-duplicates (routing hygiene).
 - README.md and README_EN.md link every skill and do not link a non-existent one.
 - relative links in both READMEs, AGENTS.md and docs/*.md resolve.
@@ -243,6 +245,49 @@ def _check_script_coverage(result: Result, where: str, skill_dir: Path, root: Pa
             result.error(where, f"self-authored script has no unit test under tests/: {rel}")
 
 
+def _check_rule_registry(result: Result, where: str, skill_dir: Path) -> None:
+    """Literal Finding(...) rule ids must be registered in the script's RULES mapping."""
+    if skill_dir.name in SNAPSHOT_SKILLS:
+        return
+    for path in sorted(skill_dir.rglob("*.py")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(skill_dir).as_posix()
+        try:
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        except (UnicodeDecodeError, SyntaxError):
+            continue
+        declared: set[str] = set()
+        for node in ast.walk(tree):
+            if isinstance(node, ast.Assign):
+                targets = node.targets
+            elif isinstance(node, ast.AnnAssign):
+                targets = [node.target]
+            else:
+                continue
+            if not any(isinstance(target, ast.Name) and target.id == "RULES" for target in targets):
+                continue
+            if isinstance(node.value, ast.Dict):
+                for key in node.value.keys:
+                    if isinstance(key, ast.Constant) and isinstance(key.value, str):
+                        declared.add(key.value)
+        if not declared:
+            continue
+        emitted: dict[str, int] = {}
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id == "Finding"
+                and node.args
+                and isinstance(node.args[0], ast.Constant)
+                and isinstance(node.args[0].value, str)
+            ):
+                emitted.setdefault(node.args[0].value, node.lineno)
+        for rule in sorted(set(emitted) - declared):
+            result.error(where, f"rule {rule!r} is emitted but not registered in RULES: {rel}:{emitted[rule]}")
+
+
 def _readme_index_check(result: Result, root: Path, skill_names: list[str]) -> None:
     for filename in README_FILES:
         readme = root / filename
@@ -321,6 +366,7 @@ def validate_repo(root: Path) -> Result:
         _scan_secrets(result, where, skill_dir)
         _check_python_scripts(result, where, skill_dir)
         _check_script_coverage(result, where, skill_dir, root)
+        _check_rule_registry(result, where, skill_dir)
 
     for i in range(len(descriptions)):
         for j in range(i + 1, len(descriptions)):

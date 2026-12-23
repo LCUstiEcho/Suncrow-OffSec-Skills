@@ -93,11 +93,32 @@ class CheckWirelessPostureTests(unittest.TestCase):
             "survey.json",
             json.dumps(
                 [
-                    {"ssid": "trans", "bssid": "aa:bb:cc:dd:ee:05", "security": "WPA2/WPA3", "pmf": "required"},
-                    {"ssid": "old", "bssid": "aa:bb:cc:dd:ee:06", "security": "WPA-PSK"},
-                    {"bssid": "aa:bb:cc:dd:ee:07", "security": "WPA2-PSK", "hidden": True, "pmf": "required"},
+                    {
+                        "ssid": "trans",
+                        "bssid": "aa:bb:cc:dd:ee:05",
+                        "security": "WPA2/WPA3",
+                        "cipher": "CCMP",
+                        "wps": False,
+                        "pmf": "required",
+                    },
+                    {"ssid": "old", "bssid": "aa:bb:cc:dd:ee:06", "security": "WPA-PSK", "cipher": "CCMP", "wps": False},
+                    {
+                        "bssid": "aa:bb:cc:dd:ee:07",
+                        "security": "WPA2-PSK",
+                        "cipher": "CCMP",
+                        "wps": False,
+                        "hidden": True,
+                        "pmf": "required",
+                    },
                     {"ssid": "mystery", "bssid": "aa:bb:cc:dd:ee:08", "security": "magic"},
-                    {"ssid": "corp", "bssid": "aa:bb:cc:dd:ee:09", "security": "WPA2-Enterprise", "pmf": "disabled"},
+                    {
+                        "ssid": "corp",
+                        "bssid": "aa:bb:cc:dd:ee:09",
+                        "security": "WPA2-Enterprise",
+                        "cipher": "CCMP",
+                        "wps": False,
+                        "pmf": "disabled",
+                    },
                 ]
             ),
         )
@@ -127,11 +148,63 @@ class CheckWirelessPostureTests(unittest.TestCase):
 
         wrapped = self.write(
             "wrapped.json",
-            json.dumps({"aps": [{"ssid": "corp", "security": "WPA3-SAE", "pmf": "required", "cipher": "CCMP"}]}),
+            json.dumps(
+                {"aps": [{"ssid": "corp", "security": "WPA3-SAE", "pmf": "required", "cipher": "CCMP", "wps": False}]}
+            ),
         )
         code, out, _ = run_checker(CHECKER, ["--scan", str(wrapped), "--json"])
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(out)["summary"]["findings"], 0)
+
+    def test_wifi_missing_or_unknown_fields_are_reported_not_treated_as_safe(self) -> None:
+        path = self.write(
+            "wifi-incomplete.json",
+            json.dumps(
+                [
+                    {"ssid": "no-fields", "bssid": "aa:bb:cc:dd:ee:10"},
+                    {"ssid": "wpa2-incomplete", "bssid": "aa:bb:cc:dd:ee:11", "security": "WPA2-PSK"},
+                    {"ssid": "unknown-pmf", "bssid": "aa:bb:cc:dd:ee:12", "security": "WPA3-SAE", "cipher": "CCMP", "wps": "unknown", "pmf": "unknown"},
+                ]
+            ),
+        )
+        code, out, _ = run_checker(CHECKER, ["--scan", str(path), "--json", "--fail-on", "info"])
+        self.assertEqual(code, 1)
+        findings = json.loads(out)["findings"]
+        messages = {item["source"]: item["message"] for item in findings if item["rule"] == "WIFI-INCOMPLETE-POSTURE"}
+        self.assertEqual(len(messages), 3)
+        no_fields = next(v for k, v in messages.items() if "#1:" in k)
+        self.assertIn("security", no_fields)
+        wpa2 = next(v for k, v in messages.items() if "#2:" in k)
+        for field in ("cipher", "wps", "pmf"):
+            self.assertIn(field, wpa2)
+        unknown_pmf = next(v for k, v in messages.items() if "#3:" in k)
+        self.assertIn("wps", unknown_pmf)
+        self.assertIn("pmf", unknown_pmf)
+        self.assertNotIn("security", unknown_pmf)
+        self.assertNotIn("cipher", unknown_pmf)
+
+    def test_wep_alongside_wpa_is_still_flagged_and_none_wps_is_known(self) -> None:
+        path = self.write(
+            "wep-mixed.json",
+            json.dumps(
+                [
+                    {
+                        "ssid": "legacy-mixed",
+                        "bssid": "aa:bb:cc:dd:ee:13",
+                        "security": "WEP/WPA-PSK",
+                        "cipher": "TKIP",
+                        "wps": "none",
+                        "pmf": "not capable",
+                    }
+                ]
+            ),
+        )
+        code, out, _ = run_checker(CHECKER, ["--scan", str(path), "--json", "--fail-on", "high"])
+        self.assertEqual(code, 1)
+        rules = {item["rule"] for item in json.loads(out)["findings"]}
+        self.assertIn("WIFI-WEP", rules)
+        self.assertNotIn("WIFI-WPS", rules)
+        self.assertNotIn("WIFI-INCOMPLETE-POSTURE", rules)
 
     def test_missing_bad_and_empty_inputs_return_2(self) -> None:
         code, _, _ = run_checker(CHECKER, ["--scan", str(self.root / "missing.json")])
@@ -173,14 +246,35 @@ class CheckWirelessPostureTests(unittest.TestCase):
             "ble.json",
             json.dumps(
                 [
-                    {"type": "ble", "device": "legacy-node", "pairing": "Legacy Pairing"},
+                    {
+                        "type": "ble",
+                        "device": "legacy-node",
+                        "pairing": "Legacy Pairing",
+                        "gatt_requires_auth": True,
+                        "address_privacy": True,
+                        "update_signed": True,
+                        "rollback_protected": True,
+                    },
                     {
                         "type": "ble",
                         "device": "default-pin-node",
                         "pairing": "Just Works",
                         "default_pin": "000000",
+                        "gatt_requires_auth": True,
+                        "address_privacy": True,
+                        "update_signed": True,
+                        "rollback_protected": True,
                     },
-                    {"type": "ble", "device": "fixed-pin-node", "static_pin": "482913"},
+                    {
+                        "type": "ble",
+                        "device": "fixed-pin-node",
+                        "static_pin": "482913",
+                        "pairing": "LE Secure Connections Passkey",
+                        "gatt_requires_auth": True,
+                        "address_privacy": True,
+                        "update_signed": True,
+                        "rollback_protected": True,
+                    },
                 ]
             ),
         )
@@ -200,6 +294,7 @@ class CheckWirelessPostureTests(unittest.TestCase):
                     {
                         "type": "ble",
                         "device": "weak-node",
+                        "pairing": "LE Secure Connections",
                         "gatt_requires_auth": False,
                         "gatt_writable": ["config", "mode"],
                         "address_privacy": "static",
@@ -238,7 +333,17 @@ class CheckWirelessPostureTests(unittest.TestCase):
                             "wps": False,
                         }
                     ],
-                    "ble_devices": [{"type": "ble", "device": "bad-beacon", "pairing": "Just Works"}],
+                    "ble_devices": [
+                        {
+                            "type": "ble",
+                            "device": "bad-beacon",
+                            "pairing": "Just Works",
+                            "gatt_requires_auth": True,
+                            "address_privacy": True,
+                            "update_signed": True,
+                            "rollback_protected": True,
+                        }
+                    ],
                 }
             ),
         )
@@ -247,6 +352,19 @@ class CheckWirelessPostureTests(unittest.TestCase):
         payload = json.loads(out)
         self.assertEqual(payload["summary"]["records"], 2)
         self.assertEqual([item["rule"] for item in payload["findings"]], ["BLE-JUST-WORKS"])
+
+    def test_ble_missing_or_unknown_fields_are_reported_not_treated_as_safe(self) -> None:
+        path = self.write(
+            "ble-incomplete.json",
+            json.dumps([{"type": "ble", "device": "incomplete-node", "pairing": "unknown"}]),
+        )
+        code, out, _ = run_checker(CHECKER, ["--scan", str(path), "--json", "--fail-on", "info"])
+        self.assertEqual(code, 1)
+        findings = json.loads(out)["findings"]
+        self.assertEqual([item["rule"] for item in findings], ["BLE-INCOMPLETE-POSTURE"])
+        message = findings[0]["message"]
+        for field in ("pairing", "gatt_auth", "address_privacy", "update_signed", "rollback_protected"):
+            self.assertIn(field, message)
 
     def test_list_rules_lists_all_rules(self) -> None:
         code, out, _ = run_checker(CHECKER, ["--list-rules"])

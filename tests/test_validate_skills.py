@@ -302,6 +302,34 @@ class ValidateSkillsTests(unittest.TestCase):
         result = vs.validate_repo(self.root)
         self.assertEqual(result.errors, [])
 
+    def test_emitted_rule_must_be_registered_in_rules(self) -> None:
+        make_skill(self.root)
+        self.add_script(documented=True, tested=True)
+        script = self.root / "skills" / "example-skill" / "scripts" / "check_thing.py"
+        script.write_text(
+            '"""Helper."""\n\nRULES = {"EX-OK": ("low", "ok")}\n\n\n'
+            'def emit():\n    return [Finding("EX-OK", "low", "x", "y"), Finding("EX-MISSING", "low", "x", "y")]\n',
+            encoding="utf-8",
+        )
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertTrue(
+            any("rule 'EX-MISSING' is emitted but not registered in RULES" in e for e in result.errors)
+        )
+
+    def test_registered_and_dynamic_rule_ids_pass(self) -> None:
+        make_skill(self.root)
+        self.add_script(documented=True, tested=True)
+        script = self.root / "skills" / "example-skill" / "scripts" / "check_thing.py"
+        script.write_text(
+            '"""Helper."""\n\nRULES = {"EX-OK": ("low", "ok"), "EX-DYNAMIC": ("info", "dynamic")}\n\n\n'
+            'def emit(rule: str):\n    return [Finding("EX-OK", "low", "x", "y"), Finding(rule, "info", "x", "y")]\n',
+            encoding="utf-8",
+        )
+        self.write_readme(["example-skill"])
+        result = vs.validate_repo(self.root)
+        self.assertEqual(result.errors, [])
+
     def test_repository_itself_is_valid(self) -> None:
         result = vs.validate_repo(REPO_ROOT)
         self.assertEqual(result.errors, [])

@@ -60,7 +60,7 @@ and contains only skill directories; categories live in README.
     `.py` file under `skills/`, requires every script to be named in its skill's Markdown, and requires every
     self-authored script to be referenced by a `tests/test_*.py` file (the 11 `SNAPSHOT_SKILLS` are exempt).
     Current state: 33/33 self-authored skills carry an offline read-only `scripts/` checker with a unit test
-    under `tests/` (198 tests in total). A passing fixture
+    under `tests/` (203 tests in total). A passing fixture
     test is not a real-target run — never describe it as one.
 
 ## Commands

@@ -26,7 +26,7 @@
 - B 为 818 个扁平目录，没有官方子域目录；§4 的主题簇是**按名称归并**的阅读辅助，不是上游官方分类，也不做 818 行逐条映射。
 - A 的 39 个域为上游仓库的目录名；C 的 48 个文件已逐条列出（§5）。
 - 判定只描述**本仓当前**覆盖；未覆盖不等于上游内容不好，很多属于定位不同（见 ⛔）。
-- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本；同时新增 30 个内置快照文件的 SHA-256 完整性测试。当前 **33/33 自研 skill 均有脚本**，共 198 个单测。
+- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；同时新增 30 个内置快照文件的 SHA-256 完整性测试。当前 **33/33 自研 skill 均有脚本**，共 203 个单测。
 
 ## 2. 总量对照
 
@@ -86,16 +86,16 @@ B 是扁平 818 个目录，无官方子域目录；下表按名称归并为主�
 
 | 主题簇 | 上游代表（示例） | 本仓对应 | 判定 | 说明 |
 |:---|:---|:---|:---|:---|
-| Web 专项：SQLi / NoSQLi / XSS / CSRF / SSRF / XXE / 模板注入 / 命令注入 / 反序列化 / 原型污染 / 请求走私 / HPP / 缓存投毒与欺骗 / Host 头 / 开放重定向 / 点击劫持 / CORS / 路径遍历 / 文件包含 / CSP 绕过 / 竞态 / 类型混淆 | `exploiting-sql-injection-vulnerabilities`、`testing-for-xss-vulnerabilities`、`exploiting-http-request-smuggling`、`performing-web-cache-poisoning-attack`、`performing-directory-traversal-testing` | `web-injection-review`、`web-xss-review`、`web-authz-review`、`web-edge-review`、`web-file-access-review`、`web-ssrf-review`、`api-security` | ✅ / 🆕 | 注入 / XSS / 越权 / SSRF / 文件访问已分 skill；请求走私、HPP、缓存投毒与欺骗由 `web-edge-review` 深化；路径遍历、LFI / RFI 与归档解压由 `web-file-access-review` 深化；竞态 / 状态机（TOCTOU、双花、状态跳步、幂等重放）由 `web-authz-review/references/race-and-state-review.md` 深化（2026-12-23，含 curl / playwright-cli 可执行配方）；**CSP / WAF 绕过深度**仍为 🧊 候选 |
+| Web 专项：SQLi / NoSQLi / XSS / CSRF / SSRF / XXE / 模板注入 / 命令注入 / 反序列化 / 原型污染 / 请求走私 / HPP / 缓存投毒与欺骗 / Host 头 / 开放重定向 / 点击劫持 / CORS / 路径遍历 / 文件包含 / CSP 绕过 / 竞态 / 类型混淆 | `exploiting-sql-injection-vulnerabilities`、`testing-for-xss-vulnerabilities`、`exploiting-http-request-smuggling`、`performing-web-cache-poisoning-attack`、`performing-directory-traversal-testing` | `web-injection-review`、`web-xss-review`、`web-authz-review`、`web-edge-review`、`web-file-access-review`、`web-ssrf-review`、`api-security` | ✅ / 🆕 | 注入 / XSS / 越权 / SSRF / 文件访问已分 skill；请求走私、HPP、缓存投毒与欺骗由 `web-edge-review` 深化；路径遍历、LFI / RFI 与归档解压由 `web-file-access-review` 深化；竞态 / 状态机（TOCTOU、双花、状态跳步、幂等重放）由 `web-authz-review/references/race-and-state-review.md` 深化（2026-12-23，含 curl / playwright-cli 可执行配方）；CSP / WAF 覆盖评审已由 `web-xss-review/references/csp-and-waf-review.md` 覆盖（2026-12-23，不含 payload 字典） |
 | API 安全：REST / GraphQL / WebSocket / SOAP / JWT / OAuth / BOLA / BFLA / 批量赋值 / 限流 | `testing-api-for-broken-object-level-authorization`、`performing-graphql-security-assessment`、`testing-for-json-web-token-vulnerabilities` | `api-security`、`api-recon`、`crypto-jwt-review`、`identity-sso-review`、`web-injection-review` | ✅ | 内置 `api-security` 覆盖协议层；令牌在 `crypto-jwt-review`、OAuth / OIDC 在 `identity-sso-review` |
 | 云与容器：AWS / Azure / GCP、K8s、Docker、Terraform、Serverless、IaC | `auditing-aws-s3-bucket-permissions`、`auditing-kubernetes-cluster-rbac`、`auditing-terraform-infrastructure-for-security`、`performing-serverless-function-security-review` | `cloud-iam-review`、`cloud-storage-review`、`cloud-container-review`、`cloud-iac-review`、`cloud-serverless-review` | ✅ 🆕 | 按云域与方法分 5 个 skill，不按云厂商 × 服务拆；Serverless / FaaS 由 `cloud-serverless-review` 覆盖（2026-12-23，附离线模板检查脚本与 15 个单测） |
 | 身份与目录：AD / Entra ID / Kerberos / AD CS / BloodHound / NTLM Relay / OAuth / SAML / Okta / PAM / 无密码 | `exploiting-active-directory-certificate-services-esc1`、`performing-kerberoasting-attack`、`implementing-saml-sso-with-okta` | `identity-ad-review`、`identity-sso-review`、`cloud-iam-review`、`crypto-jwt-review`、`llm-app-security-review`（身份维） | ✅ | 配置级评审；Kerberoasting / DCSync 等利用实操 ⛔ |
 | 移动：Android / iOS / Frida / MobSF / 深链 / 证书固定绕过 | `performing-android-app-static-analysis-with-mobsf`、`testing-android-intents-for-vulnerabilities` | `mobile-android-review`、`mobile-ios-review`、`client-storage-review` | ✅ | 静态为主，动态仅在自有设备 + 测试账号 |
-| 密码学 / PKI：TLS、证书生命周期、HSM、后量子迁移、签名 | `performing-ssl-tls-security-assessment`、`migrating-to-post-quantum-cryptography` | `crypto-tls-review`、`crypto-jwt-review`、`crypto-secrets-review` | 🟡 | TLS / 令牌 / 密钥已覆盖；**后量子迁移、HSM 配置**为 🧊 候选 |
+| 密码学 / PKI：TLS、证书生命周期、HSM、后量子迁移、签名 | `performing-ssl-tls-security-assessment`、`migrating-to-post-quantum-cryptography` | `crypto-tls-review`、`crypto-jwt-review`、`crypto-secrets-review` | ✅ | TLS / 令牌 / 密钥已覆盖；后量子迁移、HSM / 密钥硬件评审由 `crypto-tls-review/references/pq-migration-review.md`、`crypto-secrets-review/references/hsm-key-hardware-review.md` 覆盖（2026-12-23） |
 | OT / ICS / IoT / 硬件：SCADA、Modbus、PLC、固件、UEFI、TPM | `performing-modbus-protocol-security-assessment`、`analyzing-uefi-bootkit-persistence` | `ot-network-review`、`iot-device-review`、`hardware-firmware-review` | ✅ | 以安全评审 / 固件静态分析为主；协议模糊测试实操 ⛔ |
 | 网络 / 无线 / 零信任：防火墙、分段、BGP / RPKI、IPv6、MITM、无线、ZTNA、SDP | `performing-network-penetration-test`、`performing-wireless-network-penetration-test`、`implementing-zero-trust-with-beyondcorp` | `network-service-review`、`network-internal-review`、`wireless-security-review`、`crypto-tls-review` | 🟡 | 网络暴露、分段与无线姿态评审 ✅；**无线主动攻击、ZTNA 产品部署教程、流量投毒实操** ⛔；零信任成熟度评估保留 backlog |
 | 侦察 / OSINT / 攻击面：子域枚举、OSINT、Shodan、SpiderFoot、仿冒域名 | `performing-subdomain-enumeration-with-subfinder`、`performing-open-source-intelligence-gathering` | `recon-asset-intake`、`bbot-recon`、`api-recon`、`scopesentry` | ✅ | 工具优先用 Suncrow 内置与已有镜像 |
-| LLM / AI 安全：提示注入、RAG、护栏、红队、模型提取 / 投毒、Agentic / MCP | `testing-prompt-injection-in-rag-pipelines`、`auditing-mcp-servers-for-tool-poisoning`、`securing-agentic-ai-tool-invocation` | `llm-app-security-review` + `references/agentic-mcp-checklist.md` | ✅ 🆕 | 六个维度 + Agentic / MCP 专项；工具化红队（garak / pyrit / promptfoo）不写成安装步骤，评测思路可按需加 references |
+| LLM / AI 安全：提示注入、RAG、护栏、红队、模型提取 / 投毒、Agentic / MCP | `testing-prompt-injection-in-rag-pipelines`、`auditing-mcp-servers-for-tool-poisoning`、`securing-agentic-ai-tool-invocation` | `llm-app-security-review` + `references/agentic-mcp-checklist.md` | ✅ 🆕 | 六个维度 + Agentic / MCP 专项；工具化红队（garak / pyrit / promptfoo）不写成安装步骤，评测框架已由 `llm-app-security-review/references/redteam-tooling-evaluation.md` 覆盖（2026-12-23） |
 | 检测工程 / SOC / SIEM / 日志监控 | `building-detection-rules-with-sigma`、`detecting-kerberoasting-attacks`、`performing-alert-triage-with-elastic-siem`（约 160 条） | — | ⛔ | 纯防御，无 Suncrow 场景（`STRUCTURE.md` §3.3） |
 | 威胁狩猎 | `hunting-for-dcsync-attacks`、`hunting-for-lateral-movement-via-wmi` 等 | — | ⛔ | 同上 |
 | DFIR / 取证 | `analyzing-memory-dumps-with-volatility`、`performing-disk-forensics-investigation` 等 | — | ⛔ | 同上 |
@@ -205,7 +205,7 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 | `scripts/validate_skills.py`、`tests/test_serverless_config_checker.py`、`tests/test_validate_skills.py` | 护栏与测试 | 自研 skill 此前 0 个脚本，也没有「可执行验证路径」准入 | 校验器新增「`skills/` 下 `.py` 文件必须通过 `ast.parse`」；脚本单测 15 个；校验器单测 +2（共 26 个） |
 | 其余 31 个自研 skill 的 `scripts/*.py` + `tests/test_*.py`（可执行层第二批） | 可执行层全量覆盖 | 只有 `cloud-serverless-review` 有脚本，其余 31 个自研 skill 只有方法论 / 检查表 / 配方 | 每个自研 skill 新增 1 个纯离线、只读检查脚本（`--json` / `--fail-on` / `--list-rules`，退出码 `0/1/2`）与配套单测（31 个新测试文件 / 140 个用例）；`vuln-triage`、`pentest-report`、`recon-asset-intake` 另各补 1 份 `references/verification-and-remediation.md`；`tests/checker_test_support.py` 统一按路径加载脚本（不向 `skills/` 写 `__pycache__`）；31 个 `SKILL.md` 增补「可执行检查（离线脚本）」小节（`cloud-serverless-review` 原已有），使 32/32 自研 skill 均有可执行验证路径 |
 
-验证（截至第四批补强）：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 198 tests OK（30 校验器 + 15 serverless + 140 第二批脚本单测 + 11 无线脚本单测 + 2 快照完整性）。全部 33 个离线脚本只在 `tests/` 的仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实无线环境 / AP / BLE 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。
+验证（截至第四批补强 + 无线完整性补强 + 规则登记护栏）：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 203 tests OK（32 校验器 + 15 serverless + 140 第二批脚本单测 + 14 无线脚本单测 + 2 快照完整性）。全部 33 个离线脚本只在 `tests/` 的仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实无线环境 / AP / BLE 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。
 与上游的关系仍为 **reference only**：A / B / C 均未复制正文或脚本，C 的许可明确前不得复用其正文。
 
 ### 6.1 2026-12-23 参考层补强与校验护栏（第三批）
@@ -220,17 +220,26 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 
 验证：`python scripts/validate_skills.py` → 43 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 185 tests OK（30 校验器 + 15 serverless + 140 其余自研脚本）。第三批新增的 4 篇 reference 为方法论文档（自研措辞，未做实验验证、未在真实环境实跑）；`redteam-tooling-evaluation.md` 不含安装命令，具体工具命令与版本以官方文档为准。
 
-### 6.2 2026-12-23 无线安全评审（第四批及 BLE 可执行补强）
+### 6.2 2026-12-23 无线安全评审（第四批及 Wi-Fi / BLE 完整性补强）
 
 | 落点 | 类型 | 补的缺口 | 内容 |
 |:---|:---|:---|:---|
 | `skills/wireless-security-review/` | 新 skill（`network` 类目） | 通用 OffSec 域缺少 Wi-Fi / BLE 安全姿态评审，仅有有线网络暴露与分区检查 | `SKILL.md` + `references/wireless-review-checklist.md`：Wi-Fi `WIFI-1…16`、BLE `BLE-1…8`、无害验证矩阵、证据 / 定级 / 修复复核模板；覆盖安全模式、PMF / 802.11w、WPS、过渡模式、企业 802.1X / RADIUS、访客隔离、管理面，以及 BLE 配对 / GATT / 隐私 / 更新通道 |
-| `skills/wireless-security-review/scripts/check_wireless_posture.py` + `tests/test_check_wireless_posture.py` | 自研离线只读脚本与单测 | 勘测 / 配置导出物中的危险安全模式只能人工逐条看 | 解析本地 JSON / JSONL / CSV Wi-Fi 与 BLE 姿态记录：Wi-Fi 输出 `WIFI-*` 10 条规则；BLE 输出 `BLE-LEGACY-PAIRING`、`BLE-JUST-WORKS`、`BLE-DEFAULT-PIN`、`BLE-STATIC-PIN`、`BLE-GATT-WRITE-UNAUTH`、`BLE-GATT-UNAUTH`、`BLE-STATIC-ADDRESS`、`BLE-SENSITIVE-ADVERT`、`BLE-UNSIGNED-UPDATE`、`BLE-ROLLBACK-UNPROTECTED`；支持 `--scan` / `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`；11 个单测 |
+| `skills/wireless-security-review/scripts/check_wireless_posture.py` + `tests/test_check_wireless_posture.py` | 自研离线只读脚本与单测 | 勘测 / 配置导出物中的危险安全模式只能人工逐条看；Wi-Fi / BLE 记录缺字段时可能被误读为「零候选 = 安全」 | 解析本地 JSON / JSONL / CSV Wi-Fi 与 BLE 姿态记录：Wi-Fi 输出 `WIFI-*` 11 条规则（`WIFI-WEP` 对纯 WEP 与 WEP/WPA 混合模式均命中；含 `WIFI-INCOMPLETE-POSTURE`：`security` 或 WPA 族网络的 `cipher` / `wps`（WPA2 / WPA3 另含 `pmf`）缺失或为 unknown / n/a / 空值时输出 `info`，列出缺失字段）；BLE 输出 `BLE-LEGACY-PAIRING`、`BLE-JUST-WORKS`、`BLE-DEFAULT-PIN`、`BLE-STATIC-PIN`、`BLE-GATT-WRITE-UNAUTH`、`BLE-GATT-UNAUTH`、`BLE-STATIC-ADDRESS`、`BLE-SENSITIVE-ADVERT`、`BLE-UNSIGNED-UPDATE`、`BLE-ROLLBACK-UNPROTECTED` 与 `BLE-INCOMPLETE-POSTURE`（`pairing` / `gatt_auth` / `address_privacy` / `update_signed` / `rollback_protected` 缺失或为 unknown / n/a / 空值时输出 `info`，列出缺失字段）；支持 `--scan` / `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`；14 个单测 |
 
-边界：默认被动、只读、授权范围内；**不扫描射频、不连接 AP / BLE 设备、不发送解除认证 / 去关联帧、不干扰 / 注入 / 重放、不伪造 AP、不建立 BLE 连接、不触发配对或 OTA、不采集握手或 PMKID 做离线破解**。脚本只解析本地 Wi-Fi / BLE 导出物；BLE 结论仍需由授权方提供的设备配置、文档或人工观察确认。
+边界：默认被动、只读、授权范围内；**不扫描射频、不连接 AP / BLE 设备、不发送解除认证 / 去关联帧、不干扰 / 注入 / 重放、不伪造 AP、不建立 BLE 连接、不触发配对或 OTA、不采集握手或 PMKID 做离线破解**。脚本只解析本地 Wi-Fi / BLE 导出物；Wi-Fi / BLE 结论仍需由授权方提供的配置 / 文档或人工观察确认。
 
-验证：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 198 tests OK。脚本仅通过仓库夹具单测，**未在真实无线环境、真实 AP 或真实 BLE 设备上实跑**；输出是启发式候选，必须人工确认。
+验证：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 203 tests OK。脚本仅通过仓库夹具单测，**未在真实无线环境、真实 AP 或真实 BLE 设备上实跑**；输出是启发式候选，必须人工确认。
 能力边界：本批没有删改既有方法论、检查表、验证配方、脚本或 11 个 Suncrow 内置快照；只新增隔离的无线姿态评审与离线候选检查。主动无线测试、BLE 主动交互和动态执行仍由具备相应工具、授权与安全计划的 host / agent 执行，不因本仓新增内容而增强为武器化流程。
+
+### 6.3 2026-12-23 规则登记一致性护栏（validator）
+
+| 落点 | 类型 | 补的缺口 | 内容 |
+|:---|:---|:---|:---|
+| `scripts/validate_skills.py` + `tests/test_validate_skills.py` | 护栏 | 脚本里 `Finding("RULE", ...)` 触发的规则若未登记在 `RULES`，`--list-rules` 会漏报（静态审计发现 `ANDROID-NO-APPLICATION`、`SECRETS-READ-ERROR` 两例） | 新增 `_check_rule_registry`：对定义了 `RULES` 映射的自研脚本做 AST 检查，字面量 `Finding(...)` 的规则 id 必须登记在 `RULES`（动态规则名如 `Finding(rule, ...)` 不在此列）；内置快照豁免；校验器单测 30 → 32 |
+| `skills/mobile-android-review/scripts/check_android_manifest.py`、`skills/crypto-secrets-review/scripts/check_secret_hygiene.py` | 修复 | 两处规则触发但未登记，`--list-rules` 不完整 | 把 `ANDROID-NO-APPLICATION`（low）与 `SECRETS-READ-ERROR`（info）登记进 `RULES`；检测逻辑与严重度不变，只是规则表补全 |
+
+验证：`python scripts/validate_skills.py` → 44 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 203 tests OK（32 校验器 + 15 serverless + 140 其余离线脚本 + 14 无线 + 2 快照完整性）。
 
 ## 7. 候选 backlog（有价值、本轮未做）
 

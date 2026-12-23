@@ -1,7 +1,7 @@
 # 上游主题覆盖矩阵（Coverage Matrix）
 
 > 复核日期：2026-12-22；落地状态更新：2026-12-23。上游基线：A `67d35c0`（MIT）、B `87435c9`（Apache-2.0）、C `078de3b`（无 LICENSE 文件）。
-> 本仓规模：**45 个 skill**（11 个 Suncrow 内置快照 + 34 个本仓自研）、**18 个类目**。
+> 本仓规模：**46 个 skill**（11 个 Suncrow 内置快照 + 35 个本仓自研）、**19 个类目**。
 > 相关文档：[`UPSTREAM.md`](UPSTREAM.md)（上游登记与许可）、[`upstream-evaluation-and-absorption-plan.md`](upstream-evaluation-and-absorption-plan.md)（评估与方案）、
 > [`STRUCTURE.md`](STRUCTURE.md)（目录结构与类目）。
 
@@ -26,21 +26,21 @@
 - B 为 818 个扁平目录，没有官方子域目录；§4 的主题簇是**按名称归并**的阅读辅助，不是上游官方分类，也不做 818 行逐条映射。
 - A 的 39 个域为上游仓库的目录名；C 的 48 个文件已逐条列出（§5）。
 - 判定只描述**本仓当前**覆盖；未覆盖不等于上游内容不好，很多属于定位不同（见 ⛔）。
-- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；第五批补数据库安全姿态评审 `database-security-review`（离线只读姿态检查脚本，18 条规则）；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；`check_serverless_config.py` 补齐 `RULES` 注册表与 `--list-rules`，34/34 自研脚本契约一致；同时新增 30 个内置快照文件的 SHA-256 完整性测试。后续继续补强邮件认证、客户端存储、SSO、secrets、SSRF、注入与文件访问 checker 的规则完整性、owner 作用域与解析边界。当前 **34/34 自研 skill 均有脚本**，共 228 个单测。
+- 2026-12-23 起，自研 skill 的准入增加**可执行验证路径**：可离线运行的 `scripts/`（带单测，输出只作启发式候选）或 `references/` 中可复现的检查配方。`cloud-serverless-review` 是首个带脚本的试点，`web-authz-review` 增补了竞态 / 状态机配方；随后第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测；第三批补参考层深度（CSP / WAF、后量子迁移、HSM / 密钥硬件、LLM 红队工具评审）并让 validator 强制「脚本须被文档点名 + 自研脚本须被单测引用」；第四批补无线安全评审 `wireless-security-review`，并把 Wi-Fi 与 BLE 的离线姿态检查统一到同一脚本，随后补 BLE 与 Wi-Fi 字段完整性规则 `BLE-INCOMPLETE-POSTURE` / `WIFI-INCOMPLETE-POSTURE`（字段未知不等于通过）并补 `WIFI-WEP` 混合模式检测；第五批补数据库安全姿态评审 `database-security-review`（离线只读姿态检查脚本，18 条规则）；第六批补 DNS 与域名安全姿态评审 `dns-security-review`（离线只读姿态检查脚本，22 条规则）；validator 另增「`Finding(...)` 规则 id 必须登记在 `RULES`」护栏；`check_serverless_config.py` 补齐 `RULES` 注册表与 `--list-rules`，35/35 自研脚本契约一致；同时新增 30 个内置快照文件的 SHA-256 完整性测试。后续继续补强邮件认证、客户端存储、SSO、secrets、SSRF、注入与文件访问 checker 的规则完整性、owner 作用域与解析边界。当前 **35/35 自研 skill 均有脚本**，共 240 个单测。
 
 ## 2. 总量对照
 
 | 上游 | 规模（基线 commit） | 本仓直接复制 / 改写正文 | 本仓对应 | 结论 |
 |:---|:---|:---|:---|:---|
-| A `Hi-FullHouse/CyberSecurity-Skills` | 39 域 / 195 篇 `.md`，单人 3 天完成、7 个月未更新、2 个文件被 Defender 隔离 | 0 篇（仅选题方向） | 34 个自研 skill 中的域级方法 + 已补齐的 web / CI/CD / 边缘协议 / SSRF / 文件访问 / 邮件域认证 / 无线 / 数据库方向 | 知识清单不进 Agent 发现层；只借目录学与选题 |
-| B `mukul975/Anthropic-Cybersecurity-Skills` | 818 个 skill / 4,484 文件 / 约 9 MB | 0 个可执行 skill（仅 authoring 规范、校验思路、选题方向） | 本仓 `templates/`、`scripts/validate_skills.py`、`tests/`、README 约定 + 自研 skill 的选题与自写脚本（34/34 自研 skill 各有 1 个离线只读检查脚本，如 `cloud-serverless-review/scripts/check_serverless_config.py`、`web-injection-review/scripts/check_source_sinks.py`、`wireless-security-review/scripts/check_wireless_posture.py`、`database-security-review/scripts/check_database_posture.py`） | 不整库搬运：818 条描述同时竞争发现层会碰撞 / 误触发；上游脚本与安装命令有真实缺陷与抢注事件（#188） |
+| A `Hi-FullHouse/CyberSecurity-Skills` | 39 域 / 195 篇 `.md`，单人 3 天完成、7 个月未更新、2 个文件被 Defender 隔离 | 0 篇（仅选题方向） | 35 个自研 skill 中的域级方法 + 已补齐的 web / CI/CD / 边缘协议 / SSRF / 文件访问 / 邮件域认证 / 无线 / 数据库 / DNS 方向 | 知识清单不进 Agent 发现层；只借目录学与选题 |
+| B `mukul975/Anthropic-Cybersecurity-Skills` | 818 个 skill / 4,484 文件 / 约 9 MB | 0 个可执行 skill（仅 authoring 规范、校验思路、选题方向） | 本仓 `templates/`、`scripts/validate_skills.py`、`tests/`、README 约定 + 自研 skill 的选题与自写脚本（35/35 自研 skill 各有 1 个离线只读检查脚本，如 `cloud-serverless-review/scripts/check_serverless_config.py`、`web-injection-review/scripts/check_source_sinks.py`、`wireless-security-review/scripts/check_wireless_posture.py`、`database-security-review/scripts/check_database_posture.py`、`dns-security-review/scripts/check_dns_posture.py`） | 不整库搬运：818 条描述同时竞争发现层会碰撞 / 误触发；上游脚本与安装命令有真实缺陷与抢注事件（#188） |
 | C `Pa55w0rd/secknowledge-skill` | 1 个路由 `SKILL.md` + 48 个 references（12 个 `web-*`、32 个 `ai-*`、4 个方法论 / 元数据） | 0 字节正文（无 LICENSE 文件，只借方法论） | 各 skill 的 Evidence 段、懒加载 references 结构、`llm-app-security-review`；本轮 web / agentic 方向 | 方法论（引用即证据、假设 / 确认分级、授权边界、懒加载）已融入；正文需等上游明确许可后才可能谈复用 |
 
 ## 3. 上游 A：39 个域逐域对照
 
 | # | A 的域 | 本仓对应 | 判定 | 说明 |
 |:---:|:---|:---|:---|:---|
-| 01 | 信息搜集 Reconnaissance | `bbot-recon`、`api-recon`、`recon-asset-intake`、`scopesentry`、`email-auth-review` | ✅ | 被动 / 主动子域、API 端点、结果归一化导入、邮件域认证姿态（SPF / DKIM / DMARC）；Suncrow 内置扫描平台 |
+| 01 | 信息搜集 Reconnaissance | `bbot-recon`、`api-recon`、`recon-asset-intake`、`scopesentry`、`email-auth-review`、`dns-security-review` | ✅ | 被动 / 主动子域、API 端点、结果归一化导入、邮件域认证姿态（SPF / DKIM / DMARC）、DNS / 域名姿态（委派、DNSSEC、区域传送与动态更新策略、递归与记录卫生）；Suncrow 内置扫描平台 |
 | 02 | 漏洞扫描 Vulnerability Scanning | `scopesentry`、`vuln-triage`、`pentest-report`、`database-security-review` | 🟡 | 数据库安全评估已由 `database-security-review` 覆盖（引擎级姿态，只读离线）；通用扫描执行由 Suncrow 平台内置承担；本仓只做研判与报告，不自建扫描器 |
 | 03 | 漏洞利用 Exploitation | — | ⛔ | 武器化利用不新增；授权验证方法在 `web-injection-review`、`web-xss-review`、`web-file-access-review`、`api-security`、`codeaudit`（只做无害证明） |
 | 04 | 权限提升 Privilege Escalation | `cloud-iam-review`、`identity-ad-review`、`network-internal-review` | 🟡 | 只做**配置级**提权路径分析（可改策略 / 可绑角色 / 委派 / 可达性）；主机提权实操 ⛔ |
@@ -93,6 +93,7 @@ B 是扁平 818 个目录，无官方子域目录；下表按名称归并为主�
 | 移动：Android / iOS / Frida / MobSF / 深链 / 证书固定绕过 | `performing-android-app-static-analysis-with-mobsf`、`testing-android-intents-for-vulnerabilities` | `mobile-android-review`、`mobile-ios-review`、`client-storage-review` | ✅ | 静态为主，动态仅在自有设备 + 测试账号 |
 | 密码学 / PKI：TLS、证书生命周期、HSM、后量子迁移、签名 | `performing-ssl-tls-security-assessment`、`migrating-to-post-quantum-cryptography` | `crypto-tls-review`、`crypto-jwt-review`、`crypto-secrets-review` | ✅ | TLS / 令牌 / 密钥已覆盖；后量子迁移、HSM / 密钥硬件评审由 `crypto-tls-review/references/pq-migration-review.md`、`crypto-secrets-review/references/hsm-key-hardware-review.md` 覆盖（2026-12-23） |
 | 数据库安全：数据库评估、PAM / 访问治理、备份加密、审计、行级安全、冗余与复制 | `implementing-pam-for-database-access` 等 | `database-security-review` | ✅ 🆕 | 引擎级只读安全姿态评审：暴露与 TLS、认证与账号、角色与最小权限、多租户隔离 / RLS、备份加密与可恢复性、审计、特权扩展、复制链路；离线 18 条规则姿态检查脚本 + 9 个单测（2026-12-23） |
+| DNS 安全：DNS 枚举与区域传送、DNSSEC、解析器配置、子域接管 | `performing-dns-enumeration-and-zone-transfer`、`implementing-zero-trust-dns-with-nextdns` 等 | `dns-security-review`、`email-auth-review`（邮件认证记录）、`recon-asset-intake`（枚举导入） | ✅ 🆕 | 新增 `dns-security-review`：注册商锁与到期、委派 / glue、权威 NS 冗余、区域传送与动态更新策略、DNSSEC 链 / 算法 / NSEC3、递归 ACL / 验证 / RRL / 日志 / QNAME minimization、CAA、悬空记录、拆分解析；离线 22 条规则 + 12 个单测（2026-12-23）。**不尝试区域传送、不做字典爆破、不做缓存投毒 / DNS 重绑定**；NextDNS 等产品部署教程仍 ⛔ |
 | OT / ICS / IoT / 硬件：SCADA、Modbus、PLC、固件、UEFI、TPM | `performing-modbus-protocol-security-assessment`、`analyzing-uefi-bootkit-persistence` | `ot-network-review`、`iot-device-review`、`hardware-firmware-review` | ✅ | 以安全评审 / 固件静态分析为主；协议模糊测试实操 ⛔ |
 | 网络 / 无线 / 零信任：防火墙、分段、BGP / RPKI、IPv6、MITM、无线、ZTNA、SDP | `performing-network-penetration-test`、`performing-wireless-network-penetration-test`、`implementing-zero-trust-with-beyondcorp` | `network-service-review`、`network-internal-review`、`wireless-security-review`、`crypto-tls-review` | 🟡 | 网络暴露、分段与无线姿态评审 ✅；**无线主动攻击、ZTNA 产品部署教程、流量投毒实操** ⛔；零信任成熟度评估保留 backlog |
 | 侦察 / OSINT / 攻击面：子域枚举、OSINT、Shodan、SpiderFoot、仿冒域名 | `performing-subdomain-enumeration-with-subfinder`、`performing-open-source-intelligence-gathering` | `recon-asset-intake`、`bbot-recon`、`api-recon`、`scopesentry` | ✅ | 工具优先用 Suncrow 内置与已有镜像 |
@@ -289,6 +290,19 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 
 能力边界：本批未删改任何既有方法论、检查表、规则严重度、脚本能力或 11 个 Suncrow 内置快照；只新增隔离的数据库姿态评审与离线候选检查。
 
+### 6.8 2026-12-23 DNS 与域名安全姿态评审（第六批）
+
+| 落点 | 类型 | 补的缺口 | 内容 |
+|:---|:---|:---|:---|
+| `skills/dns-security-review/` | 新 skill（新类目 `dns`） | 此前 DNS 只在 `network-service-review` 作为端口暴露项、在 `email-auth-review` 覆盖邮件认证记录、在侦察 skill 覆盖枚举与子域发现；缺少 DNS / 域名引擎级姿态评审（委派、DNSSEC 链、区域传送与动态更新策略、递归解析器安全、CAA、悬空记录、拆分解析） | `SKILL.md` + `references/dns-review-checklist.md`（范围、注册商与域名保护、委派与 DS、权威 DNS / 区域传送、动态更新、DNSSEC、递归解析器、记录卫生与接管面、视图与运维、记录模板）+ `references/verification-and-remediation.md`（只读材料、最小 JSON 字段、证据分级、优先级矩阵、根因修复、回归与报告结构）；厂商中立，覆盖 BIND / Knot / PowerDNS / Windows DNS / 托管 DNS 与常见递归解析器的通用控制面 |
+| `skills/dns-security-review/scripts/check_dns_posture.py` + `tests/test_check_dns_posture.py` | 自研离线只读脚本与单测 | 姿态导出物只能人工逐条核对，缺字段容易被误读为「零候选 = 安全」；区域记录与解析器记录的核心字段不同 | 解析本地 JSON / JSONL DNS 姿态导出物，22 条规则：`DNS-PUBLIC-RECURSION`、`DNS-ZONE-TRANSFER-OPEN`、`DNS-DYNAMIC-UPDATE-INSECURE`、`DNS-DNSSEC-DS-MISSING`、`DNS-DNSSEC-DS-ORPHAN`、`DNS-DNSSEC-UNSIGNED`、`DNS-DNSSEC-WEAK-ALGORITHM`、`DNS-DNSSEC-NO-VALIDATION`、`DNS-DNSSEC-NSEC3-ITERATIONS`、`DNS-NS-SINGLE`、`DNS-NS-CONCENTRATED`、`DNS-CAA-MISSING`、`DNS-DANGLING-RECORD`、`DNS-LAME-DELEGATION`、`DNS-WILDCARD-RECORD`、`DNS-INTERNAL-EXPOSURE`、`DNS-REGISTRAR-LOCK-OFF`、`DNS-DOMAIN-EXPIRY-SOON`（≤7 天为 high、≤30 天为 medium）、`DNS-RATE-LIMIT-OFF`、`DNS-QUERY-LOGGING-OFF`、`DNS-QNAME-MINIMIZATION-OFF`、`DNS-INCOMPLETE-POSTURE`（按域名 / 解析器记录列出缺失核心字段）；支持域名字段与嵌套 `dnssec` / `authoritative` / `registrar` / `resolver` / `record_hygiene` 写法；支持 `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`；12 个单测 |
+
+边界：只做**离线只读**姿态评审；脚本不发送 DNS 查询、不尝试 AXFR / IXFR、不做子域字典爆破、查询洪泛、缓存投毒、DNS 重绑定、响应伪造、放大或反射测试，不改任何记录 / 委派 / DS / CAA / 注册商设置，也不读取 TSIG 密钥、API 令牌或 DNSSEC 私钥。结论仍需由授权方提供的注册商 / DNS 提供商导出与人工核实确认。选题方向参考了 A 的 DNS 枚举 / 子域发现主题与 B 的 DNS 枚举与区域传送主题，正文、references 与脚本全部自写，未复制上游内容。
+
+验证：`python scripts/validate_skills.py` → 46 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 240 tests OK（32 校验器 + 16 serverless + 176 其余离线脚本 + 14 无线 + 2 快照完整性）；`--list-rules` 输出 22 条规则。脚本仅通过仓库夹具单测，**未在真实域名 / 区域 / 解析器上实跑**；输出是启发式候选，必须人工确认。
+
+能力边界：本批未删改任何既有方法论、检查表、规则严重度、脚本能力或 11 个 Suncrow 内置快照；只新增隔离的 DNS 姿态评审与离线候选检查。
+
 ## 7. 候选 backlog（有价值、本轮未做）
 
 | 候选 | 来源主题 | 为什么有价值 | 建议优先级 / 触发条件 |
@@ -296,6 +310,7 @@ C 的 `ai-*` 按 5 个域（`app`、`baseline`、`data`、`identity`、`model`�
 | CSP / WAF 策略深度评审 | B：`performing-content-security-policy-bypass`；C：`web-modern-protocols.md` | `web-xss-review` 原先只覆盖浅层 CSP / 净化器检查 | ✅ 已落地（2026-12-23）：`web-xss-review/references/csp-and-waf-review.md`；仅做 CSP / WAF 覆盖评审，不含 payload 字典，动态确认仅限自有页面 / 授权 staging |
 | 无线安全评审（Wi-Fi / BLE） | A：11 无线安全；B：无线渗透、Kismet、蓝牙评估 | 通用 OffSec 域原先空缺 | ✅ 已落地（2026-12-23）：`wireless-security-review`；被动优先的 Wi-Fi / BLE 姿态评审 + 离线 Wi-Fi / BLE 姿态检查，主动攻击与离线破解明确排除 |
 | 数据库安全姿态评审 | A：`数据库安全评估-DatabaseAssessment.md`、`数据库安全与加密-DatabaseSecurityEncryption.md`；B：`implementing-pam-for-database-access` | 引擎级认证、角色、RLS、备份、审计、扩展与复制评审原先空缺 | ✅ 已落地（2026-12-23）：`database-security-review`（`database` 类目）；离线只读姿态检查（18 条规则）+ 9 个单测，不连库、不查询、不导出数据 |
+| DNS 与域名安全姿态评审 | A：`DNS枚举-DNSEnumeration.md`、`子域名探测-SubdomainDiscovery.md`；B：`performing-dns-enumeration-and-zone-transfer`、`implementing-zero-trust-dns-with-nextdns`（仅选题） | 委派 / DNSSEC 链 / 权威与递归策略 / CAA / 悬空记录的姿态评审原先空缺 | ✅ 已落地（2026-12-23）：`dns-security-review`（`dns` 类目）；离线只读姿态检查（22 条规则）+ 12 个单测，不发 DNS 查询、不尝试区域传送、不改记录 |
 | 后量子迁移、HSM / 密钥硬件评审 | B：`migrating-to-post-quantum-cryptography`、`configuring-hsm-for-key-storage` | `crypto-*` 原先未覆盖 | ✅ 已落地（2026-12-23）：`crypto-tls-review/references/pq-migration-review.md`、`crypto-secrets-review/references/hsm-key-hardware-review.md` |
 | 主机基线加固评审（Linux / Windows / CIS 类） | A：27 操作系统安全、37 端点安全；B：CIS benchmark 加固、应用白名单 | 目前只有零散配置检查 | P3：偏防御，先确认 Suncrow 场景；否则维持 ⛔ |
 | 零信任成熟度 / 架构评估 | A：36 零信任；B：ZTNA / SDP / BeyondCorp 系列 | 控制点已在 `identity-sso-review` / `network-internal-review` / `crypto-tls-review` | P3：更偏架构咨询，暂不新增 |

@@ -352,6 +352,7 @@ class ValidateSkillsTests(unittest.TestCase):
                 "crypto-secrets-review",
                 "crypto-tls-review",
                 "database-security-review",
+                "dns-security-review",
                 "edr-bypass-re",
                 "email-auth-review",
                 "ghidra",

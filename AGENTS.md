@@ -19,7 +19,8 @@ The unified `skills/` root holds two kinds of content:
   `container-registry-review`, `container-runtime-review`, `cicd-pipeline-review`, `cloud-iam-review`,
   `cloud-serverless-review`, `ot-network-review`, `kubernetes-control-plane-review`, `oauth-scope-review`,
   `api-gateway-review`, `uefi-secure-boot-review`, `service-mesh-review`, `virtualization-platform-review`,
-  `network-device-config-review`, `vpn-remote-access-review`). Named by capability: only skills that
+  `network-device-config-review`, `vpn-remote-access-review`, `pki-ca-review`, `git-platform-review`,
+  `voip-sip-review`, `remote-desktop-review`). Named by capability: only skills that
   cannot exist without Suncrow carry the `suncrow-` prefix (currently `suncrow-scan-ops`); the rest are
   portable and use Suncrow, when present, as their preferred data source.
 
@@ -64,8 +65,8 @@ and contains only skill directories; categories live in README.
     call cloud APIs, execute templates, or require network access. `scripts/validate_skills.py` parses every
     `.py` file under `skills/`, requires every script to be named in its skill's Markdown, and requires every
     self-authored script to be referenced by a `tests/test_*.py` file (the 11 `SNAPSHOT_SKILLS` are exempt).
-    Current state: 52/52 self-authored skills carry an offline read-only `scripts/` checker with a unit test
-    under `tests/` (436 tests in total). A passing fixture
+    Current state: 56/56 self-authored skills carry an offline read-only `scripts/` checker with a unit test
+    under `tests/` (468 tests in total). A passing fixture
     test is not a real-target run — never describe it as one.
 
 ## Commands

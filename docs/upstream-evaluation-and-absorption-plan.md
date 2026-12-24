@@ -1,6 +1,6 @@
 # 上游安全 Skill 仓库评估与吸收方案（v2 · 已落地）
 
-> 评估日期：2026-12-22（同日追加 Suncrow 内置 skills 快照同步；随后落地首批 P1 自研 `web-authz-review`、`supply-chain-intake-review`，并一次落地原规划的其余 18 个目录；覆盖复盘后又补齐 `web-injection-review`、`web-xss-review`、`cicd-pipeline-review` 与 Agentic / MCP 检查表；2026-12-23 完成可执行层、参考层、无线安全评审、数据库安全姿态评审、DNS 安全姿态评审、GraphQL 安全姿态评审，以及一批 4 个客户端 / API / 中间件姿态评审；2026-12-24 完成第九批：一次补齐 WebSocket / 实时接口、云网络暴露、容器镜像仓库、容器运行时 4 个姿态评审，落地状态见 §0，逐主题覆盖见 `docs/COVERAGE.md`）
+> 评估日期：2026-12-22（同日追加 Suncrow 内置 skills 快照同步；随后落地首批 P1 自研 `web-authz-review`、`supply-chain-intake-review`，并一次落地原规划的其余 18 个目录；覆盖复盘后又补齐 `web-injection-review`、`web-xss-review`、`cicd-pipeline-review` 与 Agentic / MCP 检查表；2026-12-23 完成可执行层、参考层、无线安全评审、数据库安全姿态评审、DNS 安全姿态评审、GraphQL 安全姿态评审，以及一批 4 个客户端 / API / 中间件姿态评审；2026-12-24 完成第九批：一次补齐 WebSocket / 实时接口、云网络暴露、容器镜像仓库、容器运行时 4 个姿态评审；2026-12-24 完成第十批：一次补齐 Kubernetes 控制面、OAuth 2.0 / OIDC 客户端与 scope、API 网关 / WAF、UEFI Secure Boot 4 个姿态评审，落地状态见 §0，逐主题覆盖见 `docs/COVERAGE.md`）
 > 适用仓库：`LCUstiEcho/Suncrow-OffSec-Skills`
 > 评估对象：
 > - A：<https://github.com/Hi-FullHouse/CyberSecurity-Skills>
@@ -13,7 +13,7 @@
 
 - **双轨定位**：面向 Suncrow 的专属 skill + 任何 skills 兼容 agent 可用的通用 skill。
 - **命名以能力为准**：只有离开 Suncrow 就不成立的 skill 才带 `suncrow-` 前缀（当前只有 `suncrow-scan-ops`）；
-  通用 skill 用中性名：`vuln-triage`、`pentest-report`、`llm-app-security-review`、`web-authz-review`、`supply-chain-intake-review` 等共 44 个（完整清单见 README）。通用 skill 检测到 Suncrow 时
+  通用 skill 用中性名：`vuln-triage`、`pentest-report`、`llm-app-security-review`、`web-authz-review`、`supply-chain-intake-review` 等共 48 个（完整清单见 README）。通用 skill 检测到 Suncrow 时
   优先用其接口 / 字段（正文里的「Suncrow 模式」），否则用导出的 JSON / CSV / 文本走通用流程。
 - **格式向 Suncrow 原生 skill 看齐**：`skills/<name>/SKILL.md` 扁平布局；frontmatter 只写 `name` + `description`
   （可选客户端支持的 `allowed-tools` / `mcps` / `metadata`）。**不引入私有 schema**：不写 `category` / `suncrow` /
@@ -21,7 +21,7 @@
 - **分类组织**：`skills/` 保持扁平（与原生及客户端发现方式一致），类别在 `README.md` 分节维护：
   已落地 20 个类目——运维 Ops、侦察 Recon、漏洞研判 Vuln、报告 Report、Web 安全、API 安全、代码审计、
   供应链安全、CI/CD 与 DevSecOps、二进制与逆向、LLM / Agent 安全、云与云原生、网络与内网、身份与目录服务、移动与客户端、
-  密码学与密钥、数据库安全、DNS 与域名安全、中间件 Middleware、硬件 / IoT / OT；共 55 个 skill（11 个内置快照 + 44 个本仓自研）。
+  密码学与密钥、数据库安全、DNS 与域名安全、中间件 Middleware、硬件 / IoT / OT；共 59 个 skill（11 个内置快照 + 48 个本仓自研）。
 - **Suncrow 内置快照**：Suncrow 主仓当前在用的 11 个内置 skill 已原样复制到本仓 `skills/<name>/`
   （基线 commit `0a2b310`，2026-12-22，30 个文件逐文件 SHA-256 一致），保留原名、正文、脚本与参考资料；
   这是唯一原样复制的内容，第三方上游 A / B / C 仍只作参考源。
@@ -53,6 +53,7 @@
 | `skills/electron-security-review/`、`browser-extension-review` | 通用（与 Suncrow 无关） | Electron 桌面应用与浏览器扩展 manifest 只读姿态评审；各带 2 份 references 与离线只读脚本 `check_electron_posture.py`（31 条规则、13 个单测）/ `check_extension_manifest.py`（22 条规则、12 个单测）；另见 §0.16 |
 | `skills/grpc-security-review/`、`message-broker-review` | 通用（与 Suncrow 无关） | gRPC 服务与消息中间件（Kafka / RabbitMQ / Pulsar / NATS）只读姿态评审；各带 2 份 references 与离线只读脚本 `check_grpc_posture.py`（23 条规则、12 个单测）/ `check_broker_posture.py`（25 条规则、12 个单测）；`message-broker-review` 属新类目 `middleware`；另见 §0.16 |
 | `skills/websocket-realtime-review/`、`cloud-network-review`、`container-registry-review`、`container-runtime-review` | 通用（与 Suncrow 无关） | WebSocket / 实时接口、云网络暴露、容器镜像仓库与容器运行时只读姿态评审；各带 2 份 references 与离线只读脚本 `check_websocket_posture.py`（31 条规则、14 个单测）/ `check_cloud_network_posture.py`（28 条规则、13 个单测）/ `check_registry_posture.py`（27 条规则、14 个单测）/ `check_container_runtime_posture.py`（31 条规则、10 个单测）；分别归 `api` / `cloud` / `supply-chain` / `cloud` 类目；另见 §0.17 |
+| `skills/kubernetes-control-plane-review/`、`oauth-scope-review`、`api-gateway-review`、`uefi-secure-boot-review` | 通用（与 Suncrow 无关） | Kubernetes 控制面、OAuth 2.0 / OIDC 客户端与 scope、API 网关 / WAF、UEFI Secure Boot 只读姿态评审；各带 2 份 references 与离线只读脚本 `check_k8s_control_plane_posture.py`（39 条规则、10 个单测）/ `check_oauth_scope_posture.py`（34 条规则、11 个单测）/ `check_api_gateway_posture.py`（45 条规则、12 个单测）/ `check_uefi_posture.py`（37 条规则、11 个单测）；分别归 `cloud` / `identity` / `api` / `hardware` 类目；另见 §0.18 |
 | `skills/identity-ad-review/`、`identity-sso-review` | 通用（与 Suncrow 无关） | Active Directory / 混合 Entra ID、SSO / IdP 应用联邦；各带一份检查表 |
 | `skills/mobile-android-review/`、`mobile-ios-review`、`client-storage-review` | 通用（与 Suncrow 无关） | Android / iOS 应用评审、跨平台客户端本地存储；各带一份检查表 |
 | `skills/crypto-jwt-review/`、`crypto-tls-review`、`crypto-secrets-review` | 通用（与 Suncrow 无关） | JWT 与令牌、TLS 与证书、密钥与凭据管理；各带一份检查表 |
@@ -64,8 +65,8 @@
 
 ### 0.3 验证状态（诚实记录）
 
-- 仓库校验：`python scripts/validate_skills.py` → 55 skills / 0 error / 0 warning；
-  `python -m unittest discover -s tests -p "test_*.py"` → 355 tests OK（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 291 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照完整性单测）。
+- 仓库校验：`python scripts/validate_skills.py` → 59 skills / 0 error / 0 warning；
+  `python -m unittest discover -s tests -p "test_*.py"` → 399 tests OK（32 个校验器单测 + 16 个 `cloud-serverless-review` 脚本单测 + 335 个其余离线脚本单测 + 14 个无线脚本单测 + 2 个内置快照完整性单测）。
 - 可执行层第一批：`check_serverless_config.py` 在 `tests/test_serverless_config_checker.py` 的夹具模板上离线实跑通过（16 个单测），**未在真实云账号实跑**；`web-authz-review/references/race-and-state-review.md` 的 curl / playwright-cli 配方为示例命令，**未在真实目标实跑**。
 - 可执行层第二批：其余 31 个自研 skill 各新增 1 个离线只读检查脚本与单测（共 31 个测试文件 / 140 个用例），只在仓库夹具上离线实跑通过，**未在真实目标、真实云账号、真实队列、真实域、真实 OT / IoT 设备或真实集群上实跑**；输出为启发式候选，不替代动态验证。详见 §0.6。
 - 参考层第三批：4 篇自写 reference（CSP / WAF 策略评审、后量子迁移就绪度、HSM / 密钥硬件、LLM 红队工具评测）为方法论文档，**未做实验验证、未在真实环境实跑**；validator 新增「脚本须被本 skill 文档点名 + 自研脚本须被 tests 引用」两条约束（校验器单测 26 → 30）。详见 §0.7。
@@ -75,6 +76,7 @@
 - GraphQL 安全第七批：`graphql-security-review` 的检查表与修复模板为自研方法论，**未做实验验证**；`check_graphql_posture.py` 只在仓库夹具上离线实跑通过（29 条规则、15 个单测），**未在真实 GraphQL 服务 / 端点 / schema registry 上实跑**，且不发送 GraphQL 请求、不执行 introspection、不调用 mutation / subscription、不改配置。详见 §0.15。
 - 客户端 / API / 中间件第八批：`electron-security-review`、`browser-extension-review`、`grpc-security-review`、`message-broker-review` 的检查表与修复模板为自研方法论，**未做实验验证**；四个离线只读脚本只在仓库夹具上实跑通过（分别 31 / 22 / 23 / 25 条规则，13 / 12 / 12 / 12 个单测，共 49 个），**未在真实 Electron 应用、浏览器扩展、gRPC 服务或消息中间件集群上实跑**，且不启动应用、不加载扩展、不建 channel、不连 broker。详见 §0.16。
 - 实时接口 / 云网络 / 镜像仓库 / 容器运行时第九批：`websocket-realtime-review`、`cloud-network-review`、`container-registry-review`、`container-runtime-review` 的检查表与修复模板为自研方法论，**未做实验验证**；四个离线只读脚本只在仓库夹具上实跑通过（分别 31 / 28 / 27 / 31 条规则，14 / 13 / 14 / 10 个单测，共 51 个），**未在真实 WebSocket 服务、云账号 / VPC、容器镜像仓库或 Docker / Podman / containerd 宿主机上实跑**，且不建立连接、不调用云 API、不登录仓库、不连接 runtime socket。详见 §0.17。
+- Kubernetes 控制面 / OAuth scope / API 网关 / UEFI Secure Boot 第十批：`kubernetes-control-plane-review`、`oauth-scope-review`、`api-gateway-review`、`uefi-secure-boot-review` 的检查表与修复模板为自研方法论，**未做实验验证**；四个离线只读脚本只在仓库夹具上实跑通过（分别 39 / 34 / 45 / 37 条规则，10 / 11 / 12 / 11 个单测，共 44 个），**未在真实 Kubernetes 集群、真实 OAuth / OIDC 授权服务器或客户端、真实 API 网关 / WAF 或真实 UEFI 固件 / 主机上实跑**，且不调用 Kubernetes API、不读 Secret、不连 etcd / kubelet、不发起登录流程、不调用 introspection / 撤销令牌、不探测 redirect URI、不发流量、不调网关管理 API、不探测 WAF 规则、不读写固件、不调用 TPM。详见 §0.18。
 - Suncrow 内置快照：2026-12-22 从主仓 `0a2b310` 的 `skills/` 复制 11 个目录 / 30 个文件到本仓 `skills/`，
   逐文件 SHA-256 与源一致（30/30），暂存后的 Git blob 哈希也一致（30/30）；`.gitattributes` 对 4 个上游为 CRLF 的
   文件禁用换行转换以保持字节一致；`tests/test_snapshot_fidelity.py` 锁定 30 个文件的 SHA-256 与文件集合，作为防削弱回归护栏；
@@ -100,7 +102,7 @@
   - A（MIT）：可复用但需保留版权与许可声明；默认仍重写，不复制 webshell / 持久化等 payload 文本。
   - B（Apache-2.0）：可复用但需 NOTICE 与变更说明；不复制其带缺陷的 `scripts/`，安装命令必须重新核实。
   - C（无 LICENSE 文件）：**不复制任何正文 / references**；只允许把自己的理解用自有措辞写进方法论（证据纪律、假设/确认分级、授权边界、懒加载 references、测试矩阵），并标注参考来源链接。
-- **一个主题只落一个 skill**：Suncrow 主仓的 11 个内置 skill 已作为快照在本仓 `skills/`，新增前直接对照本仓 55 个 skill（含内置快照）与 `docs/COVERAGE.md` 查重，重复的方向不再造新 skill；同一主题有 Suncrow 数据源时，作为该通用 skill 的「Suncrow 模式」写进 references，不另起 `suncrow-*` skill。
+- **一个主题只落一个 skill**：Suncrow 主仓的 11 个内置 skill 已作为快照在本仓 `skills/`，新增前直接对照本仓 59 个 skill（含内置快照）与 `docs/COVERAGE.md` 查重，重复的方向不再造新 skill；同一主题有 Suncrow 数据源时，作为该通用 skill 的「Suncrow 模式」写进 references，不另起 `suncrow-*` skill。
 
 已发生的吸收与落点（均为自写文本，未复制上游正文）：
 
@@ -384,6 +386,29 @@
 **验证**：`python scripts/validate_skills.py` → 55 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 355 tests OK（32 校验器 + 16 serverless + 291 其余离线脚本 + 14 无线 + 2 内置快照完整性）；四个新脚本 `--list-rules` 分别输出 31 / 28 / 27 / 31 条规则；定向测试 51/51 通过；四个新 skill 均通过 `quick_validate.py`；`git diff --check` 通过。脚本只在仓库夹具上离线实跑，**未在真实 WebSocket / 实时服务、真实云账号 / VPC、真实容器镜像仓库或真实 Docker / Podman / containerd 宿主机上实跑**；输出是启发式候选，必须人工确认。
 
 **文档同步**：`README.md`、`README_EN.md`、`docs/STRUCTURE.md`、`docs/COVERAGE.md`（§6.11）、`docs/UPSTREAM.md`、`AGENTS.md` 与本文件；4 个新 skill 已同步到 Suncrow 主仓 `skills/` 并推送（Suncrow commit `645a055e`），两侧 55 个目录 / 195 个文件逐文件 SHA-256 一致（无仅左 / 仅右 / 不一致文件）；11 个内置快照未改动。
+
+### 0.18 Kubernetes 控制面、OAuth scope、API 网关与 UEFI Secure Boot 安全姿态评审（2026-12-24，第十批，一次 4 个）
+
+**问题**：安全评审已覆盖 Web、API、云、客户端、中间件、实时接口与云网络等方向，但仍有四块成体系的缺口：Kubernetes 控制面（API server 认证与授权、审计与准入、静态加密、etcd、kubelet、RBAC 高危绑定、控制面证书）没有专门评审（`cloud-container-review` 只看托管 K8s 工作负载，`container-runtime-review` 只看宿主机运行时）；OAuth 2.0 / OIDC 的客户端注册与 scope 治理没有专门评审（`identity-sso-review` 从 IdP / 应用联邦视角浅层覆盖）；API 网关 / 边缘网关与 WAF 的路由鉴权、上游 TLS、WAF 模式、管理 API、转发头信任与 JWT 校验没有专门落点（`api-security` 做后端动态测试、`web-edge-review` 做代理 / 缓存协议）；UEFI Secure Boot 与固件启动链的主机侧姿态没有专门评审（`hardware-firmware-review` 只做固件镜像静态评审）。选题方向参考 A 的 API / 云 / 身份 / 操作系统安全主题与 B 的 API gateway、OAuth / OIDC、Kubernetes RBAC、UEFI / TPM 主题，并按「每批并行 3–6 个」的节奏一次评估并落地 4 个。本批不新增类目，仍为 20 个。
+
+**落点**：
+
+- `skills/kubernetes-control-plane-review/`（`cloud` 类目）：`SKILL.md` + `references/control-plane-review-checklist.md`（`KCP-1..KCP-50`）+ `references/verification-and-remediation.md`。只读评审 API server 匿名认证 / 授权模式 / 静态 token / insecure port / TLS 下限 / 客户端 CA / profiling / 审计与级别与去向 / 准入（NodeRestriction、PodSecurity）/ 静态加密与 provider / ServiceAccount issuer / 请求体上限 / 公网端点，etcd 客户端与 peer TLS / 匿名访问 / 暴露 / 加密 / 备份（缺失、未加密、未离线、过期），kubelet 匿名认证 / 授权模式 / 只读端口 / 证书轮换，RBAC 高危绑定与通配 / 节点限制 / 长生命周期 token，控制面证书到期，调度器与 controller-manager 监听与 profiling。
+- `skills/kubernetes-control-plane-review/scripts/check_k8s_control_plane_posture.py` + `tests/test_check_k8s_control_plane_posture.py`：纯离线、只读解析本地 JSON / JSONL 姿态导出物（`clusters` / `control_planes` / `k8s_clusters` / `kubernetes` / `records` / `instances` / `environments` 包装；`api_server.*` / `etcd.*` / `kubelet.*` / `scheduler.*` / `controller_manager.*` / `rbac.*` / `secrets.*` / `pki.*` 嵌套字段），`RULES` 登记 39 条规则（`KCP-*`），含 `KCP-INCOMPLETE-POSTURE`（`info`）；支持 `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`；10 个单测。
+- `skills/oauth-scope-review/`（`identity` 类目）：`SKILL.md` + `references/oauth-scope-review-checklist.md`（`OAUTH-1..OAUTH-46`）+ `references/verification-and-remediation.md`。只读评审 implicit / password 授权、client credentials 的宽 scope、redirect URI 精确匹配 / 通配 / 明文 / 生产 loopback / 宽松匹配、PKCE S256 与 plain、token endpoint 认证方式、client secret 存放与过期、access / refresh / ID token 生命周期、刷新轮换与重用检测、DPoP / mTLS 发送方约束、scope 通配 / 管理权限 / 宽默认 / 最小化 / offline_access 同意 / 透传、动态客户端注册、introspection 暴露、端点 TLS、CORS 与令牌审计。
+- `skills/oauth-scope-review/scripts/check_oauth_scope_posture.py` + `tests/test_check_oauth_scope_posture.py`：纯离线、只读解析本地 JSON / JSONL 姿态导出物（`clients` / `records` / `oauth_clients` / `applications` / `apps` / `services` / `instances` 包装；`grants.*` / `redirect.*` / `pkce.*` / `tokens.*` / `scopes.*` / `client_registration.*` / `endpoints.*` / `audit.*` 嵌套字段），`RULES` 登记 34 条规则（`OAUTH-*`），含 `OAUTH-INCOMPLETE-POSTURE`（`info`）；支持 `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`；11 个单测。
+- `skills/api-gateway-review/`（`api` 类目）：`SKILL.md` + `references/api-gateway-review-checklist.md`（`GW-1..GW-50`）+ `references/verification-and-remediation.md`。面向 Kong / Envoy / NGINX / APISIX / Traefik / 云 API Gateway 与 WAF 及同类产品的只读姿态评审：路由鉴权与 public 敏感暴露、通配方法、默认拒绝、上游明文 / 不校验证书、超时 / 写方法重试 / body 检查、WAF 启用 / block 模式 / 托管规则 / paranoia / 绕过路径 / 生产 test-mode / body 检查、管理 API 暴露与认证、监听 TLS 下限 / HTTPS 跳转 / HSTS / 客户端证书转发、限流与大小上限、XFF 信任 / 身份头剥离 / CORS、JWT audience / issuer / expiry / algorithm、API key 进 query、上游 allowlist 与 Host 覆盖、敏感日志 / 访问日志 / 调试端点 / 公网 metrics。
+- `skills/api-gateway-review/scripts/check_api_gateway_posture.py` + `tests/test_check_api_gateway_posture.py`：纯离线、只读解析本地 JSON / JSONL 姿态导出物（`gateways` / `records` / `instances` / `clusters` / `services` / `apis` / `environments` 包装；`routes` 列表与 `waf.*` / `upstream.*` / `tls.*` / `headers.*` / `limits.*` / `admin_api.*` / `logging.*` 嵌套字段），`RULES` 登记 45 条规则（`GW-*`），含 `GW-INCOMPLETE-POSTURE`（`info`）；支持 `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`；12 个单测。
+- `skills/uefi-secure-boot-review/`（`hardware` 类目）：`SKILL.md` + `references/uefi-secure-boot-review-checklist.md`（`UEFI-1..UEFI-48`）+ `references/verification-and-remediation.md`。面向 PC / 服务器机群与 UEFI 固件清单导出的只读姿态评审：Secure Boot 启用 / setup mode / 自定义模式、PK / KEK / db / dbx / MOK、unsigned 镜像、audit mode、USB / 网络 / 外部启动、启动顺序锁、固件管理员与启动密码、写保护、签名更新、capsule 更新、回滚保护、固件 EOL、Intel ME 制造模式、TPM 存在 / 启用 / owned / 测量启动 / 清除 / 证明、DMA 保护、Thunderbolt 安全、SMRAM 锁、SPI 写保护、启动完整性监控 / 固件清单 / 违规告警。
+- `skills/uefi-secure-boot-review/scripts/check_uefi_posture.py` + `tests/test_check_uefi_posture.py`：纯离线、只读解析本地 JSON / JSONL 姿态导出物（`hosts` / `records` / `endpoints` / `devices` / `assets` / `fleet` / `baselines` / `instances` 包装；`secure_boot.*` / `boot.*` / `firmware.*` / `tpm.*` / `hardening.*` / `monitoring.*` 嵌套字段），`RULES` 登记 37 条规则（`UEFI-*`），含 `UEFI-INCOMPLETE-POSTURE`（`info`）；支持 `--json` / `--fail-on` / `--list-rules` 与退出码 `0/1/2`；11 个单测。
+
+**边界**：四个脚本均为**离线只读**，只解析本地 JSON / JSONL 导出物，不访问网络、不修改输入。不调用 Kubernetes API、不读取 Secret、不连接 etcd 或 kubelet、不执行 kubectl、不修改集群配置；不发起登录 / 授权流程、不调用 introspection / 撤销令牌、不探测 redirect URI、不修改客户端注册；不发送流量、不调用网关管理 API、不探测 WAF 规则、不修改路由或策略；不读取或写入固件、不调用 TPM、不修改 UEFI 设置、不重启主机。不做口令猜测或爆破，不导出密钥、令牌或固件内容。缺字段按 `*-INCOMPLETE-POSTURE` 标记，不把未导出当安全（`--fail-on info` 可把完整性当作门禁）。正文、references 与脚本全部自写，未复制任何上游文本、脚本或 payload。
+
+**渗透能力有没有削弱**：没有。11 个 Suncrow 内置快照保持逐字节一致（30 个文件）；未删改任何既有方法论、检查表、规则严重度、脚本能力或验证配方；本批在 `cloud` 类目新增 Kubernetes 控制面评审、在 `identity` 类目新增 OAuth 2.0 / OIDC 客户端与 scope 评审、在 `api` 类目新增 API 网关 / WAF 评审、在 `hardware` 类目新增 UEFI Secure Boot 与启动链评审，与 `cloud-container-review`（托管 K8s 工作负载）、`container-runtime-review`（宿主机运行时）、`identity-sso-review`（IdP 联邦）、`api-security`（后端 API 动态测试）、`web-edge-review`（代理 / 缓存协议）、`hardware-firmware-review`（固件镜像静态评审）边界清晰，不替代既有动态测试与静态分析能力，也不把静态候选冒充漏洞结论。
+
+**验证**：`python scripts/validate_skills.py` → 59 skills / 0 error / 0 warning；`python -m unittest discover -s tests -p "test_*.py"` → 399 tests OK（32 校验器 + 16 serverless + 335 其余离线脚本 + 14 无线 + 2 内置快照完整性）；四个新脚本 `--list-rules` 分别输出 39 / 34 / 45 / 37 条规则；定向测试 44/44 通过；四个新 skill 均通过 `quick_validate.py`；`git diff --check` 通过。脚本只在仓库夹具上离线实跑，**未在真实 Kubernetes 集群、真实 OAuth / OIDC 授权服务器或客户端、真实 API 网关 / WAF 或真实 UEFI 固件 / 主机上实跑**；输出是启发式候选，必须人工确认。
+
+**文档同步**：`README.md`、`README_EN.md`、`docs/STRUCTURE.md`、`docs/COVERAGE.md`（§6.12）、`docs/UPSTREAM.md`、`AGENTS.md` 与本文件；4 个新 skill 已同步到 Suncrow 主仓 `skills/` 并推送（Suncrow commit `c36977fd`），两侧 59 个目录 / 211 个文件逐文件 SHA-256 一致（无仅左 / 仅右 / 不一致文件）；11 个内置快照未改动。
 
 ## 1. 结论摘要
 
@@ -684,7 +709,7 @@
 | 上游许可缺失 / 权利链不清 | C：README 称 MIT 但无 LICENSE 文件（GitHub `license=null`）；其知识来源 wooyun-legacy 为 `NOASSERTION`、xianzhi-research 无 license | 未取得明确许可前不复制 C 的任何正文；只登记链接与自研改写；可向作者反馈补 LICENSE |
 | 技能路由冲突 / 私有生态耦合 | C 的 description 775 字符、含指向 `mira-*`、`code-audit-skill`、`llm-wiki` 等不存在技能的负向路由 | 只借鉴方法论；若未来引入须重写 description 并删除外部路由，且不与本仓 skill 同时抢触发 |
 | 上下文污染/误触发 | B 818 个描述、`detect-collisions.py` 多组相似对、980 条 lint 豁免 | 白名单选题；类目词表见 `docs/STRUCTURE.md` §3；新增 skill 必过描述相似度检查与 README 分节登记 |
-| 与现有 skills 重复 | 本仓已有 11 个 Suncrow 内置快照 + 44 个自研 skill | 选题前对照本仓 `skills/` 55 个目录与 `docs/COVERAGE.md`；重复时改进现有 skill，只保留一个 |
+| 与现有 skills 重复 | 本仓已有 11 个 Suncrow 内置快照 + 48 个自研 skill | 选题前对照本仓 `skills/` 59 个目录与 `docs/COVERAGE.md`；重复时改进现有 skill，只保留一个 |
 | 维护成本失控 | 上游 4,484 个文件、约 9.4 MB（其中 817 份各 11 KB 的 LICENSE 副本合计约 9.35 MB） | 第三方上游只留链接、不 vendoring；唯一保留的复制内容是 Suncrow 内置快照（11 个目录 / 30 个文件，约 258 KB），按主仓变更整目录同步、不扩散 |
 
 ---
@@ -704,7 +729,7 @@
 - 在 operator 的 Kali 主机上实跑 `suncrow-scan-ops` 的部署 / 复核流程，并在正文「维护信息」记验证日期。
 - 在真实 Suncrow 实例或导出数据上走通 `vuln-triage`、`pentest-report` 的 Suncrow 模式，以及 `recon-asset-intake` 的只读资产库查询 / 导入流程。
 - 是否联系 C 作者 Pa55w0rd 补 LICENSE 或给书面授权（复用其 Web / AI 语料前必须）。
-- 原规划的自研类目与 18 个目录已全部落地，覆盖复盘后补齐 3 个自研 skill 与 `devsecops` 类目，持续复盘再追加 `web-edge-review`、`web-ssrf-review`、`web-file-access-review` 与 `email-auth-review`，可执行层第一批补 `cloud-serverless-review` 与 `web-authz-review/references/race-and-state-review.md`，第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测，第三批补 4 篇深度 reference，第四批补 `wireless-security-review`，第五批补 `database-security-review`，第六批补 `dns-security-review`，第七批补 `graphql-security-review`，第八批一次补 `electron-security-review`、`browser-extension-review`、`grpc-security-review`、`message-broker-review` 并新增 `middleware` 类目，第九批一次补 `websocket-realtime-review`、`cloud-network-review`、`container-registry-review`、`container-runtime-review`（当前 20 个类目 / 55 个 skill，11 个内置快照 + 44 个本仓自研，44/44 自研 skill 带离线只读脚本与单测，共 355 个单测；已同步 Suncrow 主仓 `skills/`，Suncrow commit `645a055e`，两侧 55 目录 / 195 文件 SHA-256 一致）；后续扩展方向见 `docs/STRUCTURE.md` §3.2（只记录方向、不预建目录），上游主题级判定与候选 backlog 见 `docs/COVERAGE.md`。44 个自研 skill 的方法论与离线脚本尚未在真实项目中全部实跑验证（脚本只在 `tests/` 的仓库夹具上跑过单测；无线检查未在真实无线环境 / AP / BLE 设备实跑，数据库检查未在真实数据库实例实跑，DNS 检查未在真实域名 / 区域 / 解析器实跑，GraphQL 检查未在真实服务 / 端点 / schema registry 实跑，Electron / 浏览器扩展 / gRPC / 消息中间件检查未在真实应用、扩展、服务或集群实跑，WebSocket / 云网络 / 镜像仓库 / 容器运行时检查未在真实实时服务、云账号 / VPC、registry 或容器宿主机实跑），按 `docs/STRUCTURE.md` §7 在目标环境走通后在各自「维护信息」记录验证日期。
+- 原规划的自研类目与 18 个目录已全部落地，覆盖复盘后补齐 3 个自研 skill 与 `devsecops` 类目，持续复盘再追加 `web-edge-review`、`web-ssrf-review`、`web-file-access-review` 与 `email-auth-review`，可执行层第一批补 `cloud-serverless-review` 与 `web-authz-review/references/race-and-state-review.md`，第二批为其余 31 个自研 skill 全部补齐离线只读脚本与单测，第三批补 4 篇深度 reference，第四批补 `wireless-security-review`，第五批补 `database-security-review`，第六批补 `dns-security-review`，第七批补 `graphql-security-review`，第八批一次补 `electron-security-review`、`browser-extension-review`、`grpc-security-review`、`message-broker-review` 并新增 `middleware` 类目，第九批一次补 `websocket-realtime-review`、`cloud-network-review`、`container-registry-review`、`container-runtime-review`，第十批一次补 `kubernetes-control-plane-review`、`oauth-scope-review`、`api-gateway-review`、`uefi-secure-boot-review`（当前 20 个类目 / 59 个 skill，11 个内置快照 + 48 个本仓自研，48/48 自研 skill 带离线只读脚本与单测，共 399 个单测；已同步 Suncrow 主仓 `skills/`，Suncrow commit `c36977fd`，两侧 59 目录 / 211 文件 SHA-256 一致）；后续扩展方向见 `docs/STRUCTURE.md` §3.2（只记录方向、不预建目录），上游主题级判定与候选 backlog 见 `docs/COVERAGE.md`。48 个自研 skill 的方法论与离线脚本尚未在真实项目中全部实跑验证（脚本只在 `tests/` 的仓库夹具上跑过单测；无线检查未在真实无线环境 / AP / BLE 设备实跑，数据库检查未在真实数据库实例实跑，DNS 检查未在真实域名 / 区域 / 解析器实跑，GraphQL 检查未在真实服务 / 端点 / schema registry 实跑，Electron / 浏览器扩展 / gRPC / 消息中间件检查未在真实应用、扩展、服务或集群实跑，WebSocket / 云网络 / 镜像仓库 / 容器运行时检查未在真实实时服务、云账号 / VPC、registry 或容器宿主机实跑，Kubernetes 控制面 / OAuth scope / API 网关 / UEFI 检查未在真实集群、授权服务器 / 客户端、网关 / WAF 或固件 / 主机实跑），按 `docs/STRUCTURE.md` §7 在目标环境走通后在各自「维护信息」记录验证日期。
 - C 的最终定位：只做方法论参考，还是作为 Suncrow 内置 hunting skills 的可选「外部知识包」（独立 companion repo，不并入本仓）。
 
 ---

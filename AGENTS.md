@@ -11,7 +11,7 @@ The unified `skills/` root holds two kinds of content:
   `edr-bypass-re`, `ghidra`, `patch-diff`, `playwright-cli`, `rea`, `scopesentry`, `third-party-code-review`),
   copied from the Suncrow main repo `skills/` at commit `0a2b310` (2026-12-22). Keep them byte-identical; do not
   edit them here.
-- 52 self-authored skills across 20 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
+- 60 self-authored skills across 20 categories (full list in README's 「Skill 目录」; e.g. `vuln-triage`,
   `web-authz-review`, `web-edge-review`, `web-file-access-review`, `web-injection-review`, `web-ssrf-review`,
   `web-xss-review`, `wireless-security-review`, `email-auth-review`, `database-security-review`, `dns-security-review`,
   `graphql-security-review`, `grpc-security-review`, `electron-security-review`, `browser-extension-review`,
@@ -20,7 +20,8 @@ The unified `skills/` root holds two kinds of content:
   `cloud-serverless-review`, `ot-network-review`, `kubernetes-control-plane-review`, `oauth-scope-review`,
   `api-gateway-review`, `uefi-secure-boot-review`, `service-mesh-review`, `virtualization-platform-review`,
   `network-device-config-review`, `vpn-remote-access-review`, `pki-ca-review`, `git-platform-review`,
-  `voip-sip-review`, `remote-desktop-review`). Named by capability: only skills that
+  `voip-sip-review`, `remote-desktop-review`, `privileged-access-review`, `backup-resilience-review`,
+  `network-access-control-review`, `mdm-byod-review`). Named by capability: only skills that
   cannot exist without Suncrow carry the `suncrow-` prefix (currently `suncrow-scan-ops`); the rest are
   portable and use Suncrow, when present, as their preferred data source.
 
@@ -65,8 +66,8 @@ and contains only skill directories; categories live in README.
     call cloud APIs, execute templates, or require network access. `scripts/validate_skills.py` parses every
     `.py` file under `skills/`, requires every script to be named in its skill's Markdown, and requires every
     self-authored script to be referenced by a `tests/test_*.py` file (the 11 `SNAPSHOT_SKILLS` are exempt).
-    Current state: 56/56 self-authored skills carry an offline read-only `scripts/` checker with a unit test
-    under `tests/` (468 tests in total). A passing fixture
+    Current state: 60/60 self-authored skills carry an offline read-only `scripts/` checker with a unit test
+    under `tests/` (500 tests in total). A passing fixture
     test is not a real-target run — never describe it as one.
 
 ## Commands

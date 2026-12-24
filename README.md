@@ -10,9 +10,9 @@
 
 **简体中文** · [English](README_EN.md)
 
-[![skills](https://img.shields.io/badge/skills-59-2ea44f?style=flat-square)](#skill-目录)
+[![skills](https://img.shields.io/badge/skills-63-2ea44f?style=flat-square)](#skill-目录)
 [![categories](https://img.shields.io/badge/categories-20-1f6feb?style=flat-square)](#skill-目录)
-[![original](https://img.shields.io/badge/original-48%20skills-14b8a6?style=flat-square)](#skill-目录)
+[![original](https://img.shields.io/badge/original-52%20skills-14b8a6?style=flat-square)](#skill-目录)
 [![Suncrow built-in](https://img.shields.io/badge/Suncrow%20built--in-11%20snapshots-8b5cf6?style=flat-square)](#与-suncrow-的联动)
 [![license](https://img.shields.io/badge/license-Apache--2.0%20%2B%20AGPL--3.0%20snapshots-dc3545?style=flat-square)](NOTICE)
 [![Agent Skills](https://img.shields.io/badge/standard-agentskills.io-f97316?style=flat-square)](https://agentskills.io/specification)
@@ -27,10 +27,10 @@
 
 | Skill 总数 | 类目 | 本仓自研 | Suncrow 内置快照 |
 |:---:|:---:|:---:|:---:|
-| **59** | **20** | **48** | **11** |
+| **63** | **20** | **52** | **11** |
 
 - **Suncrow 内置 skill 快照（11 个）**：Suncrow 主仓 `skills/` 当前在用的内置 skill，原样复制到本仓 `skills/<name>/`（快照基线 Suncrow commit `0a2b310`，2026-12-22），保留原文件名、正文与随附脚本 / 参考资料。
-- **本仓自研 skill（48 个）**：面向日常 OffSec 与安全评审工作流编写，Suncrow 只是可选的优先数据源；覆盖研判、报告、Web 授权 / 注入 / XSS / 边缘协议 / SSRF / 文件访问评审、API / GraphQL / gRPC / WebSocket / API 网关与 WAF 安全姿态评审、邮件域认证姿态评审、数据库安全姿态评审、DNS 与域名安全姿态评审、消息中间件安全姿态评审、Electron 桌面应用与浏览器扩展评审、LLM / Agent 评审、供应链尽调与容器镜像仓库评审、CI/CD 管线评审、云网络暴露 / Serverless / 容器运行时 / Kubernetes 控制面 / 网络 / 无线（Wi-Fi / BLE）/ 身份与 OAuth scope / 移动 / 密码学 / 硬件、UEFI Secure Boot 与 OT 评审、侦察导入等。其中只有 `suncrow-scan-ops` 是 Suncrow 专属。完整清单见下方 [Skill 目录](#skill-目录)。
+- **本仓自研 skill（52 个）**：面向日常 OffSec 与安全评审工作流编写，Suncrow 只是可选的优先数据源；覆盖研判、报告、Web 授权 / 注入 / XSS / 边缘协议 / SSRF / 文件访问评审、API / GraphQL / gRPC / WebSocket / API 网关与 WAF 安全姿态评审、邮件域认证姿态评审、数据库安全姿态评审、DNS 与域名安全姿态评审、消息中间件安全姿态评审、Electron 桌面应用与浏览器扩展评审、LLM / Agent 评审、供应链尽调与容器镜像仓库评审、CI/CD 管线评审、云网络暴露 / Serverless / 容器运行时 / Kubernetes 控制面 / 服务网格 / 虚拟化平台 / 网络（含网络设备配置、VPN 与远程接入）/ 无线（Wi-Fi / BLE）/ 身份与 OAuth scope / 移动 / 密码学 / 硬件、UEFI Secure Boot 与 OT 评审、侦察导入等。其中只有 `suncrow-scan-ops` 是 Suncrow 专属。完整清单见下方 [Skill 目录](#skill-目录)。
 
 命名以能力为准：只有离开 Suncrow 就不成立的 skill 才带 `suncrow-` 前缀（目前只有 `suncrow-scan-ops`）；其余自研 skill 通用，检测到 Suncrow 时优先使用它的接口与字段，否则使用通用输入（导出的 JSON / CSV / 文本）。内置快照保留主仓原名，不因本仓命名规则重命名。
 
@@ -38,12 +38,12 @@
 
 ## 亮点
 
-- **双轨内容，按需取用**：11 个 Suncrow 内置快照保持字节一致；48 个自研 skill 通用可移植，Suncrow 只作优先数据源。
+- **双轨内容，按需取用**：11 个 Suncrow 内置快照保持字节一致；52 个自研 skill 通用可移植，Suncrow 只作优先数据源。
 - **扁平、原生、可扩展**：`skills/<name>/SKILL.md` 与 Suncrow 及 agentskills.io 客户端发现方式一致；`skills/` 下没有类目目录、没有占位目录，类目只在 README 分节维护。
 - **证据优先，授权边界清晰**：每个自研 skill 都带 `Evidence and Uncertainty`、验证清单与按需加载的 `references/`；结论区分「已确认（证据: …）」与「假设（待验证）」，只做授权测试与无害 canary 证明。
-- **方法 + 可执行验证**：48 个自研 skill 全部附带自写的离线只读检查脚本与单测（`scripts/` + `tests/`，如 `kubernetes-control-plane-review/scripts/check_k8s_control_plane_posture.py`、`oauth-scope-review/scripts/check_oauth_scope_posture.py`、`api-gateway-review/scripts/check_api_gateway_posture.py`、`uefi-secure-boot-review/scripts/check_uefi_posture.py`、`cloud-network-review/scripts/check_cloud_network_posture.py`、`container-registry-review/scripts/check_registry_posture.py`、`container-runtime-review/scripts/check_container_runtime_posture.py`、`websocket-realtime-review/scripts/check_websocket_posture.py`、`vuln-triage/scripts/triage_findings.py`），`web-authz-review` 另附竞态 / 状态机可执行验证配方；脚本只做离线只读检查，不联网、不调用云 API、不执行模板、不修改输入，输出只是**启发式候选**而非结论，**不替代**真实动态验证（动态执行仍由 Suncrow 的 host tools / MCP / browser 或通用 agent 的 shell / 执行 skill 承担）。
+- **方法 + 可执行验证**：52 个自研 skill 全部附带自写的离线只读检查脚本与单测（`scripts/` + `tests/`，如 `kubernetes-control-plane-review/scripts/check_k8s_control_plane_posture.py`、`oauth-scope-review/scripts/check_oauth_scope_posture.py`、`api-gateway-review/scripts/check_api_gateway_posture.py`、`uefi-secure-boot-review/scripts/check_uefi_posture.py`、`service-mesh-review/scripts/check_service_mesh.py`、`virtualization-platform-review/scripts/check_virtualization_platform.py`、`network-device-config-review/scripts/check_network_device_config.py`、`vpn-remote-access-review/scripts/check_vpn_posture.py`、`cloud-network-review/scripts/check_cloud_network_posture.py`、`container-registry-review/scripts/check_registry_posture.py`、`container-runtime-review/scripts/check_container_runtime_posture.py`、`websocket-realtime-review/scripts/check_websocket_posture.py`、`vuln-triage/scripts/triage_findings.py`），`web-authz-review` 另附竞态 / 状态机可执行验证配方；脚本只做离线只读检查，不联网、不调用云 API、不执行模板、不修改输入，输出只是**启发式候选**而非结论，**不替代**真实动态验证（动态执行仍由 Suncrow 的 host tools / MCP / browser 或通用 agent 的 shell / 执行 skill 承担）。
 - **来源与许可可追溯**：第三方上游 A / B / C 只作参考源，不复制正文、脚本或 payload；Suncrow 内置快照是唯一原样复制的内容，许可与署名见 [`NOTICE`](NOTICE)；覆盖判定见 [`docs/COVERAGE.md`](docs/COVERAGE.md)。
-- **已与 Suncrow 联动**：当前 **59 个 skill 目录 / 211 个文件**（11 个内置快照 + 48 个自研）已同步到 Suncrow 主仓 `skills/`，两侧逐文件 SHA-256 一致；第 10 批新增的 `kubernetes-control-plane-review`、`oauth-scope-review`、`api-gateway-review`、`uefi-secure-boot-review` 已随批进入。历史同步批次与每次 commit 见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md) 复核日志。
+- **已与 Suncrow 联动**：当前 **63 个 skill 目录 / 227 个文件**（11 个内置快照 + 52 个自研）已同步到 Suncrow 主仓 `skills/`，两侧逐文件 SHA-256 一致（Suncrow commit `55455cd8`）；第 11 批新增的 `vpn-remote-access-review`、`network-device-config-review`、`service-mesh-review`、`virtualization-platform-review` 已随批进入。历史同步批次与每次 commit 见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md) 复核日志。
 
 ## Skill 目录
 
@@ -146,6 +146,8 @@
 | [`cloud-serverless-review`](skills/cloud-serverless-review/SKILL.md) | Serverless / FaaS 评审（Lambda / Azure Functions / Cloud Functions / 函数计算等）：事件源信任边界、执行角色、环境变量与密钥、层与依赖、触发器鉴权、并发 / 重试 / 幂等、出站与日志；附离线模板检查脚本与单测 | 本仓 |
 | [`cloud-network-review`](skills/cloud-network-review/SKILL.md) | 云网络暴露姿态评审：VPC / VNet 默认网络、Flow / DNS 日志、IPv6、对等 / Transit 信任、私有端点、安全组 / 防火墙入站与出站、公网管理 / 数据库 / 宽端口、互联网负载均衡 TLS / WAF / 日志 / 无效头、数据库 / 存储 / K8s API / 管理控制台 / 堡垒机公网暴露、IMDSv2 与默认允许策略；附 28 条规则的离线姿态检查脚本与单测 | 本仓 |
 | [`kubernetes-control-plane-review`](skills/kubernetes-control-plane-review/SKILL.md) | Kubernetes 控制面安全姿态评审：API server 匿名认证 / 授权模式 / 静态 token / always-allow 路径 / 审计 / 准入 / 静态加密与 KMS / ServiceAccount issuer / 公网暴露，etcd 客户端与 peer TLS / 匿名 / 暴露 / 加密 / 备份，kubelet 匿名认证 / 授权 / 只读端口 / 证书轮换，RBAC 高危绑定 / 通配 / 节点限制、长生命周期 token、证书到期与调度器监听；附 39 条规则的离线姿态检查脚本与单测 | 本仓 |
+| [`service-mesh-review`](skills/service-mesh-review/SKILL.md) | 服务网格安全姿态评审（Istio / Linkerd / Consul Connect / Envoy Gateway / App Mesh 等）：控制面版本 / 补丁 / 暴露 / 内部 mTLS / webhook / RBAC / 审计，mTLS 模式与 PeerAuthentication、SDS / 证书 TTL 与轮换 / 信任域，sidecar 注入与工作负载准入（plaintext / hostNetwork / privileged / root / token / 镜像固定 / 代理漂移），默认拒绝授权 / 通配规则 / JWT audience 与 issuer / ext_authz fail-closed / 身份头净化，入口网关 TLS 下限 / 跳转 / host 允许列表 / 证书轮换 / 直接暴露 / admin 端口，出网白名单 / egress gateway / TLS 发起 / 审计，超时 / 重试 / 驱逐 / 连接池 / 熔断，访问日志 / 指标 / 链路 / 敏感头 / Envoy admin 与 debug 端点；附 64 条规则的离线姿态检查脚本与单测 | 本仓 |
+| [`virtualization-platform-review`](skills/virtualization-platform-review/SKILL.md) | 虚拟化平台安全姿态评审（vSphere / ESXi、Hyper-V、Proxmox VE、KVM / libvirt 等）：hypervisor 版本 EOL / 补丁 / 加固漂移，管理面暴露 / MFA / 来源限制 / SSH 与 ESXi Shell / lockdown / DCUI / host client / API / 会话超时，SSO 与 MFA / 本地 ESXi 账号 / 锁定 / 口令策略 / 过权角色 / 过宽 vCenter 权限 / service account 最小权限，TLS 下限与证书，管理 / 存储 / vMotion 网络隔离 / 嵌套 hypervisor / VNC 与 VM Console / 端口组 promiscuous / MAC 更改 / forged transmits，iSCSI CHAP / NFS / SMB 签名 / 加密 / 快照 / 备份与恢复演练，guest 工具 / 剪贴板 / 拖放 / 共享文件夹 / USB 直通 / 嵌套虚拟化，HA / 主机隔离响应 / 配置备份 / syslog / NTP / 审计与保留；附 62 条规则的离线姿态检查脚本与单测 | 本仓 |
 | [`container-runtime-review`](skills/container-runtime-review/SKILL.md) | 容器运行时 / daemon 安全姿态评审：远程 API 与 TLS、不安全 registry、userns / rootless / icc / 授权插件 / 审计 / socket group，以及单容器的 privileged、runtime socket 挂载、host namespace、root 用户、只读根、capabilities、no-new-privileges、seccomp / AppArmor、hostPath / 设备、资源上限、digest / 签名 / 扫描；附 31 条规则的离线姿态检查脚本与单测 | 本仓 |
 
 ### 网络与内网 Network
@@ -154,6 +156,8 @@
 |:---|:---|:---|
 | [`network-service-review`](skills/network-service-review/SKILL.md) | 网络服务暴露评审：服务清单、暴露合理性与配置 / 认证强度（SSH / RDP / SMB / DNS / SMTP / 数据库 / VPN / 中间件）；只做非破坏性验证 | 本仓 |
 | [`network-internal-review`](skills/network-internal-review/SKILL.md) | 内网分区与东西向可达性：安全域建模、防火墙 / ACL 规则、路由与远程接入、管理面、经批准的最小可达性验证 | 本仓 |
+| [`network-device-config-review`](skills/network-device-config-review/SKILL.md) | 网络设备配置姿态评审（路由器 / 交换机 / 防火墙，厂商中立）：管理面 telnet / HTTP / SSHv1 / 公网暴露 / VTY ACL 与超时 / aux / TLS / USB / 密码恢复，AAA 与默认凭据 / 弱口令存储 / enable secret / 过宽特权 / 锁定 / 口令策略，路由协议认证与明文认证 / 前缀过滤 / max-prefix / 重分发过滤，DHCP snooping / DAI / BPDU guard / root guard / port-security / 未用端口 / VLAN 1 / native VLAN，SNMPv1/v2c 与默认 community / 读写 / ACL、CDP / LLDP / TFTP / finger / NTP，日志、CoPP、配置备份与固件 EOL / 陈旧；附 52 条规则的离线姿态检查脚本与单测 | 本仓 |
+| [`vpn-remote-access-review`](skills/vpn-remote-access-review/SKILL.md) | VPN 与远程接入网关姿态评审（IPsec / IKEv2、SSL VPN、WireGuard、OpenVPN 等）：管理面暴露 / MFA / 来源限制、门户 HTTPS 与 TLS 下限 / 证书、IKEv1 / aggressive mode / PSK / 弱算法 / 弱 DH、IPsec PFS 与过宽流量选择器、PPTP 与无 IPsec 的 L2TP、SSL VPN TLS 1.0，split tunnel / 客户端隔离 / 设备姿态 / 每用户 ACL / 会话与并发上限 / DNS 泄露 / Always-On，MFA / 本地与默认账号 / 锁定 / 口令策略 / 证书吊销 / SSO，固件 EOL / 陈旧 / 脆弱构建 / 客户端更新与 EOL，认证 / 管理 / 会话 / 外发日志；附 46 条规则的离线姿态检查脚本与单测 | 本仓 |
 | [`wireless-security-review`](skills/wireless-security-review/SKILL.md) | 无线安全评审（Wi-Fi / BLE）：安全模式（Open / WEP / WPA / WPA2 / WPA3-SAE / 802.1X）、PMF、WPS、过渡模式、访客隔离、企业 802.1X / RADIUS、BLE 配对 / GATT / 隐私；被动优先，不做去认证 / 干扰 / 伪造 AP / 离线破解；附离线 Wi-Fi / BLE 姿态检查脚本 | 本仓 |
 
 ### DNS 与域名安全 DNS
@@ -210,7 +214,7 @@
 
 ## 类目扩展与后续维护
 
-`docs/STRUCTURE.md` §2.1 原规划的 18 个目录已全部落地；此后按覆盖复盘、可执行层与参考层多批补齐。最新第 10 批新增 `kubernetes-control-plane-review`（`cloud` 类目）、`oauth-scope-review`（`identity` 类目）、`api-gateway-review`（`api` 类目）与 `uefi-secure-boot-review`（`hardware` 类目），共 155 条新规则、44 个新单测：当前 **20 个类目共 59 个 skill**（11 个 Suncrow 内置快照 + 48 个本仓自研，48/48 自研 skill 均有可执行离线检查脚本与单测），`skills/` 保持扁平、不建占位目录。完整批次记录见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md)。
+`docs/STRUCTURE.md` §2.1 原规划的 18 个目录已全部落地；此后按覆盖复盘、可执行层与参考层多批补齐。最新第 11 批新增 `vpn-remote-access-review`（`network` 类目）、`network-device-config-review`（`network` 类目）、`service-mesh-review`（`cloud` 类目）与 `virtualization-platform-review`（`cloud` 类目），共 224 条新规则、37 个新单测：当前 **20 个类目共 63 个 skill**（11 个 Suncrow 内置快照 + 52 个本仓自研，52/52 自研 skill 均有可执行离线检查脚本与单测），`skills/` 保持扁平、不建占位目录。完整批次记录见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md)。
 
 后续新增类目或 skill 仍按「[新增一个 Skill](#新增一个-skill)」流程：先在 [`docs/STRUCTURE.md`](docs/STRUCTURE.md) §3.2 记录覆盖范围与边界（那里是一份不建目录的方向清单），落地时才创建 `skills/<name>/SKILL.md`，并同步 `README.md` 与 `README_EN.md` 的类别小节、校验器测试与各处计数。各 skill 之间的分工与边界见结构文档 §3；同一能力只在 `skills/` 里保留一个 skill，不在本仓重复造。
 不设类目的方向（以武器化 payload 为主、或无 Suncrow 场景的纯防御 / 合规百科）同样见结构文档 §3.3。
@@ -234,11 +238,11 @@ New-Item -ItemType Junction -Path "$HOME\.codex\skills\pentest-report" `
 
 agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载；正文与 `references/` 在命中后按需读取。所以 `description` 要写清「做什么 + 什么时候用」，必要时加一句「不适用于什么」；不要让两个 skill 抢同一类任务。
 
-`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 使用前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 55 个。
+`Suncrow 内置` 快照里不少 skill 依赖 Suncrow 自带的工具 / MCP（如 `ghidra_*` 工具、`mcp__rea__*`、ScopeSentry MCP、平台级第三方代码审批门禁）；通用 agent 使用前先确认对应工具可用，并遵循 skill 内的降级与授权边界说明。建议按需安装，不要无条件挂载全部 63 个。
 
 ## 与 Suncrow 的联动
 
-本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致；`tests/test_snapshot_fidelity.py` 对 30 个文件逐字节锁定 SHA-256）。**本仓 48 个自研 skill 与 11 个内置快照合计 59 个目录 / 211 个文件当前已同步到 Suncrow 主仓 `skills/`，两侧逐文件 SHA-256 一致**；同步历史与每次批次 commit 见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md) 复核日志。两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
+本仓是面向 Suncrow 与通用 agent 的统一 skill 库。Suncrow 主仓当前内置的 11 个 skill 已原样复制到本仓 `skills/<name>/`（快照基线：Suncrow commit `0a2b310`，2026-12-22；`skills/` 最近一次变更是 `a7a4681`，2026-12-05；30 个文件与主仓 SHA-256 及 Git blob 均 30/30 一致；`tests/test_snapshot_fidelity.py` 对 30 个文件逐字节锁定 SHA-256）。**本仓 52 个自研 skill 与 11 个内置快照合计 63 个目录 / 227 个文件当前已同步到 Suncrow 主仓 `skills/`，两侧逐文件 SHA-256 一致（最近一次同步：Suncrow commit `55455cd8`）**；同步历史与每次批次 commit 见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md) 复核日志。两边仍**没有自动同步**，后续按下面两种方式应用 / 回流。
 
 **Suncrow 如何发现 skill（已对照主仓代码）**
 
@@ -246,7 +250,7 @@ agent 只会读取每个 skill 的 `name` 与 `description` 决定是否加载�
 - skill 根目录优先级：环境变量 `SUNCROW_SKILL_DIR` > 配置文件 `skill_dir` > `<binary dir>/skills`（`config/config.go` `SkillDir()`）。`config.example.json` 注明相对路径按当前工作目录解析，建议写绝对路径。
 - Docker Compose 默认把主仓 `./skills` 挂到容器 `/app/skills`（`docker-compose.yml`），读取宿主目录、改 skill 不需要重建镜像；`Dockerfile` 把主仓 `skills/` 打进镜像的 `/app/skills/` 作为默认内容。
 - **可见性按 agent 控制**：Suncrow 只加载对该 agent 开启的 skill（`db/config.go` `AgentSkillNames` 读 `agent_skill_visibility`）；`db/db.go` 的 `builtinSkillVisibility` 只默认给 `pentest` / `worker` 播种 `api-recon`，其余 skill（含本仓自研 skill）**默认不可见**，需要在平台里按 agent 打开后才会进入该 agent 的 skill 列表与 `Skill` 工具。
-- **描述预算**：系统提示里的名称索引（`agent/deferred.go` `SkillIndexBlock`，上限 1200 字节）此前对 44 个名字共占 828 字节；按同一拼接方式（`name` + `, `）静态计算，当前 59 个名字共占 **1197 字节**，只剩 **3 字节**余量——**下一个 skill 名字若总长度再增加约 4 字节就会在名称索引中被截断**（仍可通过 Skill 工具取全量，或按 agent 只开启所需 skill）。但 `norma/skill`（`go.mod` 的 `replace` 目标，实测 `BaaRai/Norma v0.4.14`）生成 `Skill` 工具提示时有 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500` 的预算——**此前在 42 个 skill 全部对同一 agent 可见的实测中，按字母序只有前 17 个带描述、其余退化为仅名字（仍可调用）；现为 59 个且未重测，预算只会更紧**。建议每个 agent 只开启需要的 skill；若确需在一个 agent 里展示全部描述，要在 norma 上游调大预算或精简 `description`。
+- **描述预算**：系统提示里的名称索引（`agent/deferred.go` `SkillIndexBlock`）此前上限 1200 字节，对 59 个名字共占 1197 字节、只剩 3 字节余量。第 11 批把 `skillIndexMax` 提升到 **2400 字节**（Suncrow commit `55455cd8`）：按同一拼接方式（`name` + `, `）静态计算，当前 63 个名字共占 **1306 字节**，余量 **1094 字节**，名称索引不再截断。但 `norma/skill`（`go.mod` 的 `replace` 目标，实测 `BaaRai/Norma v0.4.14`）生成 `Skill` 工具提示时有 `maxSkillListingChars = 8000`、`maxSkillDescChars = 500` 的预算——**此前在 42 个 skill 全部对同一 agent 可见的实测中，按字母序只有前 17 个带描述、其余退化为仅名字（仍可调用）；现为 63 个且未重测，预算只会更紧**。建议每个 agent 只开启需要的 skill；若确需在一个 agent 里展示全部描述，要在 norma 上游调大预算或精简 `description`。
 
 **方式 A：让 Suncrow 直接指向本仓 `skills/`（联调时推荐，单一来源）**
 
@@ -283,7 +287,7 @@ Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
 - 来源与许可写在正文「维护信息」并登记到 `docs/UPSTREAM.md`：复用 / 改写写 `Derived from <repo> (<license>, commit <sha>)`，只参考思路写 `Inspired by <repo> (reference only, no text copied)`。
 - 许可决定做法：A（MIT）可复用但保留版权与许可；B（Apache-2.0）可复用但保留 NOTICE 与变更说明、不复制其带缺陷脚本；C 无 LICENSE 文件，**不复制任何正文**，只允许把方法论用自己的话重写。
 - **Suncrow 内置快照是唯一原样复制的来源**：它们是 Suncrow 主仓自己的 `skills/`，不按第三方上游规则重写；其来源、许可与基线登记在 `docs/UPSTREAM.md` 与 `NOTICE`。
-- **可执行层不复制上游脚本**：脚本一律自写并配单测，48/48 自研 skill 各带一个离线只读检查脚本（如 `kubernetes-control-plane-review/scripts/check_k8s_control_plane_posture.py`、`oauth-scope-review/scripts/check_oauth_scope_posture.py`、`api-gateway-review/scripts/check_api_gateway_posture.py`、`uefi-secure-boot-review/scripts/check_uefi_posture.py`、`websocket-realtime-review/scripts/check_websocket_posture.py`、`cloud-network-review/scripts/check_cloud_network_posture.py`、`vuln-triage/scripts/triage_findings.py`），只做离线只读检查，输出候选而非结论。
+- **可执行层不复制上游脚本**：脚本一律自写并配单测，52/52 自研 skill 各带一个离线只读检查脚本（如 `kubernetes-control-plane-review/scripts/check_k8s_control_plane_posture.py`、`oauth-scope-review/scripts/check_oauth_scope_posture.py`、`api-gateway-review/scripts/check_api_gateway_posture.py`、`uefi-secure-boot-review/scripts/check_uefi_posture.py`、`service-mesh-review/scripts/check_service_mesh.py`、`virtualization-platform-review/scripts/check_virtualization_platform.py`、`network-device-config-review/scripts/check_network_device_config.py`、`vpn-remote-access-review/scripts/check_vpn_posture.py`、`websocket-realtime-review/scripts/check_websocket_posture.py`、`cloud-network-review/scripts/check_cloud_network_posture.py`、`vuln-triage/scripts/triage_findings.py`），只做离线只读检查，输出候选而非结论。
 - 已发生的吸收与落点、逐主题覆盖与候选 backlog 见 [`docs/UPSTREAM.md`](docs/UPSTREAM.md)、方案文档 §0.4 与 [`docs/COVERAGE.md`](docs/COVERAGE.md)。
 
 ## 仓库结构
@@ -292,7 +296,7 @@ Copy-Item -Path .\skills\* -Destination ..\Suncrow\skills -Recurse -Force
 
 ```text
 Suncrow-OffSec-Skills/
-├─ skills/        # 扁平的 skill 发现根（59 个 skill，一个目录 = 一个 skill，只放 skill 目录）
+├─ skills/        # 扁平的 skill 发现根（63 个 skill，一个目录 = 一个 skill，只放 skill 目录）
 ├─ templates/     # 新 skill 模板
 ├─ scripts/       # 仓库校验器
 ├─ tests/         # 校验器测试 + skill 脚本的单测
@@ -322,7 +326,7 @@ Suncrow-OffSec-Skills/
 
 ## 新增一个 Skill
 
-1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 59 个 skill（含 11 个 Suncrow 内置快照）查重；先看 [`docs/COVERAGE.md`](docs/COVERAGE.md) 里上游主题是否已被某个 skill 的某个维度覆盖。
+1. 确定它属于哪个类别（没有合适类别先加类别），并对照 `skills/` 现有的 63 个 skill（含 11 个 Suncrow 内置快照）查重；先看 [`docs/COVERAGE.md`](docs/COVERAGE.md) 里上游主题是否已被某个 skill 的某个维度覆盖。
 2. 在 `skills/` 下新建 `skills/<kebab-name>/`，复制 [`templates/SKILL.md`](templates/SKILL.md) 为 `skills/<name>/SKILL.md` 并填写。
 3. 给出可执行验证路径：能离线检查的写 `scripts/`（纯离线、只读、带 `tests/` 单测，并在 `SKILL.md` 写明运行命令）或 `references/` 可复现配方；这是准入条件（见「Skill 约定」）。
 4. 在根 `README.md` 与 [`README_EN.md`](README_EN.md) 的「Skill 目录」对应类别下登记该 skill。
